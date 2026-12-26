@@ -1,24 +1,66 @@
 # Ça passe ?
 
-POC React Native (Expo SDK 58, TypeScript). On choisit ses allergies, on cherche un aliment, l'app répond : **Non**, **Attention**, **À confirmer** ou **A priori, oui**.
+A personal food allergy and intolerance checker, built with React Native (Expo SDK 58, TypeScript).
 
-## Lancer
+Pick your allergies and intolerances once, then search for a food or a dish, or scan a product's barcode. The app answers with one of four verdicts: **No**, **Careful**, **Check first** or **Likely yes**, and explains why for each item in your profile.
+
+> **Prototype, not medical advice.** The local food database has not been validated by a professional. The label and the person who cooked the food always have the last word.
+
+## Why "Ça passe ?"
+
+In everyday French, and especially in Québec, *ça passe* ("it passes") means two things at once:
+
+- **"Is it OK?"**: does it work, is it acceptable. *Ça passe ?* is the question you ask before going ahead.
+- **"Does it go down well?"**: said about food your body tolerates. *Le lactose, ça passe pas* means "lactose doesn't agree with me."
+
+So the name is the exact question you ask before eating something: *Can I eat this?* And the app's answer is just as short.
+
+## Features
+
+- **Profile**: Health Canada's priority allergens (including gluten sources and sulphites), FODMAP groups (fructose, lactose, fructans, GOS, sorbitol, mannitol, other polyols), and other intolerances (histamine, caffeine, glutamate). Free-text allergies are also supported ("kiwi", "citrus"…).
+- **"What to check" finder**: type a food or a word from a label ("garlic", "E420") and the app suggests the right boxes.
+- **Local food database**: common foods and dishes, works offline.
+- **Packaged products** from [Open Food Facts](https://world.openfoodfacts.org): search by name or scan the barcode.
+- **History and suggestions**: recent searches, and related foods based on what you looked up. Stored only on the phone.
+- **French and English**, following the phone's language.
+
+## Safety rules
+
+The verdict engine (`src/domain/`) errs on the side of caution:
+
+- Missing information is never a "yes": empty product page, unreadable language or unknown allergy all give **Check first**.
+- A cooked dish never gets **Likely yes**, since recipes vary.
+- A barcode with a wrong check digit is rejected, so a misread never shows another product's verdict.
+- No verdict is shown until your profile has loaded.
+
+## Run it
 
 ```bash
 npm install
 npx expo start
 ```
 
-Scanne le code QR avec Expo Go, ou appuie sur `i` (simulateur iOS), `a` (Android) ou `w` (navigateur).
+Scan the QR code with Expo Go, or press `i` (iOS simulator), `a` (Android) or `w` (browser).
+
+Optional: Open Food Facts asks apps to include a contact in their requests. Create a `.env` file (it is not committed):
 
 ```bash
-npm test            # moteur de verdict
-npm run typecheck
+EXPO_PUBLIC_OFF_CONTACT=you@example.com
 ```
 
-## D'où viennent les réponses
+## Develop
 
-- **Aliments et plats courants** : base locale écrite à la main, `src/domain/foods.ts`. Elle marche hors ligne, mais aucun professionnel ne l'a validée.
-- **Produits emballés** : [Open Food Facts](https://world.openfoodfacts.org) (licence ODbL), données remplies par des bénévoles.
+```bash
+npm test            # verdict engine, barcodes, suggestions, history, translations
+npm run typecheck
+npm run lint
+npm run icons       # regenerate Phosphor icons after editing scripts/gen-icons.mjs
+```
 
-L'app est un aide-mémoire. L'étiquette et la personne qui cuisine ont toujours le dernier mot.
+UI strings live in `src/i18n/locales/fr.json` and `en.json` (both must have the same keys). See `CLAUDE.md` for the project structure and the rules that must not be broken.
+
+## Data sources
+
+- **Common foods and dishes**: hand-written local database, `src/domain/foods.ts`. FODMAP levels are based on Monash University thresholds and still need review by a dietitian.
+- **Packaged products**: [Open Food Facts](https://world.openfoodfacts.org) (ODbL license), filled in by volunteers. Pages may be incomplete or out of date.
+- **Icons**: [Phosphor](https://phosphoricons.com) (MIT license).
