@@ -1,0 +1,71 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { ALLERGEN_IDS, type AllergenId } from '../domain/allergens';
+import { canon } from '../domain/text';
+import { findStandard, type Profile } from '../domain/verdict';
+
+const KEY = 'ca-passe/profile/v1';
+const EMPTY: Profile = { allergens: [], custom: [] };
+
+function parse(raw: string | null): Profile {
+  if (!raw) return EMPTY;
+  const data = JSON.parse(raw) as Partial<Profile>;
+  return {
+    allergens: ALLERGEN_IDS.filter((id) => data.allergens?.includes(id)),
+    custom: (data.custom ?? []).filter((c) => typeof c === 'string'),
+  };
+}
+
+interface ProfileStore {
+  profile: Profile;
+  /** Aucun verdict ne doit s'afficher tant que ce n'est pas `ready`. */
+  status: 'loading' | 'ready' | 'error';
+  saveFailed: boolean;
+  toggle: (id: AllergenId) => void;
+  addCustom: (term: string) => void;
+  removeCustom: (term: string) => void;
+}
+
+const Context = createContext<ProfileStore | null>(null);
+
+export function ProfileProvider({ children }: { children: ReactNode }) {
+  const [profile, setProfile] = useState<Profile>(EMPTY);
+  const [status, setStatus] = useState<ProfileStore['status']>('loading');
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem(KEY)
+      .then((raw) => { setProfile(parse(raw)); setStatus('ready'); })
+      .catch(() => setStatus('error'));
+  }, []);
+
+  const update = (next: Profile) => {
+    setProfile(next);
+    setStatus('ready');
+    AsyncStorage.setItem(KEY, JSON.stringify(next)).then(() => setSaveFailed(false), () => setSaveFailed(true));
+  };
+
+  const store: ProfileStore = {
+    profile, status, saveFailed,
+    toggle: (id) => update({
+      ...profile,
+      allergens: profile.allergens.includes(id) ? profile.allergens.filter((x) => x !== id) : [...profile.allergens, id],
+    }),
+    addCustom: (input) => {
+      const term = input.trim();
+      if (!canon(term)) return;
+      const standard = findStandard(term);
+      if (standard.length > 0) update({ ...profile, allergens: [...new Set([...profile.allergens, ...standard])] });
+      else if (!profile.custom.some((c) => canon(c) === canon(term))) update({ ...profile, custom: [...profile.custom, term] });
+    },
+    removeCustom: (term) => update({ ...profile, custom: profile.custom.filter((c) => c !== term) }),
+  };
+
+  return <Context.Provider value={store}>{children}</Context.Provider>;
+}
+
+export function useProfile(): ProfileStore {
+  const store = useContext(Context);
+  if (!store) throw new Error('useProfile doit être utilisé dans <ProfileProvider>');
+  return store;
+}
