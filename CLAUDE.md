@@ -1,42 +1,44 @@
 @AGENTS.md
 
-# Ça passe ? — contexte
+# Ça passe ? — context
 
-POC d'une app personnelle d'allergies alimentaires. Interface en français (Québec), tutoiement, avec une version anglaise selon la langue du téléphone.
+POC of a personal food-allergy app. UI in French (Québec) using the informal "tu", with an English version picked from the phone's language.
 
-## Règles à ne pas casser
+## Rules not to break
 
-1. **L'absence d'information n'est jamais un « oui ».** Fiche vide, langue non lue, allergie inconnue, plat cuisiné → `confirmer`.
-2. Un plat (`kind: 'recette'`) ne renvoie jamais `ok`.
-3. La recherche Open Food Facts (`search.openfoodfacts.org`) ne renvoie pas les allergènes, même demandés dans `fields`. Aucun verdict dans la liste de résultats : toujours passer par `fetchProduct`.
-4. Pas de recherche Open Food Facts à chaque frappe : 10 recherches/min et 15 fiches/min par IP.
-5. Aucun verdict tant que le profil n'est pas chargé (`status === 'ready'`).
-6. FODMAP et autres intolérances (`group: 'fodmap' | 'intolerance'`) : les traces ne comptent pas, et une allergie personnalisée (« pomme ») ne crée jamais de « même famille » vers eux. Un aliment nature absent de `FODMAP` et `OTHER_INTOLERANCES` (dans `foods.ts`) est réputé faible : tout nouvel aliment doit y être classé.
+1. **Missing information is never a "yes".** Empty product page, unreadable language, unknown allergy, cooked dish → `confirmer`.
+2. A dish (`kind: 'recette'`) never returns `ok`.
+3. Open Food Facts search (`search.openfoodfacts.org`) does not return allergens, even when requested in `fields`. No verdict in the results list: always go through `fetchProduct`.
+4. No Open Food Facts search on every keystroke: 10 searches/min and 15 product fetches/min per IP.
+5. No verdict until the profile is loaded (`status === 'ready'`).
+6. FODMAP and other intolerances (`group: 'fodmap' | 'intolerance'`): traces don't count, and a custom allergy ("pomme") never creates a "same family" link to them. A whole food missing from `FODMAP` and `OTHER_INTOLERANCES` (in `foods.ts`) is considered low: every new food must be classified there.
 
-Les tests de `tests/verdict.test.ts` couvrent 1 et 2. Un code scanné à la clé de contrôle fausse est refusé (`tests/barcode.test.ts`) : une lecture ratée donnerait le verdict d'un autre produit. Toute modification de `domain/` passe par eux.
+Tests in `tests/verdict.test.ts` cover 1 and 2. A scanned code with a wrong check digit is rejected (`tests/barcode.test.ts`): a misread would show another product's verdict. Any change to `domain/` must go through them.
 
 ## Structure
 
-- `src/domain/` : logique pure, sans React. `allergens.ts` (mots-clés, faux amis), `foods.ts` (base locale), `verdict.ts` (moteur + recherche), `text.ts`, `barcode.ts` (clé de contrôle, UPC-E → UPC-A), `suggest.ts` (recherche « quoi cocher » de l'écran Allergies), `history.ts` (historique borné à 15, suggestions d'aliments proches).
-- `src/i18n/` : textes de l'interface (i18n-js). `locales/fr.json` et `locales/en.json` (mêmes clés, vérifié par `tests/i18n.test.ts`), `app/*.json` pour le nom et la permission caméra iOS. `index.ts` sans module natif (utilisable dans `domain/` et les tests) ; `device.ts` applique la langue du téléphone (français si `fr`, sinon anglais). Tout nouveau texte affiché passe par `t()`.
-- `src/services/openFoodFacts.ts` : API.
-- `src/state/profile.tsx` : allergies, enregistrées avec AsyncStorage sur l'appareil.
-- `src/state/history.tsx` : historique (aliments ouverts, produits trouvés, recherches de produits), sur l'appareil. Jamais de verdict stocké : il est recalculé avec le profil du moment, et seulement pour la base locale.
-- `src/components/` : `theme.ts` (palette pastel, texte toujours `ink` pour le contraste), `ui.tsx` (PressableScale, Appear, Button, CheckMark, SearchField, VerdictBadge, haptique), `icons.tsx` + `phosphor.ts` (icônes Phosphor ; `npm run icons` après avoir ajouté un nom dans `scripts/gen-icons.mjs`), `verdict/` (écrans aliment/produit : `VerdictScreen`, `VerdictHero`, `ProductPhoto`, `ReasonList`, `InfoBlock`, `MessageScreen`, `BackButton`/`goBack`), `search/` (sections de l'écran Chercher : `SearchHeader`, `RecentList`, `SuggestionChips`, `FoodResults`, `PackagedResults`, styles partagés). `profile/` (sections de l'écran Mon profil : `ProfileHeader`, `Finder`, `GroupSection`, `CheckRow`, `CustomAllergies`, groupes et styles partagés). Verdict affiché seulement via `useJudgeableProfile()` (`state/profile.tsx`), qui applique la règle 5.
-- Animations : Reanimated (`.set()`/`.get()` sur les shared values, exigé par le lint React Compiler). Elles suivent « Réduire les animations » du système.
-- `src/app/` : écrans Expo Router. `(tabs)/index`, `(tabs)/allergies`, `aliment/[id]`, `produit/[code]`, `scanner` (expo-camera, remplacé par `produit/[code]` au premier code valide).
+- `src/domain/`: pure logic, no React. `allergens.ts` (keywords, false friends), `foods.ts` (local database), `verdict.ts` (engine + search), `text.ts`, `barcode.ts` (check digit, UPC-E → UPC-A), `suggest.ts` ("what to check" search on the profile screen), `history.ts` (history capped at 15, suggestions of related foods).
+- `src/i18n/`: UI strings (i18n-js). `locales/fr.json` and `locales/en.json` (same keys, checked by `tests/i18n.test.ts`), `app/*.json` for the iOS app name and camera permission. `index.ts` has no native module (usable from `domain/` and tests); `device.ts` applies the phone's language (French if `fr`, otherwise English). Every new displayed string goes through `t()`.
+- `src/services/openFoodFacts.ts`: API. Product name, photo and displayed ingredients follow the app language; the verdict always reads both French and English ingredient lists.
+- `src/state/profile.tsx`: allergies, stored on the device with AsyncStorage. Verdicts are shown only through `useJudgeableProfile()`, which enforces rule 5.
+- `src/state/history.tsx`: history (opened foods, found products, packaged-product searches), on the device. No verdict is ever stored: it is recomputed with the current profile, and only for the local database.
+- `src/components/`: `theme.ts` (pastel palette, text always `ink` for contrast), `ui.tsx` (PressableScale, Appear, Button, CheckMark, SearchField, VerdictBadge, haptics), `icons.tsx` + `phosphor.ts` (Phosphor icons; run `npm run icons` after adding a name in `scripts/gen-icons.mjs`).
+  - `verdict/`: food and product screens (`VerdictScreen`, `VerdictHero`, `ProductPhoto`, `ReasonList`, `InfoBlock`, `MessageScreen`, `BackButton`/`goBack`).
+  - `search/`: sections of the Search screen (`SearchHeader`, `RecentList`, `SuggestionChips`, `FoodResults`, `PackagedResults`, shared styles).
+  - `profile/`: sections of the My profile screen (`ProfileHeader`, `Finder`, `GroupSection`, `CheckRow`, `CustomAllergies`, groups and shared styles).
+- Animations: Reanimated (`.set()`/`.get()` on shared values, required by the React Compiler lint). They follow the system's "Reduce Motion" setting.
+- `src/app/`: Expo Router screens. `(tabs)/index`, `(tabs)/allergies`, `aliment/[id]`, `produit/[code]`, `scanner` (expo-camera in a form sheet, replaced by `produit/[code]` on the first valid code).
 
-## Limites connues
+## Known limits
 
-- Les noms d'aliments de la base locale et leurs recettes restent en français dans l'interface anglaise, et la recherche d'aliments ne comprend que le français.
+- Local database not validated; review it before anyone else uses the app.
+- Local food names and recipes stay in French in the English UI, and food search only understands French.
+- Keyword detection doesn't understand negations, except "sans gluten" and a few `ignore` cases. It therefore errs toward "no".
+- Free-text allergies are not translated: a product with English-only ingredients stays `confirmer`.
+- Open Food Facts contact: `EXPO_PUBLIC_OFF_CONTACT` in `.env` (not committed). Without it, the User-Agent has no contact.
+- FODMAP: per-food classification recalled from Monash thresholds, to be validated by a dietitian. Products give no quantities: a named FODMAP ingredient gives "no", even at the end of the list.
+- Other intolerances: histamine, caffeine, glutamate. No salicylates or amines other than histamine: keyword detection isn't reliable for them.
 
-- Base locale non validée ; à relire avant tout usage par d'autres personnes.
-- La détection par mots-clés ne comprend pas les négations, sauf « sans gluten » et quelques cas de `ignore`. Elle se trompe donc vers le « non ».
-- Les allergies en texte libre ne sont pas traduites : un produit avec ingrédients en anglais seulement reste `confirmer`.
-- Contact Open Food Facts : `EXPO_PUBLIC_OFF_CONTACT` dans `.env`. Sans lui, le User-Agent n'a pas de contact.
-- FODMAP : classement par aliment repris de mémoire des seuils Monash, à faire valider par un ou une nutritionniste. Les produits ne donnent pas de quantité : un ingrédient FODMAP nommé donne « non », même à la fin de la liste.
-- Autres intolérances : histamine, caféine, glutamate. Pas de salicylates ni d'amines autres que l'histamine : leur détection par mots-clés n'est pas fiable.
+## Possible next steps
 
-## Suite possible
-
-Historique et favoris, gravité par allergie, plusieurs profils, icône et écran de démarrage.
+Favorites, severity per allergy, multiple profiles, splash screen, English names for the local food database.
