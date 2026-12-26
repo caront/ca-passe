@@ -1,13 +1,14 @@
-import { ALLERGENS, type AllergenId } from './allergens';
+import { t } from '../i18n';
+import { allergenHint, allergenName, ALLERGENS, type AllergenId } from './allergens';
 import { canon } from './text';
 import { searchFoods } from './verdict';
 
-/** Une case à cocher proposée, avec la raison affichée sous son nom. */
+/** A suggested checkbox, with the reason shown under its name. */
 export interface Suggestion { id: AllergenId; why: string }
 
 /**
- * Aide à remplir le profil : « ail » → Fructanes, « E420 » → Sorbitol, « pain » → Blé, Gluten, Fructanes…
- * Cherche dans les noms, synonymes et mots-clés de chaque élément, puis dans la base d'aliments.
+ * Helps fill in the profile: "ail" → Fructanes, "E420" → Sorbitol, "pain" → Blé, Gluten, Fructanes…
+ * Searches each item's names, synonyms and keywords, then the food database.
  */
 export function suggestAllergens(query: string, limit = 8): Suggestion[] {
   const q = canon(query);
@@ -23,20 +24,20 @@ export function suggestAllergens(query: string, limit = 8): Suggestion[] {
   };
 
   for (const a of ALLERGENS) {
-    // « pomme de terre » n'est ni du fructose ni du sorbitol.
+    // "pomme de terre" (potato) is neither fructose nor sorbitol.
     if (q.includes(' ') && a.ignore.some((i) => canon(i).startsWith(q))) continue;
-    const name = Math.max(starts(a.label), ...a.synonyms.map(starts));
-    if (name) offer(a.id, 4 + name, a.hint ?? a.label);
+    const name = Math.max(starts(a.label), starts(allergenName(a.id)), ...a.synonyms.map(starts));
+    if (name) offer(a.id, 4 + name, allergenHint(a.id) ?? allergenName(a.id));
     for (const k of [...a.keywords, ...(a.weakKeywords ?? [])]) {
       const s = starts(k);
-      if (s) offer(a.id, 2 + s, `Dans « ${k} »`);
+      if (s) offer(a.id, 2 + s, t('suggest.inWord', { word: k }));
     }
   }
 
   const food = searchFoods(query, 1)[0];
   if (food && starts(food.name) + Math.max(0, ...food.aliases.map(starts)) > 0) {
-    food.contains.forEach((id) => offer(id, 2, `${food.name} : en contient`));
-    food.may.forEach((id) => offer(id, 1, `${food.name} : selon la portion ou la recette`));
+    food.contains.forEach((id) => offer(id, 2, t('suggest.foodContains', { food: food.name })));
+    food.may.forEach((id) => offer(id, 1, t('suggest.foodMay', { food: food.name })));
   }
 
   return [...best.entries()]

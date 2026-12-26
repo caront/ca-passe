@@ -3,7 +3,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { PHOSPHOR, type PhosphorWeight } from './phosphor';
 
-/** Icônes Phosphor (https://phosphoricons.com). Pour en ajouter une : `scripts/gen-icons.mjs`. */
+/** Phosphor icons (https://phosphoricons.com). To add one: `scripts/gen-icons.mjs`. */
 export type IconName = keyof typeof PHOSPHOR;
 
 export const Icon = memo(function Icon({ name, size = 22, color = '#1E1B2E', weight = 'regular', style }: {

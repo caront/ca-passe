@@ -1,10 +1,10 @@
 /**
- * Codes-barres de produits (EAN-8, EAN-13, UPC-A, UPC-E).
- * Une lecture ratée qui tombe sur un autre produit donnerait le verdict d'un autre produit :
- * on refuse tout code dont la clé de contrôle est fausse.
+ * Product barcodes (EAN-8, EAN-13, UPC-A, UPC-E).
+ * A misread that lands on another product would show that other product's verdict:
+ * any code with a wrong check digit is rejected.
  */
 
-/** Clé de contrôle GTIN (EAN-8, UPC-A, EAN-13, GTIN-14). */
+/** GTIN check digit (EAN-8, UPC-A, EAN-13, GTIN-14). */
 export function hasValidCheckDigit(code: string): boolean {
   if (!/^\d{8}$|^\d{12,14}$/.test(code)) return false;
   const digits = [...code].map(Number);
@@ -13,7 +13,7 @@ export function hasValidCheckDigit(code: string): boolean {
   return (10 - (sum % 10)) % 10 === check;
 }
 
-/** UPC-E (8 chiffres) → UPC-A (12 chiffres), forme sous laquelle Open Food Facts range ces produits. */
+/** UPC-E (8 digits) → UPC-A (12 digits), the form Open Food Facts stores these products under. */
 export function expandUpcE(code: string): string | null {
   if (!/^[01]\d{7}$/.test(code)) return null;
   const [n, d1, d2, d3, d4, d5, d6, c] = [...code];
@@ -26,8 +26,8 @@ export function expandUpcE(code: string): string | null {
 }
 
 /**
- * Code lu par la caméra → code à chercher, ou `null` s'il n'est pas sûr.
- * `type` est celui que renvoie expo-camera (`ean13`, `upc_e`…).
+ * Camera-read code → code to look up, or `null` if it isn't reliable.
+ * `type` is the one returned by expo-camera (`ean13`, `upc_e`…).
  */
 export function normalizeScannedCode(type: string, data: string): string | null {
   const raw = data.replace(/\s/g, '');

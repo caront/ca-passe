@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Ça passe ?",
+    "NSCameraUsageDescription": "Ça passe ? uses the camera to read product barcodes."
+  }
+}

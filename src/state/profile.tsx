@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { ALLERGEN_IDS, type AllergenId } from '../domain/allergens';
 import { canon } from '../domain/text';
-import { findStandard, type Profile } from '../domain/verdict';
+import { findStandard, isProfileEmpty, type Profile } from '../domain/verdict';
 
 const KEY = 'ca-passe/profile/v1';
 const EMPTY: Profile = { allergens: [], custom: [] };
@@ -18,7 +18,7 @@ function parse(raw: string | null): Profile {
 
 interface ProfileStore {
   profile: Profile;
-  /** Aucun verdict ne doit s'afficher tant que ce n'est pas `ready`. */
+  /** No verdict may be shown until this is `ready`. */
   status: 'loading' | 'ready' | 'error';
   saveFailed: boolean;
   toggle: (id: AllergenId) => void;
@@ -68,4 +68,10 @@ export function useProfile(): ProfileStore {
   const store = useContext(Context);
   if (!store) throw new Error('useProfile doit être utilisé dans <ProfileProvider>');
   return store;
+}
+
+/** The profile when a verdict may be shown (loaded and not empty), otherwise `null`. */
+export function useJudgeableProfile(): Profile | null {
+  const { profile, status } = useProfile();
+  return status === 'ready' && !isProfileEmpty(profile) ? profile : null;
 }

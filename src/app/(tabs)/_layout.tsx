@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { Icon } from '../../components/icons';
 import { color, shadow } from '../../components/theme';
 import { haptic } from '../../components/ui';
+import { t } from '../../i18n';
 
 export default function TabsLayout() {
   return (
@@ -15,8 +16,8 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: color.card, borderTopWidth: 0, ...shadow },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Chercher', tabBarIcon: ({ focused, size }) => <Icon name="search" size={size} color={focused ? color.ink : color.soft} weight={focused ? 'fill' : 'regular'} /> }} />
-      <Tabs.Screen name="allergies" options={{ title: 'Mon profil', tabBarIcon: ({ focused, size }) => <Icon name="shield" size={size} color={focused ? color.ink : color.soft} weight={focused ? 'fill' : 'regular'} /> }} />
+      <Tabs.Screen name="index" options={{ title: t('tabs.search'), tabBarIcon: ({ focused, size }) => <Icon name="search" size={size} color={focused ? color.ink : color.soft} weight={focused ? 'fill' : 'regular'} /> }} />
+      <Tabs.Screen name="allergies" options={{ title: t('tabs.profile'), tabBarIcon: ({ focused, size }) => <Icon name="shield" size={size} color={focused ? color.ink : color.soft} weight={focused ? 'fill' : 'regular'} /> }} />
     </Tabs>
   );
 }

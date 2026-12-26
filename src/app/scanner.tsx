@@ -7,13 +7,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../components/icons';
 import { palette, radius } from '../components/theme';
 import { haptic, PressableScale } from '../components/ui';
-import { goBack, MessageScreen } from '../components/VerdictScreen';
+import { goBack } from '../components/verdict/BackButton';
+import { MessageScreen } from '../components/verdict/MessageScreen';
 import { normalizeScannedCode } from '../domain/barcode';
+import { t } from '../i18n';
 
 const PRODUCT_CODES: BarcodeType[] = ['ean13', 'ean8', 'upc_a', 'upc_e'];
 const FRAME_H = 170;
 
-/** Cadre de visée : quatre coins et une ligne qui balaie. */
+/** Aiming frame: four corners and a sweeping line. */
 function Viewfinder({ found }: { found: boolean }) {
   const y = useSharedValue(0);
   useEffect(() => {
@@ -38,7 +40,7 @@ export default function ScannerScreen() {
   const [torch, setTorch] = useState(false);
   const [rejected, setRejected] = useState(false);
   const [found, setFound] = useState(false);
-  // La caméra signale le même code plusieurs fois par seconde : une seule fiche par scan (15 fiches/min).
+  // The camera reports the same code several times per second: fetch one product per scan (15 products/min limit).
   const done = useRef(false);
 
   const onScanned = ({ type, data }: BarcodeScanningResult) => {
@@ -51,28 +53,28 @@ export default function ScannerScreen() {
     done.current = true;
     setFound(true);
     haptic.tap();
-    // Ferme le tiroir, puis ouvre la fiche en plein écran : Retour ramène à la recherche.
+    // Close the sheet, then open the product full screen: Back returns to search.
     router.back();
     router.push({ pathname: '/produit/[code]', params: { code } });
   };
 
-  if (!permission) return <MessageScreen inSheet title="Ouverture de la caméra…" busy />;
+  if (!permission) return <MessageScreen inSheet title={t('scanner.opening')} busy />;
   if (!permission.granted) {
     return permission.canAskAgain ? (
       <MessageScreen
         inSheet
         icon="camera"
-        title="Accès à la caméra"
-        body="La caméra sert seulement à lire le code-barres. Aucune photo n’est prise ni gardée."
-        action={{ label: 'Autoriser la caméra', onPress: requestPermission }}
+        title={t('scanner.accessTitle')}
+        body={t('scanner.accessBody')}
+        action={{ label: t('scanner.allow'), onPress: requestPermission }}
       />
     ) : (
       <MessageScreen
         inSheet
         icon="camera"
-        title="Caméra refusée"
-        body="Autorise la caméra dans les réglages, ou tape le code-barres dans la recherche."
-        action={{ label: 'Ouvrir les réglages', onPress: () => Linking.openSettings() }}
+        title={t('scanner.deniedTitle')}
+        body={t('scanner.deniedBody')}
+        action={{ label: t('scanner.openSettings'), onPress: () => Linking.openSettings() }}
       />
     );
   }
@@ -87,12 +89,12 @@ export default function ScannerScreen() {
         onBarcodeScanned={onScanned}
       />
       <View style={styles.top}>
-        <PressableScale onPress={goBack} accessibilityRole="button" accessibilityLabel="Fermer" hitSlop={12} style={styles.round}>
+        <PressableScale onPress={goBack} accessibilityRole="button" accessibilityLabel={t('common.close')} hitSlop={12} style={styles.round}>
           <Icon name="close" size={24} color="#FFFFFF" weight="bold" />
         </PressableScale>
         <PressableScale
           onPress={() => { haptic.tap(); setTorch((t) => !t); }} accessibilityRole="switch" accessibilityState={{ checked: torch }}
-          accessibilityLabel="Lampe" hitSlop={12} style={[styles.round, torch && styles.roundOn]}
+          accessibilityLabel={t('scanner.torch')} hitSlop={12} style={[styles.round, torch && styles.roundOn]}
         >
           <Icon name="torch" size={24} color={torch ? '#1E1B2E' : '#FFFFFF'} weight={torch ? 'fill' : 'bold'} />
         </PressableScale>
@@ -102,7 +104,7 @@ export default function ScannerScreen() {
         <Animated.View key={rejected ? 'r' : 'i'} entering={FadeIn.duration(200)} style={[styles.hintPill, rejected && styles.hintWarn]}>
           <Icon name={rejected ? 'attention' : 'barcode'} size={20} color={rejected ? '#1E1B2E' : '#FFFFFF'} weight="bold" />
           <Text style={[styles.hint, rejected && { color: '#1E1B2E' }]} accessibilityLiveRegion="polite">
-            {rejected ? 'Code mal lu. Rapproche-toi ou tiens le produit bien droit.' : 'Vise le code-barres du produit.'}
+            {rejected ? t('scanner.misread') : t('scanner.aim')}
           </Text>
         </Animated.View>
       </View>
@@ -112,7 +114,7 @@ export default function ScannerScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#000000' },
-  // Laisse la place à la poignée du tiroir.
+  // Leave room for the sheet grabber.
   top: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 20 },
   round: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: 'rgba(30,27,46,0.55)', alignItems: 'center', justifyContent: 'center' },
   roundOn: { backgroundColor: palette.oak },

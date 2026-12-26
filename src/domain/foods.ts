@@ -1,23 +1,23 @@
 import type { AllergenId } from './allergens';
 
 /**
- * Petite base locale d'aliments courants, écrite à la main pour le POC (non validée par un professionnel).
+ * Small local database of common foods, hand-written for the POC (not validated by a professional).
  *
- * - `nature`  : aliment brut, un seul ingrédient. On peut dire « a priori, oui ».
- * - `recette` : plat ou produit transformé. La recette varie, donc jamais de « oui » : au mieux « à confirmer ».
+ * - `nature`  : whole food, single ingredient. Can answer "a priori, oui".
+ * - `recette` : dish or processed product. Recipes vary, so never "yes": at best "à confirmer".
  */
 export interface Food {
   id: string;
   name: string;
   aliases: string[];
   kind: 'nature' | 'recette';
-  /** Familles utiles aux allergies personnalisées (« agrumes », « légumineuses »…). */
+  /** Families used by custom allergies ("agrumes", "légumineuses"…). */
   families: string[];
-  /** Présent dans la recette habituelle. */
+  /** Present in the usual recipe. */
   contains: AllergenId[];
-  /** Fréquent selon la recette ou la marque. */
+  /** Common depending on recipe or brand. */
   may: AllergenId[];
-  /** Ingrédients habituels, pour affichage et recherche des allergies personnalisées. */
+  /** Usual ingredients, for display and for matching custom allergies. */
   base: string;
 }
 
@@ -52,7 +52,7 @@ const BASE: Food[] = [
   nature('Noix de coco', [F, TROP], [], ['coco', 'coconut']),
   recette('Fruits séchés', 'abricots, raisins, figues, dattes ou canneberges séchés', ['sulfites'], ['noix', 'arachide'], ['raisins secs', 'abricots secs', 'dattes']),
 
-  // Légumes, herbes, champignons
+  // Vegetables, herbs, mushrooms
   nature('Tomate', [L, SOL]), nature('Pomme de terre', [L, SOL], [], ['patate']), nature('Aubergine', [L, SOL]),
   nature('Poivron', [L, SOL], [], ['piment doux']), nature('Piment fort', [L, SOL], [], ['chili']),
   nature('Carotte', [L]), nature('Céleri', [L]), nature('Concombre', [L, CUC]), nature('Courgette', [L, CUC], [], ['zucchini']),
@@ -64,12 +64,12 @@ const BASE: Food[] = [
   nature('Persil', [HB]), nature('Basilic', [HB]), nature('Coriandre', [HB]), nature('Menthe', [HB]),
   nature('Gingembre', [EP]), nature('Cannelle', [EP]), nature('Curcuma', [EP]), nature('Poivre', [EP]), nature('Noix de muscade', [EP], [], ['muscade']),
 
-  // Légumineuses et soja
+  // Legumes and soy
   nature('Pois chiche', [LEG]), nature('Lentille', [LEG], [], [], ['ble', 'gluten']), nature('Haricot rouge', [LEG], [], ['haricot', 'fève rouge']),
   nature('Haricot vert', [L, LEG]), nature('Petit pois', [L, LEG], [], ['pois vert']), nature('Edamame', [LEG], ['soja']),
   nature('Tofu', [LEG], ['soja'], [], ['ble', 'gluten']), nature('Lait de soja', [LEG], ['soja'], ['boisson de soya', 'lait de soya']),
 
-  // Arachide, noix et graines
+  // Peanuts, nuts and seeds
   nature('Arachide', [LEG], ['arachide'], ['cacahuète', 'peanut'], ['noix']),
   recette("Beurre d'arachide", 'arachides, sucre, huile, sel', ['arachide'], ['noix', 'soja'], ['beurre de peanut', 'beurre de cacahuète']),
   nature('Amande', [GR], ['noix'], [], ['arachide']), nature('Noix de cajou', [GR], ['noix'], ['cajou', 'cashew'], ['arachide']),
@@ -83,14 +83,14 @@ const BASE: Food[] = [
   nature('Graines de lin', [GR], [], ['lin']), nature('Graines de chia', [GR], [], ['chia']),
   recette('Mélange du randonneur', 'arachides, amandes, cajous, raisins secs, chocolat', ['arachide', 'noix'], ['lait', 'soja', 'sesame', 'sulfites'], ['trail mix', 'noix mélangées']),
 
-  // Produits laitiers et œufs
+  // Dairy and eggs
   nature('Lait', [], ['lait'], ['lait de vache']), nature('Beurre', [], ['lait']), nature('Crème', [], ['lait'], ['crème 35']),
   nature('Fromage', [], ['lait'], ['cheddar', 'mozzarella', 'brie', 'parmesan', 'feta', 'fromage en grains']),
   nature('Yogourt', [], ['lait'], ['yaourt', 'yogourt grec']), nature('Œuf', [], ['oeuf'], ['œuf dur', 'omelette nature']),
   recette('Crème glacée', 'lait, crème, sucre, parfum', ['lait'], ['oeuf', 'noix', 'arachide', 'soja', ...BLE], ['glace', 'cornet']),
   recette('Margarine', 'huiles végétales, eau, sel', [], ['lait', 'soja']),
 
-  // Céréales et féculents
+  // Grains and starches
   nature('Riz', [CER]), nature('Quinoa', [CER, GR], [], [], BLE), nature('Sarrasin', [CER], [], ['blé noir'], BLE), nature('Millet', [CER], [], [], BLE),
   nature('Avoine', [CER], ['gluten'], ['gruau', "flocons d'avoine"], ['ble']), nature('Orge', [CER], ['gluten'], [], ['ble']),
   nature('Seigle', [CER], ['gluten'], [], ['ble']), nature('Farine de blé', [CER], BLE, ['farine', 'blé']),
@@ -103,7 +103,7 @@ const BASE: Food[] = [
   recette('Granola', "flocons d'avoine, miel, noix, huile", ['gluten', 'noix'], ['ble', 'arachide', 'sesame', 'lait', 'soja', 'sulfites'], ['muesli']),
   recette('Barre tendre', "flocons d'avoine, sucre, huile", ['gluten'], ['arachide', 'noix', 'lait', 'soja', 'ble', 'sesame'], ['barre granola']),
 
-  // Viandes
+  // Meats
   nature('Poulet', [V, VOL]), nature('Dinde', [V, VOL]), nature('Canard', [V, VOL]), nature('Bœuf', [V], [], ['steak', 'bœuf haché']),
   nature('Porc', [V]), nature('Agneau', [V]), nature('Veau', [V]),
   recette('Jambon', 'porc, eau, sel, sucre', [], [...BLE, 'soja', 'lait', 'moutarde', 'sulfites']),
@@ -111,7 +111,7 @@ const BASE: Food[] = [
   recette('Saucisse', 'porc ou bœuf, chapelure, épices', BLE, ['lait', 'soja', 'moutarde', 'sulfites', 'oeuf'], ['hot-dog', 'saucisses fumées']),
   recette('Smoked meat', 'bœuf, sel, épices, graines de moutarde', ['moutarde'], [...BLE, 'sulfites', 'soja'], ['viande fumée']),
 
-  // Poissons et fruits de mer
+  // Fish and seafood
   nature('Saumon', [POIS], ['poisson']), nature('Thon', [POIS], ['poisson'], ['thon en conserve'], ['soja']), nature('Morue', [POIS], ['poisson'], ['cabillaud']),
   nature('Truite', [POIS], ['poisson']), nature('Tilapia', [POIS], ['poisson']), nature('Sardine', [POIS], ['poisson'], [], ['moutarde', 'soja']),
   nature('Anchois', [POIS], ['poisson']), nature('Crevette', [], ['crustaces'], [], ['sulfites']), nature('Crabe', [], ['crustaces'], [], ['sulfites']),
@@ -120,7 +120,7 @@ const BASE: Food[] = [
   recette('Goberge à saveur de crabe', 'poisson, amidon de blé, blanc d’œuf, arôme de crabe', ['poisson', 'oeuf', 'crustaces', ...BLE], ['soja', 'mollusques'], ['surimi', 'bâtonnets de crabe']),
   recette('Fish and chips', 'morue, farine de blé, bière, pommes de terre, huile', ['poisson', ...BLE], ['lait', 'oeuf', 'moutarde', 'crustaces', 'sulfites'], ['poisson frit']),
 
-  // Sauces et condiments
+  // Sauces and condiments
   recette('Houmous', 'pois chiches, tahini, citron, ail, huile', ['sesame'], ['soja', 'sulfites'], ['hummus']),
   recette('Mayonnaise', 'huile, œuf, vinaigre, moutarde', ['oeuf', 'moutarde'], ['soja', 'sulfites'], ['mayo', 'aïoli']),
   recette('Moutarde', 'graines de moutarde, vinaigre, eau, sel', ['moutarde'], ['sulfites', ...BLE], ['moutarde de Dijon']),
@@ -138,7 +138,7 @@ const BASE: Food[] = [
   nature("Huile d'olive", [], [], []), nature('Huile de canola', [], [], ['huile de colza']), nature("Huile d'arachide", [], ['arachide']), nature('Huile de sésame', [], ['sesame']),
   nature('Miel', []), nature("Sirop d'érable", [], [], ['érable']), nature('Sucre', []), nature('Sel', []),
 
-  // Plats
+  // Dishes
   recette('Poutine', 'pommes de terre, fromage en grains, sauce brune à base de farine de blé, huile', ['lait', ...BLE], ['soja', 'moutarde', 'poisson', 'crustaces', 'sulfites']),
   recette('Pâté chinois', 'bœuf haché, maïs, pommes de terre, lait, beurre', ['lait'], [...BLE, 'soja', 'sulfites']),
   recette('Tourtière', 'porc, farine de blé, saindoux, oignon, épices', BLE, ['lait', 'oeuf', 'soja', 'moutarde'], ['pâté à la viande']),
@@ -162,7 +162,7 @@ const BASE: Food[] = [
   recette('Fèves au lard', 'haricots blancs, lard, mélasse ou sirop d’érable', [], ['moutarde', 'sulfites', ...BLE, 'soja'], ['beans']),
   recette('Chili', 'bœuf haché, haricots rouges, tomates, épices', [], [...BLE, 'soja', 'lait', 'arachide', 'sulfites'], ['chili con carne']),
 
-  // Desserts, collations, boissons
+  // Desserts, snacks, drinks
   recette('Crêpe', 'farine de blé, lait, œuf, beurre', [...BLE, 'lait', 'oeuf'], ['soja'], ['pancake', 'gaufre']),
   recette('Muffin', 'farine de blé, œuf, lait, sucre, huile', [...BLE, 'oeuf', 'lait'], ['noix', 'soja', 'arachide']),
   recette('Biscuit', 'farine de blé, beurre, sucre, œuf', [...BLE, 'lait', 'oeuf'], ['noix', 'arachide', 'soja', 'sesame', 'sulfites'], ['cookie']),
@@ -187,9 +187,9 @@ type Fodmap = 'fructose' | 'lactose' | 'fructanes' | 'gos' | 'sorbitol' | 'manni
 type Other = 'histamine' | 'cafeine' | 'glutamate';
 
 /**
- * FODMAP par aliment, d'après les seuils publiés par l'Université Monash (non validé par un professionnel).
- * [riche à une portion habituelle, selon la portion]. Un aliment absent est faible en FODMAP.
- * Ne pas y mettre d'aliment absent de la base : `tests/verdict.test.ts` le refuse.
+ * FODMAP per food, based on thresholds published by Monash University (not validated by a professional).
+ * [high at a usual serving, depends on serving]. A food missing here is considered low FODMAP.
+ * Don't list foods that are not in the database: `tests/verdict.test.ts` rejects it.
  */
 export const FODMAP: Record<string, [Fodmap[], Fodmap[]]> = {
   // Fruits
@@ -201,40 +201,40 @@ export const FODMAP: Record<string, [Fodmap[], Fodmap[]]> = {
   'Figue fraîche': [['fructanes'], ['fructose']], Grenade: [[], ['fructanes']], Litchi: [['sorbitol'], []],
   'Noix de coco': [[], ['sorbitol']], 'Fruits séchés': [['fructanes', 'sorbitol'], ['fructose']],
 
-  // Légumes
+  // Vegetables
   Céleri: [['mannitol'], []], Courgette: [[], ['fructanes']], Courge: [[], ['mannitol']], Brocoli: [[], ['fructose']],
   'Chou-fleur': [['mannitol'], []], Betterave: [[], ['gos', 'fructanes']], Asperge: [['fructose', 'fructanes'], []],
   Oignon: [['fructanes'], []], Ail: [['fructanes'], []], Échalote: [['fructanes'], []], Poireau: [['fructanes'], []],
   'Patate douce': [[], ['mannitol']], Maïs: [[], ['sorbitol']], Champignon: [['mannitol'], []],
 
-  // Légumineuses, noix
+  // Legumes, nuts
   'Pois chiche': [['gos'], []], Lentille: [['gos'], []], 'Haricot rouge': [['gos', 'fructanes'], []],
   'Petit pois': [['gos'], ['fructanes']], Tofu: [[], ['gos']], 'Lait de soja': [['gos'], []],
   Amande: [[], ['gos']], 'Noix de cajou': [['gos', 'fructanes'], []], Noisette: [[], ['gos']], Pistache: [['gos', 'fructanes'], []],
   'Mélange du randonneur': [['gos', 'fructanes'], ['fructose']],
 
-  // Produits laitiers
+  // Dairy
   Lait: [['lactose'], []], Beurre: [[], ['lactose']], Crème: [[], ['lactose']], Fromage: [[], ['lactose']],
   Yogourt: [['lactose'], []], 'Crème glacée': [['lactose'], []],
 
-  // Céréales
+  // Grains
   Avoine: [[], ['fructanes', 'gos']], Orge: [['fructanes'], []], Seigle: [['fructanes'], []], 'Farine de blé': [['fructanes'], []],
   Épeautre: [['fructanes'], []], Couscous: [['fructanes'], []], Boulgour: [['fructanes'], []], Seitan: [[], ['fructanes']],
   Pâtes: [['fructanes'], []], Pain: [['fructanes'], ['lactose']], Bagel: [['fructanes'], []], Croissant: [['fructanes'], ['lactose']],
   Tortilla: [[], ['fructanes']], Granola: [['fructose'], ['fructanes', 'gos']], 'Barre tendre': [[], ['fructose', 'fructanes', 'sorbitol']],
 
-  // Viandes, poissons
+  // Meats, fish
   Jambon: [[], ['fructanes']], Saucisse: [['fructanes'], []], 'Smoked meat': [[], ['fructanes']],
   'Goberge à saveur de crabe': [[], ['fructanes', 'sorbitol']], 'Fish and chips': [['fructanes'], []],
 
-  // Sauces, sucres
+  // Sauces, sweeteners
   Houmous: [['gos', 'fructanes'], []], Mayonnaise: [[], ['fructanes']], Ketchup: [[], ['fructose', 'fructanes']],
   'Sauce soja': [[], ['fructanes', 'gos']], Tamari: [[], ['gos']], 'Sauce Worcestershire': [[], ['fructanes']],
   Pesto: [[], ['fructanes', 'lactose']], Vinaigrette: [[], ['fructanes', 'fructose']], 'Vinaigre balsamique': [[], ['fructose']],
   'Sauce BBQ': [[], ['fructose', 'fructanes']], Bouillon: [['fructanes'], []], 'Sauce tomate': [['fructanes'], []],
   Miel: [['fructose'], []],
 
-  // Plats
+  // Dishes
   Poutine: [['fructanes'], ['lactose']], 'Pâté chinois': [['lactose'], ['fructanes', 'sorbitol']], Tourtière: [['fructanes'], []],
   Pizza: [['fructanes'], ['lactose']], Lasagne: [['fructanes', 'lactose'], []], Hamburger: [['fructanes'], ['lactose']],
   'Salade César': [['fructanes'], ['lactose']], 'Pad thaï': [[], ['fructanes', 'gos']], Ramen: [['fructanes'], []],
@@ -243,7 +243,7 @@ export const FODMAP: Record<string, [Fodmap[], Fodmap[]]> = {
   'Poulet au beurre': [['lactose', 'fructanes'], []], Quiche: [['fructanes', 'lactose'], []],
   'Soupe aux pois': [['gos', 'fructanes'], []], 'Fèves au lard': [['gos'], ['fructanes']], Chili: [['gos', 'fructanes'], []],
 
-  // Desserts, boissons
+  // Desserts, drinks
   Crêpe: [['fructanes', 'lactose'], []], Muffin: [['fructanes', 'lactose'], []], Biscuit: [['fructanes'], ['lactose']],
   Gâteau: [['fructanes', 'lactose'], []], Beigne: [['fructanes', 'lactose'], []], 'Pouding chômeur': [['fructanes', 'lactose'], []],
   'Tarte au sucre': [['fructanes', 'lactose'], []], 'Chocolat au lait': [['lactose'], []], 'Chocolat noir': [[], ['lactose']],
@@ -252,25 +252,25 @@ export const FODMAP: Record<string, [Fodmap[], Fodmap[]]> = {
 };
 
 /**
- * Autres intolérances, même format. Histamine : forte teneur ou aliment qui en libère ;
- * elle augmente avec la maturation et le temps (poisson pas frais, restes).
- * Aucun aliment de la base ne contient d'autres polyols (xylitol, maltitol…) : ils viennent des produits.
+ * Other intolerances, same format. Histamine: high content or a food that releases it;
+ * it increases with ripening and time (fish that isn't fresh, leftovers).
+ * No food in the database contains other polyols (xylitol, maltitol…): they come from packaged products.
  */
 export const OTHER_INTOLERANCES: Record<string, [Other[], Other[]]> = {
-  // Fruits et légumes
+  // Fruits and vegetables
   Tomate: [[], ['histamine']], Épinard: [[], ['histamine']], Aubergine: [[], ['histamine']], Avocat: [[], ['histamine']],
   Fraise: [[], ['histamine']], Banane: [[], ['histamine']], Ananas: [[], ['histamine']], Papaye: [[], ['histamine']], Kiwi: [[], ['histamine']],
   Orange: [[], ['histamine']], Citron: [[], ['histamine']], Lime: [[], ['histamine']], Pamplemousse: [[], ['histamine']], Clémentine: [[], ['histamine']],
   'Jus d’orange': [[], ['histamine']],
 
-  // Noix
+  // Nuts
   Arachide: [[], ['histamine']], 'Noix de cajou': [[], ['histamine']], 'Noix de Grenoble': [[], ['histamine']],
   'Mélange du randonneur': [[], ['histamine', 'cafeine']],
 
-  // Laitiers
+  // Dairy
   Fromage: [['histamine'], ['glutamate']], Yogourt: [[], ['histamine']],
 
-  // Viandes, poissons, fruits de mer
+  // Meats, fish, seafood
   Jambon: [[], ['histamine']], Bacon: [[], ['histamine']], Saucisse: [['histamine'], []], 'Smoked meat': [['histamine'], []],
   Thon: [['histamine'], []], Sardine: [['histamine'], []], Anchois: [['histamine'], []],
   Saumon: [[], ['histamine']], Morue: [[], ['histamine']], Truite: [[], ['histamine']], Tilapia: [[], ['histamine']],
@@ -285,14 +285,14 @@ export const OTHER_INTOLERANCES: Record<string, [Other[], Other[]]> = {
   'Sauce Worcestershire': [['histamine'], []], Pesto: [[], ['histamine', 'glutamate']], 'Vinaigre balsamique': [['histamine'], []],
   Bouillon: [[], ['glutamate', 'histamine']],
 
-  // Plats
+  // Dishes
   Poutine: [[], ['histamine', 'glutamate']], Pizza: [[], ['histamine']], Lasagne: [[], ['histamine']], Hamburger: [[], ['histamine']],
   'Salade César': [['histamine'], ['glutamate']], 'Pad thaï': [[], ['histamine', 'glutamate']], Sushi: [[], ['histamine', 'glutamate']],
   Ramen: [[], ['histamine', 'glutamate']], 'Riz frit': [[], ['histamine', 'glutamate']], 'Rouleau impérial': [[], ['glutamate']],
   'Rouleau de printemps': [[], ['histamine']], Shawarma: [[], ['histamine']], Tacos: [[], ['histamine']],
   'Poulet au beurre': [[], ['histamine']], Chili: [[], ['histamine']], Quiche: [[], ['histamine']],
 
-  // Desserts, collations, boissons
+  // Desserts, snacks, drinks
   'Chocolat au lait': [[], ['histamine', 'cafeine']], 'Chocolat noir': [[], ['histamine', 'cafeine']],
   'Tartinade aux noisettes': [[], ['histamine', 'cafeine']], Gâteau: [[], ['histamine', 'cafeine']], Croustilles: [[], ['glutamate']],
   Vin: [['histamine'], []], Bière: [['histamine'], []], Café: [['cafeine'], []], Thé: [['cafeine'], []],

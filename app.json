@@ -11,6 +11,9 @@
       "bundleIdentifier": "com.caront.capasse",
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
@@ -21,7 +24,10 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.caront.capasse"
+      "package": "com.caront.capasse",
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -36,8 +42,31 @@
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "fr",
+            "en"
+          ]
+        }
       ]
     ],
-    "scheme": "capasse"
+    "scheme": "capasse",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "3b399d60-dd68-4461-a8ef-7dbefcce808e"
+      }
+    },
+    "locales": {
+      "fr": "./src/i18n/app/fr.json",
+      "en": "./src/i18n/app/en.json"
+    }
   }
 }

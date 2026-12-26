@@ -1,0 +1,256 @@
+{
+  "common": {
+    "back": "Back",
+    "close": "Close",
+    "clear": "Clear",
+    "add": "Add",
+    "newSearch": "New search",
+    "retry": "Try again",
+    "fillProfile": "Set up my profile",
+    "profileFirst": "Pick your allergies first to get an answer."
+  },
+  "tabs": {
+    "search": "Search",
+    "profile": "My profile"
+  },
+  "levels": {
+    "non": "No",
+    "attention": "Careful",
+    "confirmer": "Check first",
+    "ok": "Likely yes"
+  },
+  "search": {
+    "title": "Ça passe ?",
+    "subtitle": "A food, a dish or a barcode.",
+    "placeholder": "Food, dish or barcode",
+    "fieldLabel": "Search for a food",
+    "scanButton": "Scan a barcode",
+    "profileError": "Couldn’t read your saved profile. Pick your allergies again before trusting the answers.",
+    "setupTitle": "Start with your profile",
+    "setupText": "Allergies, FODMAP, intolerances",
+    "checkedFor": "Checked for",
+    "checkedForLabel": "Checked for: %{list}",
+    "recent": "Recent",
+    "clearHistory": "Clear history",
+    "packaged": "Packaged products",
+    "fromHistory": "Based on your searches",
+    "toStart": "To get started",
+    "notInBase": "“%{query}” isn’t in the common food database. That doesn’t mean it’s safe.",
+    "openBarcode": "Open this barcode",
+    "searchPackaged": "Search packaged products",
+    "loading": "Searching Open Food Facts…",
+    "failed": "Search failed. Check your connection and try again.",
+    "noProduct": "No product found. Try the brand or the barcode.",
+    "check": "Check",
+    "showAll": "Show all",
+    "showLess": "Show less"
+  },
+  "profile": {
+    "title": "My profile",
+    "empty": "Nothing checked yet.",
+    "count": {
+      "one": "1 item checked on every search.",
+      "other": "%{count} items checked on every search."
+    },
+    "saveFailed": "Your choices couldn’t be saved on this phone.",
+    "finderHint": "Not sure what to check? Search for a food or a word from the label.",
+    "finderPlaceholder": "Garlic, apple, E420, lactose…",
+    "finderLabel": "Find what to check",
+    "nothingFor": "Nothing known for “%{query}”.",
+    "addAsCustom": "Add “%{query}” as another allergy",
+    "customTitle": "Other allergy",
+    "customPlaceholder": "Kiwi, citrus, celery…",
+    "customUnknown": "Not in the database: the app can never say “yes”. Try a simpler word.",
+    "remove": "Remove %{name}",
+    "privacy": "Your profile and history stay on this phone."
+  },
+  "groups": {
+    "allergie": {
+      "title": "Allergies",
+      "name": "Allergy"
+    },
+    "fodmap": {
+      "title": "FODMAP",
+      "name": "FODMAP",
+      "hint": "Intolerances, not allergies: quantity matters. “Careful” means it depends on the serving."
+    },
+    "intolerance": {
+      "title": "Other intolerances",
+      "name": "Intolerance",
+      "hint": "Varies a lot from person to person. For histamine, freshness matters too."
+    }
+  },
+  "allergens": {
+    "arachide": {
+      "label": "Peanut",
+      "hint": "groundnut, arachis"
+    },
+    "noix": {
+      "label": "Tree nuts",
+      "hint": "almond, cashew, hazelnut, pecan, pistachio…"
+    },
+    "sesame": {
+      "label": "Sesame",
+      "hint": "tahini, seeds and oil"
+    },
+    "lait": {
+      "label": "Milk",
+      "hint": "butter, cheese, cream, whey…"
+    },
+    "oeuf": {
+      "label": "Egg",
+      "hint": "white, yolk, albumin"
+    },
+    "poisson": {
+      "label": "Fish",
+      "hint": "salmon, tuna, anchovy…"
+    },
+    "crustaces": {
+      "label": "Crustaceans",
+      "hint": "shrimp, crab, lobster"
+    },
+    "mollusques": {
+      "label": "Molluscs",
+      "hint": "mussel, oyster, scallop, squid"
+    },
+    "soja": {
+      "label": "Soy",
+      "hint": "tofu, tamari, edamame"
+    },
+    "ble": {
+      "label": "Wheat",
+      "hint": "flour, semolina, spelt"
+    },
+    "gluten": {
+      "label": "Gluten",
+      "hint": "wheat, barley, rye, oats"
+    },
+    "moutarde": {
+      "label": "Mustard"
+    },
+    "sulfites": {
+      "label": "Sulphites",
+      "hint": "wine, dried fruit"
+    },
+    "fructose": {
+      "label": "Fructose",
+      "hint": "honey, apple, pear, mango, agave"
+    },
+    "lactose": {
+      "label": "Lactose",
+      "hint": "milk, yogurt, cream, fresh cheese"
+    },
+    "fructanes": {
+      "label": "Fructans",
+      "hint": "wheat, rye, barley, onion, garlic"
+    },
+    "gos": {
+      "label": "GOS",
+      "hint": "chickpeas, lentils, beans, cashew, pistachio"
+    },
+    "sorbitol": {
+      "label": "Sorbitol",
+      "hint": "apple, pear, peach, plum, E420"
+    },
+    "mannitol": {
+      "label": "Mannitol",
+      "hint": "mushroom, cauliflower, celery, E421"
+    },
+    "polyols": {
+      "label": "Other polyols",
+      "hint": "xylitol, maltitol, isomalt, lactitol: sugar-free gum and candy"
+    },
+    "histamine": {
+      "label": "Histamine",
+      "hint": "aged cheese, wine, canned fish, cured meats"
+    },
+    "cafeine": {
+      "label": "Caffeine",
+      "hint": "coffee, tea, cola, guarana, energy drinks"
+    },
+    "glutamate": {
+      "label": "Glutamate",
+      "hint": "monosodium glutamate (E621), yeast extract"
+    }
+  },
+  "suggest": {
+    "inWord": "In “%{word}”",
+    "foodContains": "%{food}: contains it",
+    "foodMay": "%{food}: depends on serving or recipe"
+  },
+  "verdict": {
+    "noneFound": "None of your allergies or intolerances found",
+    "photo": "Photo of %{name}",
+    "food": {
+      "unsure": "Not in the usual recipe, but recipes vary. Ask for the ingredient list.",
+      "fodmapVaries": "Depends on the serving: a small amount is often fine.",
+      "intoleranceVaries": "Varies with serving size, ripeness or freshness.",
+      "recipeSource": "A usual source in this recipe.",
+      "richServing": "High at a usual serving.",
+      "recipePossible": "Possible depending on recipe or brand.",
+      "lowServing": "Low at a usual serving.",
+      "inRecipe": "In the usual recipe.",
+      "inFood": "In this food.",
+      "recipeFrequent": "Common depending on recipe or brand.",
+      "contact": "Contact or addition possible during processing.",
+      "notInFood": "Not in this whole food.",
+      "matchesFood": "Matches this food.",
+      "unknownTerm": "The app doesn’t know “%{term}”: it can’t confirm."
+    },
+    "product": {
+      "otherLanguage": "Ingredient list in a language the app can’t read.",
+      "noIngredients": "No ingredient list on the product page.",
+      "declared": "Declared in the product’s allergens.",
+      "word": "“%{word}” appears in the ingredients.",
+      "wordQuantity": "“%{word}” appears in the ingredients. Tolerance depends on the amount.",
+      "weakWord": "“%{word}” appears in the ingredients: often fine in small amounts.",
+      "traces": "“May contain” or traces warning.",
+      "hidden": "Not named, but may hide under “%{word}”.",
+      "notFound": "Not found in the product’s ingredients.",
+      "inNameOrIngredients": "Appears in the name or ingredients.",
+      "englishOnly": "Ingredients in English only: read them yourself.",
+      "mayHide": "Not found, but it may hide under “spices” or “flavours”."
+    },
+    "sameFamily": "Possibly the same family (%{name}): check which one exactly.",
+    "weakTags": {
+      "gluten": "Contains gluten, possibly wheat.",
+      "lactose": "Contains milk: lactose is likely.",
+      "fructanes": "Contains gluten (wheat, barley or rye): fructans are likely."
+    }
+  },
+  "food": {
+    "notFound": "Food not found",
+    "noteNature": "Applies to the whole food. If packaged or sold in bulk, check the label and any “may contain”.",
+    "noteRecipe": "Based on a typical recipe. At a restaurant, also ask whether the fryer or cooking surface is shared.",
+    "usualRecipe": "Usual recipe"
+  },
+  "product": {
+    "loading": "Loading product…",
+    "unknownTitle": "Unknown product",
+    "unknownBody": "This product isn’t in Open Food Facts. Rely on the label.",
+    "errorTitle": "Product unavailable",
+    "errorBody": "Check your connection, then try again. Meanwhile, rely on the label.",
+    "note": "Open Food Facts page, filled in by volunteers: it may be incomplete or out of date. Check the label, especially “may contain”. Code %{code}.",
+    "foreignTitle": "Product from another country",
+    "foreignText": "This page isn’t marked as sold in Canada. The local recipe may differ.",
+    "ingredients": "Ingredients",
+    "unnamed": "Unnamed product"
+  },
+  "scanner": {
+    "opening": "Opening camera…",
+    "accessTitle": "Camera access",
+    "accessBody": "The camera is only used to read the barcode. No photo is taken or kept.",
+    "allow": "Allow camera",
+    "deniedTitle": "Camera denied",
+    "deniedBody": "Allow the camera in Settings, or type the barcode in the search.",
+    "openSettings": "Open Settings",
+    "torch": "Flashlight",
+    "aim": "Point at the product’s barcode.",
+    "misread": "Misread code. Move closer or hold the product straight."
+  },
+  "errors": {
+    "tooMany": "Too many searches. Try again in a minute.",
+    "status": "Open Food Facts responded %{status}.",
+    "unexpected": "Unexpected response from Open Food Facts."
+  }
+}

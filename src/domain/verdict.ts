@@ -1,9 +1,10 @@
-import { ALLERGENS, ALLERGEN_BY_ID, type AllergenId } from './allergens';
+import { t } from '../i18n';
+import { allergenName, ALLERGENS, ALLERGEN_BY_ID, type AllergenId } from './allergens';
 import { FOODS, type Food } from './foods';
 import { canon, dropPhrases, includesPhrase } from './text';
 
 /**
- * Règle d'or : l'absence d'information n'est jamais un « oui ».
+ * Golden rule: missing information is never a "yes".
  * non > attention > confirmer > ok
  */
 export type Level = 'non' | 'attention' | 'confirmer' | 'ok';
@@ -13,7 +14,7 @@ export interface Verdict { level: Level; reasons: Reason[] }
 
 export interface Profile {
   allergens: AllergenId[];
-  /** Allergies hors liste (« kiwi », « agrumes »…), en texte libre. */
+  /** Off-list allergies ("kiwi", "agrumes"…), as free text. */
   custom: string[];
 }
 
@@ -26,7 +27,7 @@ export interface Product {
   tracesTags: string[];
   ingredientsFr: string;
   ingredientsEn: string;
-  /** Liste d'ingrédients dans la langue d'origine, si ce n'est ni le français ni l'anglais. */
+  /** Ingredient list in its original language, when neither French nor English. */
   ingredientsOther: string;
   soldInCanada: boolean;
 }
@@ -40,9 +41,9 @@ function conclude(reasons: Reason[]): Verdict {
   return { level: sorted[0]?.level ?? 'ok', reasons: sorted };
 }
 
-// --- Allergies personnalisées ------------------------------------------------
+// --- Custom allergies ---------------------------------------------------------
 
-/** « pomme » ne doit pas bloquer la pomme de terre. */
+/** "pomme" (apple) must not block "pomme de terre" (potato). */
 const CUSTOM_IGNORE: Record<string, string[]> = {
   pomme: ['pomme de terre'],
   patate: ['patate douce'],
@@ -59,10 +60,10 @@ function foodMatchesCustom(food: Food, term: string): boolean {
   return [food.name, ...food.aliases, ...food.families].some((s) => customInText(term, s));
 }
 
-/** Aliments bruts désignés par un terme : « agrumes » → orange, citron, lime… */
+/** Whole foods a term refers to: "agrumes" → orange, citron, lime… */
 const membersOf = (term: string) => FOODS.filter((f) => f.kind === 'nature' && foodMatchesCustom(f, term));
 
-/** Un terme que la base ne connaît pas ne pourra jamais donner un « oui ». */
+/** A term unknown to the database can never yield a "yes". */
 export const isKnownCustom = (term: string) => membersOf(term).length > 0;
 
 function customTerms(term: string): string[] {
@@ -70,52 +71,53 @@ function customTerms(term: string): string[] {
 }
 
 /**
- * Allergènes prioritaires auxquels appartient un terme : « cajou » → noix, « saumon » → poisson.
- * Sert à avertir pour la pistache quand on évite le cajou (contact fréquent, réactions croisées possibles).
+ * Priority allergens a term belongs to: "cajou" → noix, "saumon" → poisson.
+ * Used to warn about pistachio when avoiding cashew (frequent contact, possible cross-reactions).
  */
 const relatedAllergens = (term: string): AllergenId[] =>
   [...new Set(membersOf(term).flatMap((f) => f.contains))].filter((id) => ALLERGEN_BY_ID[id].group === 'allergie');
 
-/** « cacahuète » → Arachide ; « fruits de mer » → Crustacés + Mollusques. */
+/** "cacahuète" → Arachide; "fruits de mer" → Crustacés + Mollusques. */
 export function findStandard(term: string): AllergenId[] {
   const t = canon(term);
   return ALLERGENS.filter((a) => a.synonyms.some((s) => canon(s) === t)).map((a) => a.id);
 }
 
-// --- Aliments de la base locale ----------------------------------------------
+// --- Local food database -----------------------------------------------------
 
 export function verdictForFood(food: Food, profile: Profile): Verdict {
   const recipe = food.kind === 'recette';
-  const unsure = 'Pas dans la recette habituelle, mais elle varie. Demande la liste des ingrédients.';
+  const unsure = t('verdict.food.unsure');
 
   const standard = profile.allergens.map((id): Reason => {
-    const { label, group } = ALLERGEN_BY_ID[id];
+    const { group } = ALLERGEN_BY_ID[id];
+    const label = allergenName(id);
     if (group !== 'allergie') {
-      const varies = group === 'fodmap' ? 'Selon la portion : une petite quantité passe souvent.' : 'Variable selon la portion, la maturité ou la fraîcheur.';
-      if (food.contains.includes(id)) return { level: 'non', label, detail: recipe ? 'Source habituelle dans cette recette.' : 'Riche à une portion habituelle.' };
-      if (food.may.includes(id)) return { level: 'attention', label, detail: recipe ? 'Possible selon la recette ou la marque.' : varies };
-      return recipe ? { level: 'confirmer', label, detail: unsure } : { level: 'ok', label, detail: 'Faible à une portion habituelle.' };
+      const varies = group === 'fodmap' ? t('verdict.food.fodmapVaries') : t('verdict.food.intoleranceVaries');
+      if (food.contains.includes(id)) return { level: 'non', label, detail: recipe ? t('verdict.food.recipeSource') : t('verdict.food.richServing') };
+      if (food.may.includes(id)) return { level: 'attention', label, detail: recipe ? t('verdict.food.recipePossible') : varies };
+      return recipe ? { level: 'confirmer', label, detail: unsure } : { level: 'ok', label, detail: t('verdict.food.lowServing') };
     }
-    if (food.contains.includes(id)) return { level: 'non', label, detail: recipe ? 'Présent dans la recette habituelle.' : 'Présent dans cet aliment.' };
-    if (food.may.includes(id)) return { level: 'attention', label, detail: recipe ? 'Fréquent selon la recette ou la marque.' : 'Contact ou ajout possible à la transformation.' };
-    return recipe ? { level: 'confirmer', label, detail: unsure } : { level: 'ok', label, detail: 'Pas dans cet aliment nature.' };
+    if (food.contains.includes(id)) return { level: 'non', label, detail: recipe ? t('verdict.food.inRecipe') : t('verdict.food.inFood') };
+    if (food.may.includes(id)) return { level: 'attention', label, detail: recipe ? t('verdict.food.recipeFrequent') : t('verdict.food.contact') };
+    return recipe ? { level: 'confirmer', label, detail: unsure } : { level: 'ok', label, detail: t('verdict.food.notInFood') };
   });
 
   const custom = profile.custom.map((label): Reason => {
-    if (foodMatchesCustom(food, label)) return { level: 'non', label, detail: 'Correspond à cet aliment.' };
-    if (customTerms(label).some((t) => customInText(t, food.base))) return { level: 'non', label, detail: 'Présent dans la recette habituelle.' };
+    if (foodMatchesCustom(food, label)) return { level: 'non', label, detail: t('verdict.food.matchesFood') };
+    if (customTerms(label).some((x) => customInText(x, food.base))) return { level: 'non', label, detail: t('verdict.food.inRecipe') };
     const related = relatedAllergens(label).find((id) => food.contains.includes(id) || food.may.includes(id));
-    if (related) return { level: 'attention', label, detail: `Même famille possible (${ALLERGEN_BY_ID[related].label}) : vérifie lequel exactement.` };
+    if (related) return { level: 'attention', label, detail: t('verdict.sameFamily', { name: allergenName(related) }) };
     if (recipe) return { level: 'confirmer', label, detail: unsure };
     return isKnownCustom(label)
-      ? { level: 'ok', label, detail: 'Pas dans cet aliment nature.' }
-      : { level: 'confirmer', label, detail: `L’app ne connaît pas « ${label} » : elle ne peut pas confirmer.` };
+      ? { level: 'ok', label, detail: t('verdict.food.notInFood') }
+      : { level: 'confirmer', label, detail: t('verdict.food.unknownTerm', { term: label }) };
   });
 
   return conclude([...standard, ...custom]);
 }
 
-// --- Produits emballés (Open Food Facts) -------------------------------------
+// --- Packaged products (Open Food Facts) -------------------------------------
 
 const TRACES = /(peut contenir|peuvent contenir|may contain|traces?\b|présence éventuelle)[^.]*/gi;
 
@@ -130,8 +132,8 @@ export function verdictForProduct(product: Product, profile: Profile): Verdict {
   const traces = `${fr.traces} # ${en.traces}`;
   const readable = Boolean(product.ingredientsFr.trim() || product.ingredientsEn.trim());
   const missing = product.ingredientsOther
-    ? 'Liste d’ingrédients dans une langue que l’app ne lit pas.'
-    : 'Aucune liste d’ingrédients sur la fiche.';
+    ? t('verdict.product.otherLanguage')
+    : t('verdict.product.noIngredients');
 
   const judge = (id: AllergenId): Reason => {
     const a = ALLERGEN_BY_ID[id];
@@ -139,43 +141,44 @@ export function verdictForProduct(product: Product, profile: Profile): Verdict {
       const cleaned = dropPhrases(text, a.ignore);
       return a.keywords.find((k) => includesPhrase(cleaned, k));
     };
-    const hasTag = (tags: string[]) => a.offTags.some((t) => tags.includes(t));
+    const hasTag = (tags: string[]) => a.offTags.some((x) => tags.includes(x));
 
     const intolerance = a.group !== 'allergie';
+    const label = allergenName(id);
 
     const word = found(main);
-    if (hasTag(product.allergensTags)) return { level: 'non', label: a.label, detail: 'Déclaré dans les allergènes du produit.' };
-    if (word) return { level: 'non', label: a.label, detail: intolerance ? `« ${word} » apparaît dans les ingrédients. La tolérance dépend de la quantité.` : `« ${word} » apparaît dans les ingrédients.` };
+    if (hasTag(product.allergensTags)) return { level: 'non', label, detail: t('verdict.product.declared') };
+    if (word) return { level: 'non', label, detail: t(intolerance ? 'verdict.product.wordQuantity' : 'verdict.product.word', { word }) };
     const weakWord = a.weakKeywords?.find((k) => includesPhrase(dropPhrases(main, a.ignore), k));
-    if (weakWord) return { level: 'attention', label: a.label, detail: `« ${weakWord} » apparaît dans les ingrédients : souvent toléré en petite quantité.` };
-    // Des traces ne comptent pas pour une intolérance : seule la quantité compte.
-    if (!intolerance && (hasTag(product.tracesTags) || found(traces))) return { level: 'attention', label: a.label, detail: 'Mention « peut contenir » ou traces.' };
-    // Open Food Facts regroupe le blé sous « gluten » et ne connaît pas les intolérances.
+    if (weakWord) return { level: 'attention', label, detail: t('verdict.product.weakWord', { word: weakWord }) };
+    // Traces don't count for an intolerance: only quantity matters.
+    if (!intolerance && (hasTag(product.tracesTags) || found(traces))) return { level: 'attention', label, detail: t('verdict.product.traces') };
+    // Open Food Facts files wheat under "gluten" and knows nothing about intolerances.
     const weakTags = intolerance ? product.allergensTags : [...product.allergensTags, ...product.tracesTags];
-    if (a.weakTags?.tags.some((t) => weakTags.includes(t))) return { level: 'attention', label: a.label, detail: a.weakTags.detail };
-    if (!readable) return { level: 'confirmer', label: a.label, detail: missing };
+    if (a.weakTags?.tags.some((x) => weakTags.includes(x))) return { level: 'attention', label, detail: t(`verdict.weakTags.${a.weakTags.detail}`) };
+    if (!readable) return { level: 'confirmer', label, detail: missing };
     const hiddenWord = a.hidden?.find((k) => includesPhrase(dropPhrases(main, a.ignore), k));
-    if (hiddenWord) return { level: 'confirmer', label: a.label, detail: `Pas nommé, mais peut se cacher sous « ${hiddenWord} ».` };
-    return { level: 'ok', label: a.label, detail: 'Pas trouvé dans les ingrédients de la fiche.' };
+    if (hiddenWord) return { level: 'confirmer', label, detail: t('verdict.product.hidden', { word: hiddenWord }) };
+    return { level: 'ok', label, detail: t('verdict.product.notFound') };
   };
   const standard = profile.allergens.map(judge);
 
   const custom = profile.custom.map((label): Reason => {
     const terms = customTerms(label);
-    if (terms.some((t) => customInText(t, main) || customInText(t, product.name))) return { level: 'non', label, detail: 'Apparaît dans le nom ou les ingrédients.' };
-    if (terms.some((t) => customInText(t, traces))) return { level: 'attention', label, detail: 'Mention « peut contenir » ou traces.' };
+    if (terms.some((x) => customInText(x, main) || customInText(x, product.name))) return { level: 'non', label, detail: t('verdict.product.inNameOrIngredients') };
+    if (terms.some((x) => customInText(x, traces))) return { level: 'attention', label, detail: t('verdict.product.traces') };
     const related = relatedAllergens(label).map(judge).find((x) => x.level === 'non' || x.level === 'attention');
-    if (related) return { level: 'attention', label, detail: `Même famille possible (${related.label}) : vérifie lequel exactement.` };
+    if (related) return { level: 'attention', label, detail: t('verdict.sameFamily', { name: related.label }) };
     if (!readable) return { level: 'confirmer', label, detail: missing };
-    if (!product.ingredientsFr.trim()) return { level: 'confirmer', label, detail: 'Ingrédients en anglais seulement : à lire toi-même.' };
-    // « épices », « arômes naturels »… : un allergène non prioritaire n'a pas à être nommé.
-    return { level: 'confirmer', label, detail: 'Pas trouvé, mais il peut se cacher sous « épices » ou « arômes ».' };
+    if (!product.ingredientsFr.trim()) return { level: 'confirmer', label, detail: t('verdict.product.englishOnly') };
+    // "épices", "arômes naturels"…: a non-priority allergen doesn't have to be named.
+    return { level: 'confirmer', label, detail: t('verdict.product.mayHide') };
   });
 
   return conclude([...standard, ...custom]);
 }
 
-// --- Recherche ---------------------------------------------------------------
+// --- Search -------------------------------------------------------------------
 
 export function searchFoods(query: string, limit = 25): Food[] {
   const q = canon(query);
@@ -185,7 +188,7 @@ export function searchFoods(query: string, limit = 25): Food[] {
     [food.name, ...food.aliases].forEach((raw, i) => {
       const n = canon(raw);
       const s = n === q ? 6 : n.startsWith(q) ? 4 : ` ${n}`.includes(` ${q}`) ? 2 : 0;
-      best = Math.max(best, s > 0 && i === 0 ? s + 1 : s); // le nom passe avant les alias
+      best = Math.max(best, s > 0 && i === 0 ? s + 1 : s); // the name ranks above aliases
     });
     return best;
   };

@@ -1,4 +1,4 @@
-/** Texte prêt à comparer : minuscules, sans accents ni ponctuation, œ → oe, pluriels simples enlevés. */
+/** Text ready for comparison: lowercase, no accents or punctuation, œ → oe, simple plurals removed. */
 export function canon(input: string): string {
   return input
     .toLowerCase()
@@ -13,13 +13,13 @@ export function canon(input: string): string {
     .join(' ');
 }
 
-/** Cherche une expression entière dans un texte déjà passé par `canon`. */
+/** Looks for a whole phrase in text already passed through `canon`. */
 export function includesPhrase(canonText: string, phrase: string): boolean {
   const p = canon(phrase);
   return p.length > 0 && ` ${canonText} `.includes(` ${p} `);
 }
 
-/** Retire des expressions d'un texte déjà passé par `canon`. */
+/** Removes phrases from text already passed through `canon`. */
 export function dropPhrases(canonText: string, phrases: readonly string[]): string {
   let out = ` ${canonText} `;
   for (const phrase of phrases) {

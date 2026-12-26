@@ -1,17 +1,17 @@
-// Génère les icônes de l'app depuis le bouclier Phosphor (licence MIT).
-// Usage : npm i --no-save sharp@0.34 && node scripts/gen-app-icon.cjs .
-// Écrit assets/*.png et les sources SVG dans assets/icon-source/.
+// Generates the app icons from the Phosphor shield (MIT license).
+// Usage: npm i --no-save sharp@0.34 && node scripts/gen-app-icon.cjs .
+// Writes assets/*.png and the SVG sources to assets/icon-source/.
 const sharp = require('sharp');
 const fs = require('fs');
 const path = require('path');
 const root = process.argv[2];
 const src = fs.readFileSync(path.join(root, 'src/components/phosphor.ts'), 'utf8');
 const P = JSON.parse(src.match(/export const PHOSPHOR = (\{.*\}) satisfies/s)[1]);
-// Contour plein du bouclier (fond de la version duotone) + coche dessinée par-dessus.
+// Solid shield shape (background of the duotone weight) + checkmark drawn on top.
 const shield = P.shield.duotone.find(([, bg]) => bg)[0];
 const CHECK = 'M86 124 L112 150 L170 92';
 const INK = '#1E1B2E';
-// Bouclier Phosphor : boîte ~ x 32-224, y 40-240, centre (128, 140).
+// Phosphor shield: bounding box ~ x 32-224, y 40-240, center (128, 140).
 const place = (scale, cy = 512) => `translate(${512 - 128 * scale} ${cy - 140 * scale}) scale(${scale})`;
 const gradient = `
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -32,12 +32,12 @@ const mark = (scale, fill, check, shadow = false) =>
 const svg = (body, defs = gradient) => `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>${defs}</defs>${body}</svg>`;
 
 const files = {
-  // iOS / défaut : plein cadre, sans transparence.
+  // iOS / default: full bleed, no transparency.
   icon: svg(`${bg}${mark(2.85, INK, '#D6F6DD', true)}`),
-  // Android : le système découpe le premier plan ; il doit tenir dans le cercle central (~66 %).
+  // Android: the system crops the foreground; it must fit in the central circle (~66%).
   'android-foreground': svg(mark(2.15, INK, '#D6F6DD')),
   'android-background': svg(bg),
-  // Monochrome : seule la forme compte ; la coche est creusée en transparent via un masque.
+  // Monochrome: only the shape matters; the checkmark is cut out as transparent with a mask.
   'android-monochrome': svg(`<mask id="m"><rect width="1024" height="1024" fill="#fff"/><g transform="${place(2.15, 520)}"><path d="${CHECK}" fill="none" stroke="#000" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/></g></mask><g mask="url(#m)">${mark(2.15, '#000000')}</g>`),
   splash: svg(mark(2.6, INK, '#D6F6DD')),
 };

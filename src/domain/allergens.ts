@@ -1,15 +1,18 @@
+import { t } from '../i18n';
+
 /**
- * Allergènes prioritaires au Canada (Santé Canada) + sources de gluten et sulfites,
- * les groupes FODMAP (classement de l'Université Monash, plus les polyols ajoutés aux produits),
- * puis d'autres intolérances courantes (histamine, caféine, glutamate).
- * `offTags`   : étiquettes Open Food Facts équivalentes.
- * `keywords`  : mots cherchés dans les listes d'ingrédients (français + anglais).
- * `ignore`    : expressions à retirer avant la recherche (« lait de coco » n'est pas du lait).
- * `weakTags`  : étiquettes Open Food Facts qui rendent l'élément probable sans le prouver (« attention »).
- * `weakKeywords` : ingrédients qui en contiennent peu, ou dont l'effet dépend beaucoup de la quantité (« attention »).
- * `hidden`    : mots sous lesquels l'élément peut se cacher (« épices » pour l'ail) : « à confirmer » plutôt que « oui ».
+ * Priority allergens in Canada (Health Canada) + gluten sources and sulphites,
+ * the FODMAP groups (Monash University classification, plus polyols added to products),
+ * then other common intolerances (histamine, caffeine, glutamate).
+ * `label`, `hint`  : French names, also used for matching. Shown through `allergenName`/`allergenHint`.
+ * `offTags`      : matching Open Food Facts tags.
+ * `keywords`     : words searched for in ingredient lists (French + English).
+ * `ignore`       : phrases removed before searching ("lait de coco" is not milk).
+ * `weakTags`     : Open Food Facts tags that make the item likely without proving it ("attention").
+ * `weakKeywords` : ingredients with little of it, or whose effect depends heavily on quantity ("attention").
+ * `hidden`       : words the item may hide behind ("épices" for garlic): "à confirmer" rather than "yes".
  *
- * FODMAP et intolérances : pas des allergies. La quantité compte, les « peut contenir » ne comptent pas.
+ * FODMAP and intolerances are not allergies. Quantity matters; "may contain" warnings don't count.
  */
 export const ALLERGEN_IDS = [
   'arachide', 'noix', 'sesame', 'lait', 'oeuf', 'poisson', 'crustaces',
@@ -29,6 +32,7 @@ export interface Allergen {
   offTags: string[];
   keywords: string[];
   ignore: string[];
+  /** `detail`: translation key under `verdict.weakTags`. */
   weakTags?: { tags: string[]; detail: string };
   weakKeywords?: string[];
   hidden?: string[];
@@ -51,7 +55,7 @@ const LAIT_IGNORE = [
   'beurre d amande', 'almond butter', 'beurre de karité', 'shea butter', 'butter bean', 'dairy free',
 ];
 
-/** Fruits riches en sorbitol ; pomme, poire et cerise le sont aussi en fructose. */
+/** Fruits high in sorbitol; apple, pear and cherry are also high in fructose. */
 const SORBITOL_FRUITS = [
   'pomme', 'apple', 'poire', 'pear', 'cerise', 'cherry', 'pêche', 'peach', 'nectarine', 'abricot', 'apricot',
   'prune', 'plum', 'pruneau', 'mûre', 'blackberry', 'litchi', 'lychee',
@@ -132,7 +136,7 @@ export const ALLERGENS: readonly Allergen[] = [
     id: 'mollusques', group: 'allergie', label: 'Mollusques', hint: 'moule, huître, pétoncle, calmar',
     synonyms: ['mollusque', 'molluscs', 'mollusks', 'fruits de mer', 'shellfish'],
     offTags: ['en:molluscs'],
-    // « moule » au singulier est volontairement absent : il se confond avec « moulé ».
+    // Singular "moule" is intentionally missing: it collides with "moulé" (moulded).
     keywords: [
       'mollusque', 'mollusc', 'mollusk', 'shellfish', 'fruit de mer', 'seafood', 'mussel', 'huître', 'oyster',
       'palourde', 'clam', 'pétoncle', 'scallop', 'calmar', 'calamar', 'squid', 'poulpe', 'pieuvre', 'octopus',
@@ -149,9 +153,9 @@ export const ALLERGENS: readonly Allergen[] = [
   {
     id: 'ble', group: 'allergie', label: 'Blé', hint: 'farine, semoule, épeautre',
     synonyms: ['blé', 'wheat', 'froment'],
-    offTags: [], // OFF n'a que « gluten »
+    offTags: [], // OFF only has "gluten"
     keywords: BLE_KEYWORDS, ignore: BLE_IGNORE,
-    weakTags: { tags: ['en:gluten'], detail: 'Contient du gluten, possiblement du blé.' },
+    weakTags: { tags: ['en:gluten'], detail: 'gluten' },
   },
   {
     id: 'gluten', group: 'allergie', label: 'Gluten', hint: 'blé, orge, seigle, avoine',
@@ -199,9 +203,9 @@ export const ALLERGENS: readonly Allergen[] = [
       'crème', 'cream', 'beurre', 'butter', 'yogourt', 'yaourt', 'yogurt', 'kéfir', 'kefir', 'fromage', 'cheese',
       'ricotta', 'cottage', 'mascarpone',
     ],
-    // L'ordre compte : « lait sans lactose » avant « sans lactose ».
+    // Order matters: "lait sans lactose" before "sans lactose".
     ignore: [...LAIT_IGNORE, 'lait sans lactose', 'lactose free milk', 'sans lactose', 'lactose free', 'sans produits laitiers'],
-    weakTags: { tags: ['en:milk'], detail: 'Contient du lait : du lactose est probable.' },
+    weakTags: { tags: ['en:milk'], detail: 'lactose' },
   },
   {
     id: 'fructanes', group: 'fodmap', label: 'Fructanes', hint: 'blé, seigle, orge, oignon, ail',
@@ -212,9 +216,9 @@ export const ALLERGENS: readonly Allergen[] = [
       'poireau', 'leek', 'inuline', 'inulin', 'racine de chicorée', 'chicory root', 'fructo oligosaccharide', 'oligofructose',
       'artichaut', 'artichoke', 'topinambour', 'datte',
     ],
-    // L'huile infusée à l'ail est pauvre en fructanes : ils ne passent pas dans le gras.
+    // Garlic-infused oil is low in fructans: they don't dissolve in fat.
     ignore: [...BLE_IGNORE, 'huile infusée à l ail', 'huile à l ail', 'garlic infused oil', 'garlic oil'],
-    weakTags: { tags: ['en:gluten'], detail: 'Contient du gluten (blé, orge ou seigle) : des fructanes sont probables.' },
+    weakTags: { tags: ['en:gluten'], detail: 'fructanes' },
     hidden: ['épice', 'spice', 'assaisonnement', 'seasoning', 'aromate', 'arôme', 'flavour', 'flavor', 'bouillon', 'broth'],
   },
   {
@@ -260,12 +264,12 @@ export const ALLERGENS: readonly Allergen[] = [
       'polyglycitol', 'sirop de glucose hydrogéné', 'hydrogenated starch hydrolysate', 'e964', 'polyol',
     ],
     ignore: [],
-    // L'érythritol est en général bien toléré.
+    // Erythritol is usually well tolerated.
     weakKeywords: ['érythritol', 'erythritol', 'e968'],
     hidden: ['édulcorant', 'sweetener', 'sans sucre ajouté', 'sugar free'],
   },
 
-  // --- Autres intolérances ----------------------------------------------------
+  // --- Other intolerances -----------------------------------------------------
   {
     id: 'histamine', group: 'intolerance', label: 'Histamine', hint: 'fromages affinés, vin, poissons en conserve, charcuteries',
     synonyms: ['histamine', 'intolérance à l histamine', 'amines', 'amines biogènes', 'tyramine'],
@@ -278,7 +282,7 @@ export const ALLERGENS: readonly Allergen[] = [
       'parmesan', 'cheddar', 'gouda', 'emmental', 'gruyère', 'roquefort', 'fromage affiné', 'aged cheese',
     ],
     ignore: ['beurre de cacao', 'cocoa butter'],
-    // Aliments qui libèrent de l'histamine ou en contiennent un peu.
+    // Foods that release histamine or contain a little.
     weakKeywords: [
       'tomate', 'tomato', 'épinard', 'spinach', 'aubergine', 'eggplant', 'avocat', 'avocado', 'fraise', 'strawberry',
       'orange', 'citron', 'lemon', 'lime', 'pamplemousse', 'grapefruit', 'chocolat', 'chocolate', 'cacao', 'cocoa',
@@ -293,7 +297,7 @@ export const ALLERGENS: readonly Allergen[] = [
       'caféine', 'caffeine', 'café', 'coffee', 'espresso', 'expresso', 'thé noir', 'thé vert', 'black tea', 'green tea',
       'extrait de thé', 'tea extract', 'tea', 'matcha', 'guarana', 'maté', 'yerba mate', 'cola', 'kola', 'boisson énergisante', 'energy drink',
     ],
-    // Le décaféiné en garde très peu.
+    // Decaf keeps very little.
     ignore: ['café décaféiné', 'décaféiné', 'decaffeinated coffee', 'decaffeinated', 'decaf', 'sans caféine', 'caffeine free', 'beurre de cacao', 'cocoa butter'],
     weakKeywords: ['chocolat', 'chocolate', 'cacao', 'cocoa'],
   },
@@ -306,7 +310,7 @@ export const ALLERGENS: readonly Allergen[] = [
       'protéine végétale hydrolysée', 'hydrolyzed vegetable protein', 'protéine hydrolysée', 'hydrolyzed protein',
     ],
     ignore: [],
-    // Glutamate naturel, en quantité variable.
+    // Natural glutamate, in variable amounts.
     weakKeywords: [
       'extrait de levure', 'yeast extract', 'levure autolysée', 'autolyzed yeast', 'sauce soja', 'sauce soya', 'soy sauce',
       'sauce de poisson', 'fish sauce', 'parmesan', 'miso',
@@ -316,3 +320,9 @@ export const ALLERGENS: readonly Allergen[] = [
 ];
 
 export const ALLERGEN_BY_ID = Object.fromEntries(ALLERGENS.map((a) => [a.id, a])) as Record<AllergenId, Allergen>;
+
+/** Allergen name in the app language. */
+export const allergenName = (id: AllergenId) => t(`allergens.${id}.label`);
+
+/** Examples shown under the allergen name, in the app language. */
+export const allergenHint = (id: AllergenId) => (ALLERGEN_BY_ID[id].hint === undefined ? undefined : t(`allergens.${id}.hint`));

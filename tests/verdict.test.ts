@@ -58,7 +58,7 @@ test('allergies personnalisées', () => {
   assert.equal(lvl('Pomme', p([], ['kiwi'])), 'ok');
   assert.equal(lvl('Orange', p([], ['agrumes'])), 'non');
   assert.equal(lvl('Pomme de terre', p([], ['pomme'])), 'ok');
-  assert.equal(lvl('Houmous', p([], ['agrumes'])), 'non'); // contient du citron
+  assert.equal(lvl('Houmous', p([], ['agrumes'])), 'non'); // contains lemon
   assert.equal(lvl('Fraise', p([], ['fraises'])), 'non');
   assert.equal(isKnownCustom('durian'), false);
   assert.equal(lvl('Pomme', p([], ['durian'])), 'confirmer');
@@ -136,8 +136,8 @@ test('FODMAP : produits', () => {
   assert.equal(plvl({ ingredientsFr: 'Lait de coco, eau' }, p(['lactose'])), 'ok');
   assert.equal(plvl({ ingredientsFr: 'Lait sans lactose, ferments' }, p(['lactose'])), 'ok');
   assert.equal(plvl({ ingredientsFr: 'Sucre', allergensTags: ['en:milk'] }, p(['lactose'])), 'attention');
-  assert.equal(plvl({ ingredientsFr: 'Sucre. Peut contenir du lait.' }, p(['lactose'])), 'ok'); // les traces ne comptent pas
-  assert.equal(plvl({ ingredientsFr: 'Riz, épices' }, p(['fructanes'])), 'confirmer'); // l'ail peut s'y cacher
+  assert.equal(plvl({ ingredientsFr: 'Sucre. Peut contenir du lait.' }, p(['lactose'])), 'ok'); // traces don't count
+  assert.equal(plvl({ ingredientsFr: 'Riz, épices' }, p(['fructanes'])), 'confirmer'); // garlic can hide there
   assert.equal(plvl({ ingredientsEn: 'Rice, garlic powder' }, p(['fructanes'])), 'non');
   assert.equal(plvl({ ingredientsFr: 'Huile infusée à l’ail' }, p(['fructanes'])), 'ok');
   assert.equal(plvl({ ingredientsFr: 'Haricots verts, sel' }, p(['gos'])), 'ok');
@@ -152,7 +152,7 @@ test('FODMAP : synonymes et allergies personnalisées', () => {
   assert.deepEqual(findStandard('Polyols'), ['sorbitol', 'mannitol', 'polyols']);
   assert.deepEqual(findStandard('xylitol'), ['polyols']);
   assert.equal(findStandard('FODMAP').length, 7);
-  // Une allergie à la pomme n'en fait pas une allergie au sorbitol : pas de « même famille » pour la poire.
+  // An apple allergy isn't a sorbitol allergy: no "same family" warning for pear.
   assert.equal(plvl({ ingredientsFr: 'Poires, sucre' }, p([], ['pomme'])), 'confirmer');
 });
 

@@ -1,15 +1,19 @@
 import { Platform } from 'react-native';
 import { canon } from '../domain/text';
 import type { Product } from '../domain/verdict';
+import { i18n, t, type Locale } from '../i18n';
+
+/** An error whose message can be shown to the user as is. */
+export class OffError extends Error {}
 
 /**
- * Open Food Facts (licence ODbL).
- * - La recherche ne renvoie PAS les allergènes : elle sert à choisir un produit, jamais à donner un verdict.
- *   Le verdict vient toujours de la fiche complète (`fetchProduct`).
- * - Limites : 10 recherches/min et 15 fiches/min par IP. Pas de recherche à chaque frappe.
+ * Open Food Facts (ODbL license).
+ * - Search does NOT return allergens: it is for picking a product, never for a verdict.
+ *   The verdict always comes from the full product page (`fetchProduct`).
+ * - Limits: 10 searches/min and 15 product fetches/min per IP. No search on every keystroke.
  */
-// Open Food Facts demande un contact joignable dans le User-Agent.
-// À définir dans .env : EXPO_PUBLIC_OFF_CONTACT=… (inclus dans l'app au moment du build).
+// Open Food Facts asks for a reachable contact in the User-Agent.
+// Set in .env: EXPO_PUBLIC_OFF_CONTACT=… (inlined into the app at build time).
 const CONTACT = process.env.EXPO_PUBLIC_OFF_CONTACT?.trim();
 const USER_AGENT = CONTACT ? `CaPasse/0.1 (${CONTACT})` : 'CaPasse/0.1';
 const TIMEOUT_MS = 15_000;
@@ -18,6 +22,11 @@ export interface ProductHit { code: string; name: string; brand: string; imageUr
 
 type Json = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+/** App language first, then the other one: names, photos and ingredients shown to the user. */
+const langOrder = (): [Locale, Locale] => (i18n.locale === 'en' ? ['en', 'fr'] : ['fr', 'en']);
+/** Localized name (`product_name_en`…), else the name in the product's main language. */
+const localName = (p: Json) => langOrder().map((l) => str(p[`product_name_${l}`])).find(Boolean) || str(p.product_name);
+
 const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
 async function getJson(url: string, signal?: AbortSignal): Promise<Json> {
@@ -29,11 +38,11 @@ async function getJson(url: string, signal?: AbortSignal): Promise<Json> {
   try {
     const res = await fetch(url, {
       signal: controller.signal,
-      // Les navigateurs gèrent eux-mêmes le User-Agent.
+      // Browsers manage the User-Agent themselves.
       headers: Platform.OS === 'web' ? undefined : { 'User-Agent': USER_AGENT },
     });
     if (res.status === 404) return { status: 0 };
-    if (!res.ok) throw new Error(res.status === 429 || res.status === 503 ? 'Trop de recherches. Réessaie dans une minute.' : `Open Food Facts a répondu ${res.status}.`);
+    if (!res.ok) throw new OffError(res.status === 429 || res.status === 503 ? t('errors.tooMany') : t('errors.status', { status: res.status }));
     return (await res.json()) as Json;
   } finally {
     clearTimeout(timer);
@@ -44,26 +53,27 @@ async function getJson(url: string, signal?: AbortSignal): Promise<Json> {
 export const isBarcode = (s: string) => /^\d{8,14}$/.test(s.replace(/\s/g, ''));
 
 export async function searchProducts(query: string, signal?: AbortSignal): Promise<ProductHit[]> {
-  const q = canon(query); // retire aussi les caractères spéciaux de la syntaxe Lucene
+  const q = canon(query); // also strips Lucene syntax special characters
   if (!q) return [];
-  const fields = 'code,product_name,product_name_fr,brands,image_front_small_url';
-  const data = await getJson(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&langs=fr,en&page_size=20&fields=${fields}`, signal);
-  if (!Array.isArray(data.hits)) throw new Error('Réponse inattendue d’Open Food Facts.');
+  const fields = 'code,product_name,product_name_fr,product_name_en,brands,image_front_small_url';
+  const data = await getJson(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&langs=${langOrder().join(',')}&page_size=20&fields=${fields}`, signal);
+  if (!Array.isArray(data.hits)) throw new OffError(t('errors.unexpected'));
   return (data.hits as Json[])
     .map((h) => ({
       code: str(h.code),
-      name: str(h.product_name_fr) || str(h.product_name),
+      name: localName(h),
       brand: list(h.brands).map((b) => b.replace(/^[a-z]{2}:/, '')).join(', '),
       imageUrl: str(h.image_front_small_url) || undefined,
     }))
     .filter((h) => h.code && h.name);
 }
 
-/** Photo de face, en 400 px : française d'abord, puis la langue principale, puis la miniature. */
+/** Front photo at 400 px: app language first, then the main language, then the other one, then the thumbnail. */
 function frontImage(p: Json): string | undefined {
   const selected = (p.selected_images as Json | undefined)?.front as Json | undefined;
   const display = (selected?.display ?? {}) as Json;
-  return str(display.fr) || str(p.image_front_url) || str(display.en) || str(p.image_url) || str(p.image_front_small_url) || undefined;
+  const [first, second] = langOrder();
+  return str(display[first]) || str(p.image_front_url) || str(display[second]) || str(p.image_url) || str(p.image_front_small_url) || undefined;
 }
 
 export function parseProduct(code: string, p: Json): Product {
@@ -73,7 +83,7 @@ export function parseProduct(code: string, p: Json): Product {
   const lang = str(p.lang);
   return {
     code,
-    name: str(p.product_name_fr) || str(p.product_name) || 'Produit sans nom',
+    name: localName(p) || t('product.unnamed'),
     brand: str(p.brands),
     imageUrl: frontImage(p),
     allergensTags: list(p.allergens_tags),
@@ -85,9 +95,15 @@ export function parseProduct(code: string, p: Json): Product {
   };
 }
 
-/** `null` si le code-barres est inconnu. */
+/** Ingredient list to show: app language first. The verdict always reads both. */
+export function shownIngredients(p: Product): string {
+  const byLang = { fr: p.ingredientsFr, en: p.ingredientsEn };
+  return langOrder().map((l) => byLang[l]).find(Boolean) || p.ingredientsOther;
+}
+
+/** `null` if the barcode is unknown. */
 export async function fetchProduct(code: string, signal?: AbortSignal): Promise<Product | null> {
-  const fields = 'code,lang,product_name,product_name_fr,brands,allergens_tags,traces_tags,ingredients_text,ingredients_text_fr,ingredients_text_en,image_front_small_url,image_front_url,image_url,selected_images,countries_tags';
+  const fields = 'code,lang,product_name,product_name_fr,product_name_en,brands,allergens_tags,traces_tags,ingredients_text,ingredients_text_fr,ingredients_text_en,image_front_small_url,image_front_url,image_url,selected_images,countries_tags';
   const data = await getJson(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${fields}`, signal);
   if (data.status === 0 || typeof data.product !== 'object' || data.product === null) return null;
   return parseProduct(code, data.product as Json);
