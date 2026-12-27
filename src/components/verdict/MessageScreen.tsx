@@ -1,14 +1,15 @@
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HEADER_TOP } from '../CompactHeader';
 import { Icon, type IconName } from '../icons';
 import { LoadingLogo } from '../LoadingLogo';
-import { color, gradient, radius } from '../theme';
+import { color, radius } from '../theme';
 import { Button } from '../ui';
 import { BackButton, titleRow } from './BackButton';
 import { ProductPhoto } from './ProductPhoto';
 
-/** Loading, error or empty profile: everything that is not a verdict. */
+/** Loading, error or empty profile: everything that is not a verdict. Neutral: only verdicts are colored. */
 export function MessageScreen({ title, subtitle, imageUrl, body, busy, icon = 'info', action, inSheet }: {
   title: string; body?: string;
   /** Known product: laid out as in `VerdictHero`, so the photo stays put when the verdict arrives. */
@@ -19,7 +20,7 @@ export function MessageScreen({ title, subtitle, imageUrl, body, busy, icon = 'i
 }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.screen, { paddingTop: inSheet ? 24 : insets.top + 8 }]}>
+    <View style={[styles.screen, { paddingTop: inSheet ? 24 : insets.top + HEADER_TOP }]}>
       {!inSheet && <StatusBar style="dark" />}
       <View style={titleRow.row}>
         <BackButton />
@@ -29,24 +30,24 @@ export function MessageScreen({ title, subtitle, imageUrl, body, busy, icon = 'i
         </View>
       </View>
       {imageUrl && <ProductPhoto key={imageUrl} uri={imageUrl} name={title} />}
-      <View style={styles.body}>
-        {busy ? (
-          // Same animation as the splash, on a solid disc: the lens is painted in the backdrop color.
-          <View style={[styles.icon, styles.busy]}><LoadingLogo size={120} backdrop={color.card} /></View>
-        ) : (
+      {busy ? (
+        // Centered on the whole screen, so it stays put whether or not there is a photo.
+        <View pointerEvents="none" style={styles.busy}><LoadingLogo size={112} backdrop={color.bg} /></View>
+      ) : (
+        <View style={styles.body}>
           <View style={styles.icon}><Icon name={icon} size={40} color={color.ink} weight="duotone" /></View>
-        )}
-        {body && <Text style={styles.text}>{body}</Text>}
-        {action && <Button label={action.label} onPress={action.onPress} style={{ alignSelf: 'flex-start', marginTop: 8 }} />}
-      </View>
+          {body && <Text style={styles.text}>{body}</Text>}
+          {action && <Button label={action.label} onPress={action.onPress} style={{ alignSelf: 'flex-start', marginTop: 8 }} />}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.bg, paddingHorizontal: 20, backgroundImage: gradient.header },
+  screen: { flex: 1, backgroundColor: color.bg, paddingHorizontal: 20 },
   body: { flex: 1, justifyContent: 'center', gap: 12, paddingBottom: 80 },
-  icon: { width: 80, height: 80, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.8)', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  busy: { width: 132, height: 132, backgroundColor: color.card },
+  icon: { width: 80, height: 80, borderRadius: radius.pill, backgroundColor: color.line, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  busy: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   text: { fontSize: 16, lineHeight: 23, color: color.ink },
 });

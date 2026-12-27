@@ -16,11 +16,6 @@ export const color = {
   danger: '#9E1F2A',
 };
 
-export const gradient = {
-  header: `linear-gradient(160deg, ${palette.mint} 0%, ${palette.blue} 55%, ${palette.periwinkle} 100%)`,
-  rainbow: `linear-gradient(90deg, ${palette.mint}, ${palette.periwinkle}, ${palette.cotton}, ${palette.oak}, ${palette.blue})`,
-};
-
 export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };
 
 /** Soft shadow, tinted purple rather than black. */
