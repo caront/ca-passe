@@ -70,3 +70,7 @@ UI strings live in `src/i18n/locales/fr.json` and `en.json` (both must have the 
 - Packaged products come from [Open Food Facts](https://world.openfoodfacts.org) (© Open Food Facts contributors, [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)), read live from its API.
 - The local food database (`assets/foods.db`) is derived from the Open Food Facts ingredients taxonomy and [Wikidata](https://www.wikidata.org) (CC0). It is shared under the ODbL: see [DATA-LICENSE.md](DATA-LICENSE.md).
 - The app shows these credits on the My profile screen.
+
+## License
+
+Code: [MIT](LICENSE). Food database: [ODbL](DATA-LICENSE.md).

@@ -11,12 +11,13 @@ It covers:
 
 - `assets/foods.db`: the SQLite database shipped in the app.
 - `scripts/foods/seed.json`: the hand-curated list it is built from.
-- `scripts/foods/build.ts` and `scripts/foods/sources.ts`: the script that builds it, so anyone can rebuild
-  it with `yarn foods`.
 - `scripts/foods/report.md`: what each source added.
 
-You may copy, share and adapt it, including for commercial use, as long as you credit the sources below,
+You may copy, share and adapt the database, including for commercial use, as long as you credit the sources below,
 keep this license, and share any database you derive from it under the ODbL too.
+
+The script that builds it (`scripts/foods/build.ts`, `sources.ts`, under the MIT license) lets anyone
+rebuild it with `yarn foods`.
 
 The database is a list of common foods with their usual allergens, FODMAP and intolerance classification.
 It is not validated by a health professional: don't rely on it for medical decisions.
@@ -36,4 +37,4 @@ When you scan or search a packaged product, the app reads it live from Open Food
 
 ## Code
 
-This file covers data only. The app's source code has no license yet.
+This file covers data only. The app's source code, including the build script, is under the MIT license: see [LICENSE](LICENSE).
