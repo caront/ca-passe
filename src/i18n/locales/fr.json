@@ -90,7 +90,8 @@
     "customPlaceholder": "Kiwi, agrumes, céleri…",
     "customUnknown": "Inconnu de la base : l’app ne pourra jamais dire « oui ». Essaie un mot plus simple.",
     "remove": "Retirer %{name}",
-    "privacy": "Ton profil et ton historique restent sur ce téléphone."
+    "privacy": "Ton profil et ton historique restent sur ce téléphone.",
+    "privacyPolicy": "Politique de confidentialité"
   },
   "clearData": {
     "button": "Effacer mes données",

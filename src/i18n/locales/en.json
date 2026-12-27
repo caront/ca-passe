@@ -90,7 +90,8 @@
     "customPlaceholder": "Kiwi, citrus, celery…",
     "customUnknown": "Not in the database: the app can never say “yes”. Try a simpler word.",
     "remove": "Remove %{name}",
-    "privacy": "Your profile and history stay on this phone."
+    "privacy": "Your profile and history stay on this phone.",
+    "privacyPolicy": "Privacy policy"
   },
   "clearData": {
     "button": "Erase my data",
