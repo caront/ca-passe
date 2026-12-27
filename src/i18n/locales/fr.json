@@ -18,15 +18,12 @@
   },
   "search": {
     "title": "Ça passe ?",
-    "subtitle": "Un aliment, un plat ou un code-barres.",
     "placeholder": "Aliment, plat ou code-barres",
     "fieldLabel": "Chercher un aliment",
     "scanButton": "Scanner un code-barres",
     "profileError": "Impossible de lire ton profil enregistré. Choisis de nouveau tes allergies avant de te fier aux réponses.",
     "setupTitle": "Commence par ton profil",
     "setupText": "Allergies, FODMAP, intolérances",
-    "checkedFor": "Vérifié pour",
-    "checkedForLabel": "Vérifié pour : %{list}",
     "recent": "Récents",
     "clearHistory": "Effacer l’historique",
     "packaged": "Produits emballés",
@@ -39,8 +36,6 @@
     "failed": "Recherche impossible. Vérifie ta connexion et réessaie.",
     "noProduct": "Aucun produit trouvé. Essaie la marque ou le code-barres.",
     "check": "Vérifier",
-    "showAll": "Afficher tout",
-    "showLess": "Réduire",
     "settingsButton": "Mon profil et réglages"
   },
   "profile": {

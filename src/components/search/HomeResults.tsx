@@ -12,7 +12,7 @@ export function HomeResults({ s }: { s: HomeSearch }) {
       {!s.typing && (
         <>
           <SuggestionChips onExample={s.changeQuery} />
-          <RecentList onOpen={s.openRecent} />
+          <RecentList onQuery={s.rerun} />
         </>
       )}
       <FoodResults foods={s.foods} />

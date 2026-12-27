@@ -1,6 +1,5 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import type { HistoryEntry } from '../../domain/history';
 import { searchFoods } from '../../domain/verdict';
 import { t } from '../../i18n';
 import { isBarcode, OffError, searchProducts } from '../../services/openFoodFacts';
@@ -44,15 +43,12 @@ export function useHomeSearch() {
     }
   };
 
-  const openRecent = (e: HistoryEntry) => {
-    if (e.kind === 'food') router.push({ pathname: '/aliment/[id]', params: { id: e.id } });
-    else if (e.kind === 'product') router.push({ pathname: '/produit/[code]', params: { code: e.code } });
-    else { changeQuery(e.text); openPackaged(e.text); }
-  };
+  /** Runs a recent packaged-product search again. */
+  const rerun = (text: string) => { changeQuery(text); openPackaged(text); };
 
   return {
     query, remote, foods: searchFoods(query), typing: query.trim() !== '',
-    changeQuery, openPackaged, openRecent,
+    changeQuery, openPackaged, rerun,
     /** Props of `SearchBar`. */
     bar: {
       query, onChangeQuery: changeQuery, onSubmit: () => openPackaged(),

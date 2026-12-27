@@ -18,15 +18,12 @@
   },
   "search": {
     "title": "Ça passe ?",
-    "subtitle": "A food, a dish or a barcode.",
     "placeholder": "Food, dish or barcode",
     "fieldLabel": "Search for a food",
     "scanButton": "Scan a barcode",
     "profileError": "Couldn’t read your saved profile. Pick your allergies again before trusting the answers.",
     "setupTitle": "Start with your profile",
     "setupText": "Allergies, FODMAP, intolerances",
-    "checkedFor": "Checked for",
-    "checkedForLabel": "Checked for: %{list}",
     "recent": "Recent",
     "clearHistory": "Clear history",
     "packaged": "Packaged products",
@@ -39,8 +36,6 @@
     "failed": "Search failed. Check your connection and try again.",
     "noProduct": "No product found. Try the brand or the barcode.",
     "check": "Check",
-    "showAll": "Show all",
-    "showLess": "Show less",
     "settingsButton": "My profile and settings"
   },
   "profile": {

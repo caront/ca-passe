@@ -6,16 +6,17 @@ import { t } from '../../i18n';
 import { useHistory } from '../../state/history';
 import { useJudgeableProfile } from '../../state/profile';
 import { Icon } from '../icons';
-import { color, palette, radius, shadow } from '../theme';
+import { color, radius, shadow } from '../theme';
 import { haptic, PressableScale, VerdictBadge } from '../ui';
-import { foodLook, list } from './styles';
+import { foodHref, productHref, ZoomLink } from '../ZoomLink';
+import { foodIcon, list } from './styles';
 
 const MAX_RECENT = 5;
 
 const keyOf = (e: HistoryEntry) => (e.kind === 'food' ? e.id : e.kind === 'product' ? e.code : `q:${e.text}`);
 
 /** "Recent" section: last foods, products and packaged-product searches. Nothing when history is empty. */
-export function RecentList({ onOpen }: { onOpen: (entry: HistoryEntry) => void }) {
+export function RecentList({ onQuery }: { onQuery: (text: string) => void }) {
   const { history, clear } = useHistory();
   const profile = useJudgeableProfile();
   const recent = history.slice(0, MAX_RECENT);
@@ -32,33 +33,50 @@ export function RecentList({ onOpen }: { onOpen: (entry: HistoryEntry) => void }
       </View>
       <View style={[list.card, shadow]}>
         {recent.map((e, i) => {
-          const food = e.kind === 'food' ? FOOD_BY_ID.get(e.id) : undefined;
-          const look = food && foodLook(food.kind);
+          const row = [list.row, i > 0 && list.divider];
+          if (e.kind === 'query') {
+            return (
+              <PressableScale key={keyOf(e)} scaleTo={0.98} onPress={() => { haptic.tap(); onQuery(e.text); }} accessibilityRole="button" style={row}>
+                <View style={list.bubble}><Icon name="search" size={18} color={color.ink} weight="bold" /></View>
+                <RowText title={e.text} detail={t('search.packaged')} />
+                <Icon name="chevron" size={18} color={color.soft} weight="bold" />
+              </PressableScale>
+            );
+          }
+          if (e.kind === 'product') {
+            return (
+              <ZoomLink
+                key={keyOf(e)} href={productHref(e)} onPress={haptic.tap} scaleTo={0.98} style={row}
+                hero={e.imageUrl && <Image source={{ uri: e.imageUrl }} style={styles.thumb} resizeMode="contain" />}
+              >
+                {!e.imageUrl && <View style={list.bubble}><Icon name="package" size={20} color={color.ink} weight="duotone" /></View>}
+                <RowText title={e.name} detail={e.brand} />
+                {/* No verdict: a product must be re-read from its product page. */}
+                <Icon name="chevron" size={18} color={color.soft} weight="bold" />
+              </ZoomLink>
+            );
+          }
+          const food = FOOD_BY_ID.get(e.id);
+          if (!food) return null;
           return (
-            <PressableScale key={keyOf(e)} scaleTo={0.98} onPress={() => { haptic.tap(); onOpen(e); }} accessibilityRole="button" style={[list.row, i > 0 && list.divider]}>
-              {e.kind === 'product' ? (
-                e.imageUrl
-                  ? <Image source={{ uri: e.imageUrl }} style={styles.thumb} resizeMode="contain" />
-                  : <View style={[list.bubble, { backgroundColor: palette.blue }]}><Icon name="package" size={20} color={color.ink} weight="duotone" /></View>
-              ) : e.kind === 'query' ? (
-                <View style={[list.bubble, { backgroundColor: palette.periwinkle }]}><Icon name="search" size={18} color={color.ink} weight="bold" /></View>
-              ) : (
-                <View style={[list.bubble, { backgroundColor: look?.bg ?? palette.mint }]}>
-                  <Icon name={look?.icon ?? 'leaf'} size={20} color={color.ink} weight="duotone" />
-                </View>
-              )}
-              <View style={{ flex: 1 }}>
-                <Text style={list.rowTitle} numberOfLines={1}>{food ? foodName(food) : (e.kind === 'product' ? e.name : e.kind === 'query' ? e.text : '')}</Text>
-                {e.kind === 'product' && e.brand !== '' && <Text style={list.brand} numberOfLines={1}>{e.brand}</Text>}
-                {e.kind === 'query' && <Text style={list.brand}>{t('search.packaged')}</Text>}
-              </View>
-              {/* Verdict only for the local database: a product must be re-read from its product page. */}
-              {food && profile ? <VerdictBadge level={verdictForFood(food, profile).level} /> : <Icon name="chevron" size={18} color={color.soft} weight="bold" />}
-            </PressableScale>
+            <ZoomLink key={keyOf(e)} href={foodHref(e.id)} onPress={haptic.tap} scaleTo={0.98} style={row}>
+              <View style={list.bubble}><Icon name={foodIcon(food.kind)} size={20} color={color.ink} weight="duotone" /></View>
+              <RowText title={foodName(food)} />
+              {profile ? <VerdictBadge level={verdictForFood(food, profile).level} /> : <Icon name="chevron" size={18} color={color.soft} weight="bold" />}
+            </ZoomLink>
           );
         })}
       </View>
     </>
+  );
+}
+
+function RowText({ title, detail }: { title: string; detail?: string }) {
+  return (
+    <View style={{ flex: 1 }}>
+      <Text style={list.rowTitle} numberOfLines={1}>{title}</Text>
+      {!!detail && <Text style={list.brand} numberOfLines={1}>{detail}</Text>}
+    </View>
   );
 }
 

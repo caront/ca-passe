@@ -10,6 +10,8 @@ import { useHistory } from '../../state/history';
 import { useProfile } from '../../state/profile';
 import { t } from '../../i18n';
 
+const RECORD_DELAY_MS = 800;
+
 export default function FoodScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile, status } = useProfile();
@@ -17,7 +19,15 @@ export default function FoodScreen() {
   const { record } = useHistory();
   const foodId = food?.id;
 
-  useEffect(() => { if (foodId) record({ kind: 'food', id: foodId }); }, [foodId, record]);
+  // Recorded once the hero effect is over, or on leaving earlier: history changes the home screen's
+  // suggestions, which would remove the chip that is still growing into this screen.
+  useEffect(() => {
+    if (!foodId) return;
+    let done = false;
+    const save = () => { if (!done) { done = true; record({ kind: 'food', id: foodId }); } };
+    const timer = setTimeout(save, RECORD_DELAY_MS);
+    return () => { clearTimeout(timer); save(); };
+  }, [foodId, record]);
 
   if (!food) return <MessageScreen icon="food" title={t('food.notFound')} action={{ label: t('common.newSearch'), onPress: goBack }} />;
   if (status === 'loading') return <MessageScreen title={foodName(food)} busy />;

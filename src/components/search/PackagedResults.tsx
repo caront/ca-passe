@@ -1,11 +1,11 @@
-import { router } from 'expo-router';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { t } from '../../i18n';
 import { isBarcode, type ProductHit } from '../../services/openFoodFacts';
 import { LoadingLogo } from '../LoadingLogo';
 import { Icon } from '../icons';
-import { color, palette, radius, shadow } from '../theme';
+import { color, radius, shadow } from '../theme';
 import { PressableScale } from '../ui';
+import { productHref, ZoomLink } from '../ZoomLink';
 import { list } from './styles';
 
 export type Remote = { state: 'idle' } | { state: 'loading' } | { state: 'error'; message: string } | { state: 'done'; hits: ProductHit[] };
@@ -49,16 +49,17 @@ export function PackagedResults({ query, remote, hasFoods, onSearch }: {
           {remote.hits.length > 0 && (
             <View style={[list.card, shadow]}>
               {remote.hits.map((h, i) => (
-                <PressableScale key={h.code} scaleTo={0.98} onPress={() => router.push({ pathname: '/produit/[code]', params: { code: h.code } })} accessibilityRole="button" style={[list.row, i > 0 && list.divider]}>
-                  {h.imageUrl
-                    ? <Image source={{ uri: h.imageUrl }} style={styles.thumb} resizeMode="contain" />
-                    : <View style={[styles.thumb, styles.thumbEmpty]}><Icon name="package" size={20} color={color.soft} /></View>}
+                <ZoomLink
+                  key={h.code} href={productHref(h)} scaleTo={0.98} style={[list.row, i > 0 && list.divider]}
+                  hero={h.imageUrl && <Image source={{ uri: h.imageUrl }} style={styles.thumb} resizeMode="contain" />}
+                >
+                  {!h.imageUrl && <View style={[styles.thumb, styles.thumbEmpty]}><Icon name="package" size={20} color={color.soft} /></View>}
                   <View style={{ flex: 1 }}>
                     <Text style={list.rowTitle} numberOfLines={2}>{h.name}</Text>
                     {h.brand !== '' && <Text style={list.brand} numberOfLines={1}>{h.brand}</Text>}
                   </View>
                   <Text style={styles.check}>{t('search.check')}</Text>
-                </PressableScale>
+                </ZoomLink>
               ))}
             </View>
           )}
@@ -69,7 +70,7 @@ export function PackagedResults({ query, remote, hasFoods, onSearch }: {
 }
 
 const styles = StyleSheet.create({
-  remoteButton: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.pill, backgroundColor: palette.periwinkle, paddingHorizontal: 18, minHeight: 54 },
+  remoteButton: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.pill, backgroundColor: color.card, borderWidth: 1, borderColor: color.line, paddingHorizontal: 18, minHeight: 54 },
   remoteText: { flex: 1, fontSize: 16, fontWeight: '800', color: color.ink },
   loading: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
   errorRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },

@@ -6,10 +6,14 @@ import { LoadingLogo } from '../LoadingLogo';
 import { color, gradient, radius } from '../theme';
 import { Button } from '../ui';
 import { BackButton, titleRow } from './BackButton';
+import { ProductPhoto } from './ProductPhoto';
 
 /** Loading, error or empty profile: everything that is not a verdict. */
-export function MessageScreen({ title, body, busy, icon = 'info', action, inSheet }: {
-  title: string; body?: string; busy?: boolean; icon?: IconName; action?: { label: string; onPress: () => void };
+export function MessageScreen({ title, subtitle, imageUrl, body, busy, icon = 'info', action, inSheet }: {
+  title: string; body?: string;
+  /** Known product: laid out as in `VerdictHero`, so the photo stays put when the verdict arrives. */
+  subtitle?: string; imageUrl?: string;
+  busy?: boolean; icon?: IconName; action?: { label: string; onPress: () => void };
   /** Inside a sheet: no status bar inset and no status bar style change. */
   inSheet?: boolean;
 }) {
@@ -19,8 +23,12 @@ export function MessageScreen({ title, body, busy, icon = 'info', action, inShee
       {!inSheet && <StatusBar style="dark" />}
       <View style={titleRow.row}>
         <BackButton />
-        <Text accessibilityRole="header" style={[titleRow.text, titleRow.title]}>{title}</Text>
+        <View style={titleRow.title}>
+          <Text accessibilityRole="header" style={titleRow.text}>{title}</Text>
+          {subtitle ? <Text style={titleRow.subtitle}>{subtitle}</Text> : null}
+        </View>
       </View>
+      {imageUrl && <ProductPhoto key={imageUrl} uri={imageUrl} name={title} />}
       <View style={styles.body}>
         {busy ? (
           // Same animation as the splash, on a solid disc: the lens is painted in the backdrop color.

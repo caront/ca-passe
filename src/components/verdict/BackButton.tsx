@@ -18,10 +18,11 @@ export function BackButton() {
 
 /** Row holding the back button and the title, shared by the verdict and message screens. */
 export const titleRow = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 4, marginBottom: 22 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginBottom: 12 },
   // Centers the title's first line (32 px) on the Back button (44 px).
   title: { flex: 1, paddingTop: 6 },
   text: { fontSize: 26, lineHeight: 32, fontWeight: '800', letterSpacing: -0.5, color: color.ink },
+  subtitle: { fontSize: 16, marginTop: 4, color: color.soft },
 });
 
 const styles = StyleSheet.create({

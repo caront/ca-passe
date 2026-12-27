@@ -13,7 +13,10 @@ import { t } from '../../i18n';
 type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ready'; product: Product };
 
 export default function ProductScreen() {
-  const { code } = useLocalSearchParams<{ code: string }>();
+  // `name`, `brand`, `image`: preview from the list, absent after a scan (see `productHref`).
+  const { code, name, brand, image } = useLocalSearchParams<{ code: string; name?: string; brand?: string; image?: string }>();
+  // The route can be opened by an outside link: only load photos from Open Food Facts.
+  const preview = image?.startsWith('https://images.openfoodfacts.org/') ? image : undefined;
   const { profile, status } = useProfile();
   const [attempt, setAttempt] = useState(0);
   // The result is tied to its request: a new code or retry falls back to loading without calling setState in the effect.
@@ -38,13 +41,13 @@ export default function ProductScreen() {
     if (found) record({ kind: 'product', code: found.code, name: found.name, brand: found.brand, imageUrl: found.imageUrl });
   }, [found, record]);
 
-  if (state.kind === 'loading' || status === 'loading') return <MessageScreen title={t('product.loading')} busy />;
+  if (state.kind === 'loading' || status === 'loading') return <MessageScreen title={name || t('product.loading')} subtitle={brand} imageUrl={preview} busy />;
   if (state.kind === 'missing') return <MessageScreen icon="package" title={t('product.unknownTitle')} body={t('product.unknownBody')} action={{ label: t('common.newSearch'), onPress: goBack }} />;
   if (state.kind === 'error') return <MessageScreen icon="offline" title={t('product.errorTitle')} body={t('product.errorBody')} action={{ label: t('common.retry'), onPress: () => setAttempt((n) => n + 1) }} />;
 
   const { product } = state;
   if (isProfileEmpty(profile)) {
-    return <MessageScreen icon="shield" title={product.name} body={t('common.profileFirst')} action={{ label: t('common.fillProfile'), onPress: () => router.navigate('/allergies') }} />;
+    return <MessageScreen icon="shield" title={product.name} subtitle={product.brand} imageUrl={preview ?? product.imageUrl} body={t('common.profileFirst')} action={{ label: t('common.fillProfile'), onPress: () => router.navigate('/allergies') }} />;
   }
 
   const ingredients = shownIngredients(product);
@@ -52,7 +55,8 @@ export default function ProductScreen() {
     <VerdictScreen
       name={product.name}
       subtitle={product.brand}
-      imageUrl={product.imageUrl}
+      imageUrl={product.imageUrl ?? preview}
+      previewUrl={preview}
       verdict={verdictForProduct(product, profile)}
       note={t('product.note', { code: product.code })}
     >
