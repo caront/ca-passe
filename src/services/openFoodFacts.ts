@@ -15,7 +15,7 @@ export class OffError extends Error {}
 // Open Food Facts asks for a reachable contact in the User-Agent.
 // Set in .env: EXPO_PUBLIC_OFF_CONTACT=… (inlined into the app at build time).
 const CONTACT = process.env.EXPO_PUBLIC_OFF_CONTACT?.trim();
-const USER_AGENT = CONTACT ? `CaPasse/0.1 (${CONTACT})` : 'CaPasse/0.1';
+const USER_AGENT = CONTACT ? `CaPasse/1.0 (${CONTACT})` : 'CaPasse/1.0';
 const TIMEOUT_MS = 15_000;
 
 export interface ProductHit { code: string; name: string; brand: string; imageUrl?: string }
