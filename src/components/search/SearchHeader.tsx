@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,12 +21,14 @@ const LOGO_EVERY_MS = 10_000;
 export function SearchHeader({ search }: { search: Parameters<typeof SearchBar>[0] | null }) {
   const insets = useSafeAreaInsets();
   const { profile, status } = useProfile();
+  // Home stays mounted under the other screens.
+  const focused = useIsFocused();
 
   return (
     <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
       <View style={styles.titleRow}>
         {/* Decorative: the title next to it already says the app's name. */}
-        <View style={styles.logo}><LoadingLogo size={68} backdrop={palette.mint} every={LOGO_EVERY_MS} label={null} /></View>
+        <View style={styles.logo}><LoadingLogo size={68} backdrop={palette.mint} every={LOGO_EVERY_MS} paused={!focused} label={null} /></View>
         <Animated.Text entering={enter(0)} accessibilityRole="header" style={styles.title}>{t('search.title')}</Animated.Text>
         {/* Profile and settings: the only way there now that there is no tab bar. */}
         <PressableScale

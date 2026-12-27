@@ -5,7 +5,7 @@ import { isKnownCustom } from '../../domain/verdict';
 import { t } from '../../i18n';
 import { useProfile } from '../../state/profile';
 import { Icon } from '../icons';
-import { color, radius, shadow } from '../theme';
+import { color, palette, radius, shadow } from '../theme';
 import { Appear, enter, haptic, PressableScale, SectionTitle } from '../ui';
 import { list } from './styles';
 
@@ -19,7 +19,7 @@ export function CustomAllergies({ index }: { index: number }) {
 
   return (
     <Appear index={index} style={{ gap: 10 }}>
-      <SectionTitle icon="add" title={t('profile.customTitle')} count={profile.custom.length} />
+      <SectionTitle icon="add" title={t('profile.customTitle')} count={profile.custom.length} iconcolor={palette.periwinkle} />
       <View style={[styles.addRow, shadow]}>
         <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={add} placeholder={t('profile.customPlaceholder')} placeholderTextColor={color.soft} accessibilityLabel={t('profile.customTitle')} returnKeyType="done" style={styles.input} />
         <PressableScale onPress={add} disabled={!draft.trim()} accessibilityRole="button" accessibilityLabel={t('common.add')} style={[styles.addButton, !draft.trim() && { opacity: 0.35 }]}>

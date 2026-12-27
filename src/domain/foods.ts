@@ -129,7 +129,12 @@ export const FOODS: readonly Food[] = foods;
 export const FOOD_BY_ID: ReadonlyMap<string, Food> = byId;
 
 /** Replaces the in-memory food list with the rows read from `foods.db`. */
+let revision = 0;
+/** Changes each time foods are loaded: anything computed from `FOODS` and kept must be recomputed then. */
+export const foodsRevision = () => revision;
+
 export function loadFoods(rows: FoodRows) {
+  revision += 1;
   const parsed = parseFoods(rows);
   foods.splice(0, foods.length, ...parsed);
   byId.clear();

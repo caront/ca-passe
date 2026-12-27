@@ -26,6 +26,7 @@ const FOOD_ICON_LIST: (keyof typeof FOOD_SHAPES)[] = [
 ];
 /** Always starts as the bowl, like the app icon and the native splash. */
 const FIRST = 'BowlFoodIcon';
+const AT_REST: MorphPlan = morphPlan(FOOD_SHAPES[FIRST], FOOD_SHAPES[FIRST]);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 /** The splash image draws the 1024 logo at 85 % around its center (scripts/gen-app-icon.cjs, `fit(0.85)`). */
@@ -57,13 +58,15 @@ function layout(w: number) {
  * `done` pops the check once. Used by the splash and by every loading state; with `every`, by the home title.
  * Follows the system's Reduce Motion setting (Reanimated's default).
  */
-export function LoadingLogo({ size, backdrop, done = false, every, label = t('common.loading') }: {
+export function LoadingLogo({ size, backdrop, done = false, every, paused = false, label = t('common.loading') }: {
   size: number;
   /** Color right behind the logo: the lens is a disc of it, hiding the bowl under the glass. */
   backdrop: string;
   done?: boolean;
   /** Still logo that plays the animation once every `every` ms, instead of looping. */
   every?: number;
+  /** With `every`: no new play, while the logo can't be seen. */
+  paused?: boolean;
   /** Read by screen readers; null when a parent already announces the loading. */
   label?: string | null;
 }) {
@@ -75,7 +78,7 @@ export function LoadingLogo({ size, backdrop, done = false, every, label = t('co
 
   const still = useReducedMotion();
   const food = useRef<keyof typeof FOOD_SHAPES>(FIRST);
-  const plan = useSharedValue<MorphPlan>(morphPlan(FOOD_SHAPES[FIRST], FOOD_SHAPES[FIRST]));
+  const plan = useSharedValue(AT_REST);
   const morph = useSharedValue(1);
 
   useEffect(() => {
@@ -104,21 +107,22 @@ export function LoadingLogo({ size, backdrop, done = false, every, label = t('co
       })));
     };
 
-    const stop = () => [scan, breathe, twinkle, morph].forEach((v) => cancelAnimation(v));
     if (every) {
+      if (paused) return;
       // A timer rather than a delayed loop: nothing runs between two plays.
       const timer = setInterval(() => {
         play();
         breathe.set(withSequence(withTiming(1, BREATHE), withTiming(0, BREATHE)));
         twinkle.set(withSequence(withTiming(1, TWINKLE), withTiming(0, TWINKLE)));
       }, every);
-      return () => { clearInterval(timer); stop(); };
+      // A play already started runs to its end: stopping it could freeze a half-morphed food.
+      return () => clearInterval(timer);
     }
     play();
     breathe.set(withRepeat(withTiming(1, BREATHE), -1, true));
     twinkle.set(withRepeat(withTiming(1, TWINKLE), -1, true));
-    return stop;
-  }, [every, still, scan, breathe, twinkle, plan, morph]);
+    return () => [scan, breathe, twinkle, morph].forEach((v) => cancelAnimation(v));
+  }, [every, paused, still, scan, breathe, twinkle, plan, morph]);
 
   useEffect(() => {
     if (done) check.set(withSequence(withSpring(1.18, { damping: 8 }), withSpring(1)));

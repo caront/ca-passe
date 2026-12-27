@@ -10,6 +10,8 @@ const FOODS_DB = require('../../assets/foods.db');
  * or every search would answer "not in the database" and the history would drop its foods.
  */
 function Loader({ children }: { children: ReactNode }) {
+  // React Compiler would skip the check below when nothing it tracks has changed.
+  'use no memo';
   const db = useSQLiteContext();
   if (FOODS.length === 0) {
     const read = <K extends keyof FoodRows>(k: K) => db.getAllSync(FOOD_QUERIES[k]) as FoodRows[K];

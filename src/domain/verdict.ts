@@ -1,6 +1,6 @@
 import { i18n, t } from '../i18n';
 import { allergenName, ALLERGENS, ALLERGEN_BY_ID, type AllergenId } from './allergens';
-import { foodName, foodNames, FOODS, type Food } from './foods';
+import { foodName, foodNames, FOODS, foodsRevision, type Food } from './foods';
 import { canon, dropPhrases, includesPhrase } from './text';
 
 /**
@@ -60,22 +60,50 @@ function foodMatchesCustom(food: Food, term: string): boolean {
   return [food.name, food.nameEn, ...food.aliases, ...food.families].some((s) => customInText(term, s));
 }
 
-/** Whole foods a term refers to: "agrumes" → orange, citron, lime… */
-const membersOf = (term: string) => FOODS.filter((f) => f.kind === 'nature' && foodMatchesCustom(f, term));
+interface TermInfo {
+  /** At least one whole food matches the term. */
+  known: boolean;
+  /** The term, then every name of the foods it refers to. */
+  names: string[];
+  /** Priority allergens those foods contain. */
+  related: AllergenId[];
+}
+
+/** Reads the whole database, so it runs once per term and not once per food judged. */
+function lookUp(term: string): TermInfo {
+  // Whole foods the term refers to: "agrumes" → orange, citron, lime…
+  const members = FOODS.filter((f) => f.kind === 'nature' && foodMatchesCustom(f, term));
+  return {
+    known: members.length > 0,
+    names: [term, ...members.flatMap((f) => [f.name, f.nameEn, ...f.aliases])],
+    related: [...new Set(members.flatMap((f) => f.contains))].filter((id) => ALLERGEN_BY_ID[id].group === 'allergie'),
+  };
+}
+
+const terms = new Map<string, TermInfo>();
+let termsRevision = -1;
+
+function termInfo(term: string): TermInfo {
+  // Foods were (re)loaded: an answer from the previous list, or from an empty one, could be wrong.
+  if (termsRevision !== foodsRevision()) {
+    terms.clear();
+    termsRevision = foodsRevision();
+  }
+  let info = terms.get(term);
+  if (!info) terms.set(term, info = lookUp(term));
+  return info;
+}
 
 /** A term unknown to the database can never yield a "yes". */
-export const isKnownCustom = (term: string) => membersOf(term).length > 0;
+export const isKnownCustom = (term: string) => termInfo(term).known;
 
-function customTerms(term: string): string[] {
-  return [term, ...membersOf(term).flatMap((f) => [f.name, f.nameEn, ...f.aliases])];
-}
+const customTerms = (term: string) => termInfo(term).names;
 
 /**
  * Priority allergens a term belongs to: "cajou" → noix, "saumon" → poisson.
  * Used to warn about pistachio when avoiding cashew (frequent contact, possible cross-reactions).
  */
-const relatedAllergens = (term: string): AllergenId[] =>
-  [...new Set(membersOf(term).flatMap((f) => f.contains))].filter((id) => ALLERGEN_BY_ID[id].group === 'allergie');
+const relatedAllergens = (term: string) => termInfo(term).related;
 
 /** "cacahuète" → Arachide; "fruits de mer" → Crustacés + Mollusques. */
 export function findStandard(term: string): AllergenId[] {
