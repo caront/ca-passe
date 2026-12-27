@@ -28,6 +28,8 @@ const refresh = process.argv.includes('--refresh');
 interface Levels { high?: string[]; portion?: string[] }
 interface Seed {
   name: string;
+  /** English name, when Open Food Facts has none or not the Canadian one (eggplant, zucchini). */
+  name_en?: string;
   kind: 'nature' | 'recette';
   aliases?: string[];
   families?: string[];
@@ -88,6 +90,7 @@ function checkSeed(seed: Seed[], tax: OffTaxonomy) {
     if (!f.intolerances || typeof f.intolerances !== 'object') errors.push(`"${f.name}" needs "intolerances" (use {} when none)`);
     if (!('off' in f)) errors.push(`"${f.name}" needs "off": an Open Food Facts ingredient id, or null`);
     else if (f.off != null && !tax[f.off]) errors.push(`"${f.name}": "${f.off}" is not in the Open Food Facts taxonomy`);
+    if (!f.off && !f.name_en?.trim()) errors.push(`"${f.name}" has no Open Food Facts entry: it needs "name_en"`);
     for (const [k, why] of Object.entries(f.ignore ?? {})) if (!why?.trim()) errors.push(`"${f.name}".ignore.${k} needs a reason`);
   }
   if (errors.length) fail(`seed.json:\n  ${errors.join('\n  ')}`);
@@ -111,6 +114,9 @@ function enrich(f: Seed, tax: OffTaxonomy, taxa: Taxa): Built {
   if (entry) {
     const en = entry.name?.en;
     if (en) b.nameEn = en.charAt(0).toUpperCase() + en.slice(1);
+  }
+  if (f.name_en) b.nameEn = f.name_en;
+  if (entry) {
 
     // Allergens of the ingredient and of every parent.
     const found = new Map<AllergenId, string>();

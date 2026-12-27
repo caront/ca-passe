@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
-import type { Food } from '../../domain/foods';
+import { foodName, type Food } from '../../domain/foods';
 import { verdictForFood } from '../../domain/verdict';
 import { useJudgeableProfile } from '../../state/profile';
 import { Icon } from '../icons';
@@ -21,7 +21,7 @@ export function FoodResults({ foods }: { foods: Food[] }) {
             <View style={[list.bubble, { backgroundColor: look.bg }]}>
               <Icon name={look.icon} size={20} color={color.ink} weight="duotone" />
             </View>
-            <Text style={list.rowName}>{f.name}</Text>
+            <Text style={list.rowName}>{foodName(f)}</Text>
             {profile && <VerdictBadge level={verdictForFood(f, profile).level} />}
           </PressableScale>
         );

@@ -1,17 +1,20 @@
 import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
-import { Suspense, useState, type ReactNode } from 'react';
-import { FOOD_QUERIES, loadFoods, type FoodRows } from '../domain/foods';
+import { Suspense, type ReactNode } from 'react';
+import { FOOD_QUERIES, FOODS, loadFoods, type FoodRows } from '../domain/foods';
 
 const FOODS_DB = require('../../assets/foods.db');
 
-/** Reads every food once, before anything that uses `FOODS` renders. */
+/**
+ * Reads every food before anything that uses `FOODS` renders. Checked on every render, not once:
+ * when Fast Refresh re-runs `domain/foods.ts`, its list starts empty again and must be refilled,
+ * or every search would answer "not in the database" and the history would drop its foods.
+ */
 function Loader({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
-  useState(() => {
+  if (FOODS.length === 0) {
     const read = <K extends keyof FoodRows>(k: K) => db.getAllSync(FOOD_QUERIES[k]) as FoodRows[K];
     loadFoods({ foods: read('foods'), aliases: read('aliases'), families: read('families'), allergens: read('allergens') });
-    return true;
-  });
+  }
   return children;
 }
 

@@ -8,7 +8,7 @@ const ICONS = {
   shield: 'ShieldCheck', back: 'CaretLeft', chevron: 'CaretRight', arrow: 'ArrowRight',
   ok: 'CheckCircle', non: 'XCircle', attention: 'Warning', confirmer: 'Question',
   checked: 'CheckSquare', unchecked: 'Square', torch: 'Flashlight', add: 'PlusCircle', trash: 'Trash',
-  package: 'Package', food: 'ForkKnife', info: 'Info', sparkle: 'Sparkle', offline: 'WifiSlash', leaf: 'Leaf', history: 'ClockCounterClockwise', lightbulb: 'Lightbulb', bowl: 'BowlFood',
+  package: 'Package', food: 'ForkKnife', info: 'Info', sparkle: 'Sparkle', offline: 'WifiSlash', leaf: 'Leaf', history: 'ClockCounterClockwise', lightbulb: 'Lightbulb', bowl: 'BowlFood', settings: 'GearSix',
 };
 const WEIGHTS = ['regular', 'bold', 'fill', 'duotone'];
 const dir = new URL('../node_modules/phosphor-react-native/src/defs/', import.meta.url).pathname;

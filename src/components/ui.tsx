@@ -86,8 +86,8 @@ export function VerdictBadge({ level }: { level: Level }) {
 }
 
 /** Rounded search field: stronger border on focus, clear button, optional action on the right. */
-export function SearchField({ value, onChangeText, onSubmit, placeholder, label, right }: {
-  value: string; onChangeText: (t: string) => void; onSubmit?: () => void; placeholder: string; label: string; right?: ReactNode;
+export function SearchField({ value, onChangeText, onSubmit, placeholder, label, right, testID }: {
+  value: string; onChangeText: (t: string) => void; onSubmit?: () => void; placeholder: string; label: string; right?: ReactNode; testID?: string;
 }) {
   const [focused, setFocused] = useState(false);
   const ring = useAnimatedStyle(() => ({ borderColor: withTiming(focused ? color.ink : color.line, { duration: 160 }) }), [focused]);
@@ -96,7 +96,7 @@ export function SearchField({ value, onChangeText, onSubmit, placeholder, label,
       <Icon name="search" size={22} color={color.soft} weight="bold" />
       <TextInput
         value={value} onChangeText={onChangeText} onSubmitEditing={onSubmit} placeholder={placeholder} placeholderTextColor={color.soft}
-        accessibilityLabel={label} returnKeyType="search" autoCorrect={false} style={styles.searchInput}
+        accessibilityLabel={label} returnKeyType="search" autoCorrect={false} style={styles.searchInput} testID={testID}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
       />
       {value.length > 0 && (

@@ -115,8 +115,8 @@ test('allergie à une seule noix : les autres noix restent « attention »', () 
 
 test('foods.db: loaded and checked', () => {
   assert.ok(FOODS.length > 100);
-  const rows = (allergens: { allergen: string; level: string; source: string }[] = [], extra: { id: number; name: string; kind: string; base: string }[] = []) => ({
-    foods: [{ id: 1, name: 'Test', kind: 'nature', base: '' }, ...extra],
+  const rows = (allergens: { allergen: string; level: string; source: string }[] = [], extra: { id: number; name: string; name_en: string; kind: string; base: string }[] = []) => ({
+    foods: [{ id: 1, name: 'Test', name_en: '', kind: 'nature', base: '' }, ...extra],
     aliases: [], families: [],
     allergens: allergens.map((a) => ({ food_id: 1, ...a })),
   });
@@ -128,8 +128,8 @@ test('foods.db: loaded and checked', () => {
   assert.throws(() => parseFoods(rows([{ allergen: 'lait', level: 'contains', source: 'fodmap' }])));
   assert.throws(() => parseFoods(rows([{ allergen: 'sorbitol', level: 'may', source: 'intolerance' }])));
   assert.throws(() => parseFoods(rows([{ allergen: 'lait', level: 'maybe', source: 'allergy' }])));
-  assert.throws(() => parseFoods(rows([], [{ id: 2, name: 'test', kind: 'nature', base: '' }])));
-  assert.throws(() => parseFoods({ ...rows(), foods: [{ id: 1, name: 'Test', kind: 'plat', base: '' }] }));
+  assert.throws(() => parseFoods(rows([], [{ id: 2, name: 'test', name_en: '', kind: 'nature', base: '' }])));
+  assert.throws(() => parseFoods({ ...rows(), foods: [{ id: 1, name: 'Test', name_en: '', kind: 'plat', base: '' }] }));
   assert.throws(() => parseFoods({ ...rows(), aliases: [{ food_id: 9, alias: 'x' }] }));
 });
 

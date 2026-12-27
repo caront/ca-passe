@@ -2,8 +2,8 @@ import './loadFoods';
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { ALLERGEN_IDS } from '../src/domain/allergens';
-import { FOODS } from '../src/domain/foods';
-import { verdictForFood } from '../src/domain/verdict';
+import { foodName, FOODS } from '../src/domain/foods';
+import { searchFoods, verdictForFood } from '../src/domain/verdict';
 import { i18n, setLocale } from '../src/i18n';
 import en from '../src/i18n/locales/en.json';
 import fr from '../src/i18n/locales/fr.json';
@@ -38,4 +38,27 @@ test('verdict reasons follow the locale', () => {
   const r = verdictForFood(houmous, profile).reasons[0];
   assert.equal(r.label, 'Sesame');
   assert.equal(r.detail, 'In the usual recipe.');
+});
+
+test('every food has an English name', () => {
+  for (const f of FOODS) assert.ok(f.nameEn.trim(), `${f.name} has no English name`);
+});
+
+test('food names follow the locale, search understands both languages', () => {
+  const names = (q: string) => searchFoods(q).map((f) => f.name);
+  const pomme = FOODS.find((f) => f.name === 'Pomme')!;
+  assert.equal(foodName(pomme), 'Pomme');
+  assert.equal(names('eggplant')[0], 'Aubergine');
+  assert.equal(names('pomme')[0], 'Pomme');
+  setLocale('en');
+  assert.equal(foodName(pomme), 'Apple');
+  assert.equal(names('apple')[0], 'Pomme');
+  assert.equal(names('pomme')[0], 'Pomme');
+  assert.equal(names('houmous')[0], 'Houmous');
+  assert.equal(names('shepherd')[0], 'Pâté chinois');
+});
+
+test('an English custom allergy matches the food', () => {
+  const pomme = FOODS.find((f) => f.name === 'Pomme')!;
+  assert.equal(verdictForFood(pomme, { allergens: [], custom: ['apple'] }).level, 'non');
 });

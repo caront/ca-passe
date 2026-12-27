@@ -1,6 +1,6 @@
-import { t } from '../i18n';
+import { i18n, t } from '../i18n';
 import { allergenName, ALLERGENS, ALLERGEN_BY_ID, type AllergenId } from './allergens';
-import { FOODS, type Food } from './foods';
+import { foodName, foodNames, FOODS, type Food } from './foods';
 import { canon, dropPhrases, includesPhrase } from './text';
 
 /**
@@ -57,7 +57,7 @@ function customInText(term: string, text: string): boolean {
 }
 
 function foodMatchesCustom(food: Food, term: string): boolean {
-  return [food.name, ...food.aliases, ...food.families].some((s) => customInText(term, s));
+  return [food.name, food.nameEn, ...food.aliases, ...food.families].some((s) => customInText(term, s));
 }
 
 /** Whole foods a term refers to: "agrumes" → orange, citron, lime… */
@@ -67,7 +67,7 @@ const membersOf = (term: string) => FOODS.filter((f) => f.kind === 'nature' && f
 export const isKnownCustom = (term: string) => membersOf(term).length > 0;
 
 function customTerms(term: string): string[] {
-  return [term, ...membersOf(term).flatMap((f) => [f.name, ...f.aliases])];
+  return [term, ...membersOf(term).flatMap((f) => [f.name, f.nameEn, ...f.aliases])];
 }
 
 /**
@@ -185,16 +185,18 @@ export function searchFoods(query: string, limit = 25): Food[] {
   if (!q) return [];
   const score = (food: Food) => {
     let best = 0;
-    [food.name, ...food.aliases].forEach((raw, i) => {
+    // French or English, whatever the app's language: the shown name first, then the other, then aliases.
+    const [shown, other] = foodNames(food);
+    [shown, other, ...food.aliases].forEach((raw, i) => {
       const n = canon(raw);
       const s = n === q ? 6 : n.startsWith(q) ? 4 : ` ${n}`.includes(` ${q}`) ? 2 : 0;
-      best = Math.max(best, s > 0 && i === 0 ? s + 1 : s); // the name ranks above aliases
+      best = Math.max(best, s > 0 && i < 2 ? s + 1 + (i === 0 ? 0.5 : 0) : s); // names rank above aliases
     });
     return best;
   };
   return FOODS.map((food) => ({ food, s: score(food) }))
     .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s || a.food.name.localeCompare(b.food.name, 'fr'))
+    .sort((a, b) => b.s - a.s || foodName(a.food).localeCompare(foodName(b.food), i18n.locale))
     .slice(0, limit)
     .map((x) => x.food);
 }

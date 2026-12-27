@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FOOD_BY_ID, foodName, type Food } from '../../domain/foods';
 import { suggestFoods } from '../../domain/history';
 import { t } from '../../i18n';
 import { useHistory } from '../../state/history';
@@ -8,8 +9,8 @@ import { color, palette, radius } from '../theme';
 import { haptic, PressableScale } from '../ui';
 import { list } from './styles';
 
-// Food names from the local database, which is in French.
-const EXAMPLES = ['Houmous', 'Poutine', 'Pad thaï', 'Pain', 'Mangue', 'Sushi'];
+// Food ids from the local database; shown and typed in the app's language.
+const EXAMPLES = ['houmous', 'poutine', 'pad-thai', 'pain', 'mangue', 'sushi'];
 const CHIP_COLORS = [palette.mint, palette.periwinkle, palette.oak, palette.blue, palette.cotton];
 
 /** Foods close to past searches; fixed examples (typed into the search) when history is empty. */
@@ -17,8 +18,9 @@ export function SuggestionChips({ onExample }: { onExample: (text: string) => vo
   const { history } = useHistory();
   const ideas = suggestFoods(history);
   const chips = ideas.length > 0
-    ? ideas.map((f) => ({ key: f.id, label: f.name, onPress: () => router.push({ pathname: '/aliment/[id]', params: { id: f.id } }) }))
-    : EXAMPLES.map((e) => ({ key: e, label: e, onPress: () => onExample(e) }));
+    ? ideas.map((f) => ({ key: f.id, label: foodName(f), onPress: () => router.push({ pathname: '/aliment/[id]', params: { id: f.id } }) }))
+    : EXAMPLES.map((id) => FOOD_BY_ID.get(id)).filter((f): f is Food => !!f)
+      .map((f) => ({ key: f.id, label: foodName(f), onPress: () => onExample(foodName(f)) }));
 
   return (
     <>

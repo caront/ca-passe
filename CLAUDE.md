@@ -27,19 +27,20 @@ Tests in `tests/verdict.test.ts` cover 1 and 2. A scanned code with a wrong chec
 - `scripts/foods/`: `yarn foods` builds `assets/foods.db` (never edit the `.db` by hand). `seed.json` is the hand-curated list (one food per line: kind, allergens, FODMAP, intolerances, `off` = Open Food Facts ingredient id or null). `build.ts` enriches it from the Open Food Facts ingredients taxonomy (English name, synonyms as aliases, allergens inherited from parents, families) and Wikidata (taxon tree → botanical families). Sources only add, or move `may` → `contains`, never remove; refuse an addition with the food's `ignore` + reason. Downloads are cached in `scripts/foods/.cache/` (`--refresh` to redownload). Review `scripts/foods/report.md` and run `yarn test` after each build. The database is shared under the ODbL (`DATA-LICENSE.md`, share-alike from Open Food Facts); the credits on the My profile screen (`profile/DataCredits.tsx`) are required: keep them.
 - `src/state/foods.tsx`: opens `assets/foods.db` with expo-sqlite (`forceOverwrite`: read-only data, each app update ships its copy) and loads it before any screen. Tests load it with `node:sqlite` (`tests/loadFoods.ts`, imported first).
 - `src/state/profile.tsx`: allergies, stored on the device with AsyncStorage. Verdicts are shown only through `useJudgeableProfile()`, which enforces rule 5.
+- `src/state/settings.tsx`: display preferences on the device (`searchBar: 'top' | 'bottom'`), switched on My profile (`profile/DisplaySettings`). `index` renders `search/SearchTopScreen` or `search/SearchBottomScreen` (shared logic in `useHomeSearch`, shared list in `HomeResults`); the bottom one docks `SearchBar` above the keyboard with `KeyboardStickyView` (react-native-keyboard-controller, in Expo Go; `KeyboardProvider` in the root layout).
 - `src/state/history.tsx`: history (opened foods, found products, packaged-product searches), on the device. No verdict is ever stored: it is recomputed with the current profile, and only for the local database.
 - `src/components/`: `theme.ts` (pastel palette, text always `ink` for contrast), `ui.tsx` (PressableScale, Appear, Button, CheckMark, SearchField, VerdictBadge, haptics), `icons.tsx` + `phosphor.ts` (Phosphor icons; run `yarn icons` after adding a name in `scripts/gen-icons.mjs`).
   - `verdict/`: food and product screens (`VerdictScreen`, `VerdictHero`, `ProductPhoto`, `ReasonList`, `InfoBlock`, `MessageScreen`, `BackButton`/`goBack`).
   - `search/`: sections of the Search screen (`SearchHeader`, `RecentList`, `SuggestionChips`, `FoodResults`, `PackagedResults`, shared styles).
   - `profile/`: sections of the My profile screen (`ProfileHeader`, `Finder`, `GroupSection`, `CheckRow`, `CustomAllergies`, groups and shared styles).
-- Splash: native splash (expo-splash-screen, mint background + `assets/splash-icon.png`), then `AnimatedSplash.tsx` draws the same logo at the same spot and animates it until the profile is loaded. Logo layout lives in `scripts/gen-app-icon.cjs`; keep `AnimatedSplash` coordinates and `imageWidth` in sync with it.
+- Splash: native splash (expo-splash-screen, mint background + `assets/splash-icon.png`), then `AnimatedSplash.tsx` draws the same logo at the same spot and animates it until the profile is loaded. Logo layout lives in `scripts/gen-app-icon.cjs`; keep `LoadingLogo.tsx` coordinates and `AnimatedSplash`'s width (`imageWidth` in app.json) in sync with it. `LoadingLogo` (same animation, any size, `backdrop` = color behind it) is also every loading state: `MessageScreen busy` and the packaged-product search.
 - Animations: Reanimated (`.set()`/`.get()` on shared values, required by the React Compiler lint). They follow the system's "Reduce Motion" setting.
-- `src/app/`: Expo Router screens. `(tabs)/index`, `(tabs)/allergies`, `aliment/[id]`, `produit/[code]`, `scanner` (expo-camera in a form sheet, replaced by `produit/[code]` on the first valid code).
+- `src/app/`: Expo Router screens, one Stack, no tab bar. `index` (Search, home; gear button → profile), `allergies` (My profile, back button), `aliment/[id]`, `produit/[code]`, `scanner` (expo-camera in a form sheet, replaced by `produit/[code]` on the first valid code).
 
 ## Known limits
 
 - Local database not validated; review it before anyone else uses the app.
-- Local food names and recipes stay in French in the English UI, and food search only understands French.
+- Local foods show their English name in the English UI (`foodName()`; `name_en` in the seed, else Open Food Facts), and search matches French and English names in both languages. Recipes (`base`) and families stay in French.
 - Keyword detection doesn't understand negations, except "sans gluten" and a few `ignore` cases. It therefore errs toward "no".
 - Free-text allergies are not translated: a product with English-only ingredients stays `confirmer`.
 - Open Food Facts contact: `EXPO_PUBLIC_OFF_CONTACT` in `.env` (not committed). Without it, the User-Agent has no contact.
@@ -48,4 +49,4 @@ Tests in `tests/verdict.test.ts` cover 1 and 2. A scanned code with a wrong chec
 
 ## Possible next steps
 
-Favorites, severity per allergy, multiple profiles, splash screen, English names for the local food database.
+Favorites, severity per allergy, multiple profiles, splash screen.

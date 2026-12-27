@@ -1,5 +1,5 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { FOOD_BY_ID } from '../../domain/foods';
+import { FOOD_BY_ID, foodName } from '../../domain/foods';
 import type { HistoryEntry } from '../../domain/history';
 import { verdictForFood } from '../../domain/verdict';
 import { t } from '../../i18n';
@@ -48,7 +48,7 @@ export function RecentList({ onOpen }: { onOpen: (entry: HistoryEntry) => void }
                 </View>
               )}
               <View style={{ flex: 1 }}>
-                <Text style={list.rowTitle} numberOfLines={1}>{food?.name ?? (e.kind === 'product' ? e.name : e.kind === 'query' ? e.text : '')}</Text>
+                <Text style={list.rowTitle} numberOfLines={1}>{food ? foodName(food) : (e.kind === 'product' ? e.name : e.kind === 'query' ? e.text : '')}</Text>
                 {e.kind === 'product' && e.brand !== '' && <Text style={list.brand} numberOfLines={1}>{e.brand}</Text>}
                 {e.kind === 'query' && <Text style={list.brand}>{t('search.packaged')}</Text>}
               </View>

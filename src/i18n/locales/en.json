@@ -10,10 +10,6 @@
     "profileFirst": "Pick your allergies first to get an answer.",
     "loading": "Loading…"
   },
-  "tabs": {
-    "search": "Search",
-    "profile": "My profile"
-  },
   "levels": {
     "non": "No",
     "attention": "Careful",
@@ -44,7 +40,8 @@
     "noProduct": "No product found. Try the brand or the barcode.",
     "check": "Check",
     "showAll": "Show all",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "settingsButton": "My profile and settings"
   },
   "profile": {
     "title": "My profile",
@@ -262,5 +259,10 @@
     "wikidata": "Botanical families:",
     "foods": "The app’s food database is derived from Open Food Facts and shared under the same license:",
     "download": "download it"
+  },
+  "settings": {
+    "title": "Display",
+    "searchBottom": "Search bar at the bottom",
+    "searchBottomHint": "Easier to reach with one hand."
   }
 }

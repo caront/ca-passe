@@ -1,4 +1,5 @@
-import { FOOD_BY_ID, FOODS, type Food } from './foods';
+import { i18n } from '../i18n';
+import { FOOD_BY_ID, foodName, FOODS, type Food } from './foods';
 import { canon } from './text';
 
 /**
@@ -44,7 +45,7 @@ function words(...texts: string[]): Set<string> {
   return new Set(texts.flatMap((t) => canon(t).split(' ')).filter((w) => w.length > 2 && !STOP.has(w)));
 }
 
-const foodWords = (f: Food) => words(f.name, ...f.aliases, f.base);
+const foodWords = (f: Food) => words(f.name, f.nameEn, ...f.aliases, f.base);
 
 /** Words describing a history entry, plus its food families if it is a food. */
 function signal(e: HistoryEntry): { words: Set<string>; families: string[] } {
@@ -74,7 +75,7 @@ export function suggestFoods(history: readonly HistoryEntry[], limit = 6): Food[
   });
   return scored
     .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score || a.f.name.localeCompare(b.f.name, 'fr'))
+    .sort((a, b) => b.score - a.score || foodName(a.f).localeCompare(foodName(b.f), i18n.locale))
     .slice(0, limit)
     .map((x) => x.f);
 }

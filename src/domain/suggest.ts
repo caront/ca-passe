@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { allergenHint, allergenName, ALLERGENS, type AllergenId } from './allergens';
 import { canon } from './text';
+import { foodName } from './foods';
 import { searchFoods } from './verdict';
 
 /** A suggested checkbox, with the reason shown under its name. */
@@ -35,9 +36,9 @@ export function suggestAllergens(query: string, limit = 8): Suggestion[] {
   }
 
   const food = searchFoods(query, 1)[0];
-  if (food && starts(food.name) + Math.max(0, ...food.aliases.map(starts)) > 0) {
-    food.contains.forEach((id) => offer(id, 2, t('suggest.foodContains', { food: food.name })));
-    food.may.forEach((id) => offer(id, 1, t('suggest.foodMay', { food: food.name })));
+  if (food && Math.max(0, ...[food.name, food.nameEn, ...food.aliases].map(starts)) > 0) {
+    food.contains.forEach((id) => offer(id, 2, t('suggest.foodContains', { food: foodName(food) })));
+    food.may.forEach((id) => offer(id, 1, t('suggest.foodMay', { food: foodName(food) })));
   }
 
   return [...best.entries()]

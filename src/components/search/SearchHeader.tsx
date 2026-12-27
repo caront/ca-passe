@@ -8,16 +8,18 @@ import { isProfileEmpty } from '../../domain/verdict';
 import { t } from '../../i18n';
 import { useProfile } from '../../state/profile';
 import { Icon } from '../icons';
-import { color, gradient, palette, radius } from '../theme';
-import { enter, haptic, PressableScale, SearchField } from '../ui';
+import { color, palette, radius } from '../theme';
+import { enter, haptic, PressableScale } from '../ui';
+import { SearchBar } from './SearchBar';
 import { list } from './styles';
 
 const MAX_CHIPS = 6;
 
-/** Gradient header: title, search field with scan button, then the profile call to action or what is checked. */
-export function SearchHeader({ query, onChangeQuery, onSubmit, onScan }: {
-  query: string; onChangeQuery: (text: string) => void; onSubmit: () => void; onScan: () => void;
-}) {
+/**
+ * Header: title, search field with scan button (unless docked at the bottom: pass `search` = null),
+ * then the profile call to action or what is checked.
+ */
+export function SearchHeader({ search }: { search: Parameters<typeof SearchBar>[0] | null }) {
   const insets = useSafeAreaInsets();
   const { profile, status } = useProfile();
   const mine = [...profile.allergens.map(allergenName), ...profile.custom];
@@ -27,24 +29,23 @@ export function SearchHeader({ query, onChangeQuery, onSubmit, onScan }: {
 
   return (
     <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-      <Animated.Text entering={enter(0)} accessibilityRole="header" style={styles.title}>{t('search.title')}</Animated.Text>
+      <View style={styles.titleRow}>
+        <Animated.Text entering={enter(0)} accessibilityRole="header" style={styles.title}>{t('search.title')}</Animated.Text>
+        {/* Profile and settings: the only way there now that there is no tab bar. */}
+        <PressableScale
+          onPress={() => { haptic.tap(); router.push('/allergies'); }}
+          accessibilityRole="button" accessibilityLabel={t('search.settingsButton')} hitSlop={8} style={styles.settings}
+        >
+          <Icon name="settings" size={24} color={color.ink} weight="bold" />
+        </PressableScale>
+      </View>
       <Animated.Text entering={enter(1)} style={styles.subtitle}>{t('search.subtitle')}</Animated.Text>
-      <Animated.View entering={enter(2)}>
-        <SearchField
-          value={query} onChangeText={onChangeQuery} onSubmit={onSubmit}
-          placeholder={t('search.placeholder')} label={t('search.fieldLabel')}
-          right={(
-            <PressableScale onPress={onScan} accessibilityRole="button" accessibilityLabel={t('search.scanButton')} hitSlop={8} style={styles.scan}>
-              <Icon name="barcode" size={24} color="#FFFFFF" weight="bold" />
-            </PressableScale>
-          )}
-        />
-      </Animated.View>
+      {search && <Animated.View entering={enter(2)}><SearchBar {...search} /></Animated.View>}
 
       {status === 'error' && <Text style={list.warn}>{t('search.profileError')}</Text>}
       {status !== 'loading' && isProfileEmpty(profile) ? (
         <Animated.View entering={enter(3)}>
-          <PressableScale onPress={() => router.navigate('/allergies')} accessibilityRole="button" style={styles.setup}>
+          <PressableScale onPress={() => router.push('/allergies')} accessibilityRole="button" style={styles.setup}>
             <View style={styles.setupIcon}><Icon name="shield" size={24} color={color.ink} weight="duotone" /></View>
             <View style={{ flex: 1 }}>
               <Text style={styles.setupTitle}>{t('search.setupTitle')}</Text>
@@ -78,9 +79,10 @@ export function SearchHeader({ query, onChangeQuery, onSubmit, onScan }: {
 
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingBottom: 20, gap: 12, backgroundColor: palette.blue, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
-  title: { fontSize: 40, fontWeight: '900', letterSpacing: -1.5, color: color.ink },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  title: { flex: 1, fontSize: 40, fontWeight: '900', letterSpacing: -1.5, color: color.ink },
+  settings: { width: 46, height: 46, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' },
   subtitle: { fontSize: 16, color: color.ink, marginTop: -8, opacity: 0.8 },
-  scan: { width: 46, height: 46, borderRadius: radius.pill, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' },
   mine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   mineLabel: { fontSize: 14, fontWeight: '700', color: color.ink, marginRight: 2 },
   mineChip: { fontSize: 13, fontWeight: '700', color: color.ink, backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: radius.pill, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 4 },

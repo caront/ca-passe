@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { t } from '../../i18n';
 import { isBarcode, type ProductHit } from '../../services/openFoodFacts';
+import { LoadingLogo } from '../LoadingLogo';
 import { Icon } from '../icons';
 import { color, palette, radius, shadow } from '../theme';
 import { PressableScale } from '../ui';
@@ -31,7 +32,7 @@ export function PackagedResults({ query, remote, hasFoods, onSearch }: {
       )}
       {remote.state === 'loading' && (
         <View style={styles.loading}>
-          <ActivityIndicator color={color.ink} />
+          <LoadingLogo size={48} backdrop={color.bg} label={null} />
           <Text style={list.info}>{t('search.loading')}</Text>
         </View>
       )}

@@ -1,7 +1,8 @@
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../icons';
+import { LoadingLogo } from '../LoadingLogo';
 import { color, gradient, radius } from '../theme';
 import { Button } from '../ui';
 import { BackButton, titleRow } from './BackButton';
@@ -21,9 +22,12 @@ export function MessageScreen({ title, body, busy, icon = 'info', action, inShee
         <Text accessibilityRole="header" style={[titleRow.text, titleRow.title]}>{title}</Text>
       </View>
       <View style={styles.body}>
-        <View style={styles.icon}>
-          {busy ? <ActivityIndicator size="large" color={color.ink} /> : <Icon name={icon} size={40} color={color.ink} weight="duotone" />}
-        </View>
+        {busy ? (
+          // Same animation as the splash, on a solid disc: the lens is painted in the backdrop color.
+          <View style={[styles.icon, styles.busy]}><LoadingLogo size={120} backdrop={color.card} /></View>
+        ) : (
+          <View style={styles.icon}><Icon name={icon} size={40} color={color.ink} weight="duotone" /></View>
+        )}
         {body && <Text style={styles.text}>{body}</Text>}
         {action && <Button label={action.label} onPress={action.onPress} style={{ alignSelf: 'flex-start', marginTop: 8 }} />}
       </View>
@@ -35,5 +39,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg, paddingHorizontal: 20, backgroundImage: gradient.header },
   body: { flex: 1, justifyContent: 'center', gap: 12, paddingBottom: 80 },
   icon: { width: 80, height: 80, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.8)', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  busy: { width: 132, height: 132, backgroundColor: color.card },
   text: { fontSize: 16, lineHeight: 23, color: color.ink },
 });
