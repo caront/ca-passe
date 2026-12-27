@@ -6,13 +6,16 @@ import { isProfileEmpty } from '../../domain/verdict';
 import { t } from '../../i18n';
 import { useProfile } from '../../state/profile';
 import { Icon } from '../icons';
+import { LoadingLogo } from '../LoadingLogo';
 import { color, palette, radius } from '../theme';
 import { enter, haptic, PressableScale } from '../ui';
 import { SearchBar } from './SearchBar';
 import { list } from './styles';
 
+const LOGO_EVERY_MS = 10_000;
+
 /**
- * Header: title, search field with scan button (unless docked at the bottom: pass `search` = null),
+ * Header: logo and title, search field with scan button (unless docked at the bottom: pass `search` = null),
  * then the profile call to action while nothing is checked.
  */
 export function SearchHeader({ search }: { search: Parameters<typeof SearchBar>[0] | null }) {
@@ -22,6 +25,8 @@ export function SearchHeader({ search }: { search: Parameters<typeof SearchBar>[
   return (
     <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
       <View style={styles.titleRow}>
+        {/* Decorative: the title next to it already says the app's name. */}
+        <View style={styles.logo}><LoadingLogo size={68} backdrop={palette.mint} every={LOGO_EVERY_MS} label={null} /></View>
         <Animated.Text entering={enter(0)} accessibilityRole="header" style={styles.title}>{t('search.title')}</Animated.Text>
         {/* Profile and settings: the only way there now that there is no tab bar. */}
         <PressableScale
@@ -53,6 +58,8 @@ export function SearchHeader({ search }: { search: Parameters<typeof SearchBar>[
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingBottom: 4, gap: 16 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  // The logo has about 19 % of empty space around the drawing: negative margins take it back.
+  logo: { width: 68, height: 68, marginLeft: -13, marginRight: -14, marginVertical: -12 },
   title: { flex: 1, fontSize: 32, fontWeight: '800', letterSpacing: -0.8, color: color.ink },
   settings: { width: 46, height: 46, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   setup: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: color.card, borderWidth: 1, borderColor: color.line, borderRadius: radius.md, padding: 12, minHeight: 64 },

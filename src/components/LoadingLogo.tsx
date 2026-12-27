@@ -1,15 +1,39 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
-  Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming,
+  cancelAnimation, Easing, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withSpring, withTiming,
 } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import { t } from '../i18n';
+import { FOOD_SHAPES } from './foodShapes';
 import { Icon } from './icons';
+import { morphPath, morphPlan, type MorphPlan } from './morph';
 import { color, palette } from './theme';
+
+/** What the bowl turns into, at random, each time the animation ends. Add a new one to `FOODS` in scripts/gen-icons.mjs first. */
+const FOOD_ICON_LIST: (keyof typeof FOOD_SHAPES)[] = [
+  'BowlFoodIcon',
+  'FishIcon',
+  'AvocadoIcon',
+  'CarrotIcon',
+  'IceCreamIcon',
+  'PizzaIcon',
+  'BreadIcon',
+  'CheeseIcon',
+  'CherriesIcon',
+  'BowlSteamIcon',
+];
+/** Always starts as the bowl, like the app icon and the native splash. */
+const FIRST = 'BowlFoodIcon';
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 /** The splash image draws the 1024 logo at 85 % around its center (scripts/gen-app-icon.cjs, `fit(0.85)`). */
 const FIT = 0.85;
 const LOOP = { duration: 650, easing: Easing.inOut(Easing.quad) };
+const BREATHE = { duration: 900, easing: Easing.inOut(Easing.sin) };
+const MORPH = { duration: 600, easing: Easing.inOut(Easing.cubic) };
+const TWINKLE = { duration: 700, easing: Easing.inOut(Easing.sin) };
 
 /** Layout of the logo at width `w`, same as scripts/gen-app-icon.cjs. */
 function layout(w: number) {
@@ -28,15 +52,18 @@ function layout(w: number) {
 }
 
 /**
- * The app logo, animated: the glass scans the bowl, the bowl breathes, the sparkle twinkles.
- * `done` pops the check once. Used by the splash and by every loading state.
+ * The app logo, animated: the glass scans the bowl, the bowl breathes, the sparkle twinkles. After each scan,
+ * the bowl morphs into another food.
+ * `done` pops the check once. Used by the splash and by every loading state; with `every`, by the home title.
  * Follows the system's Reduce Motion setting (Reanimated's default).
  */
-export function LoadingLogo({ size, backdrop, done = false, label = t('common.loading') }: {
+export function LoadingLogo({ size, backdrop, done = false, every, label = t('common.loading') }: {
   size: number;
   /** Color right behind the logo: the lens is a disc of it, hiding the bowl under the glass. */
   backdrop: string;
   done?: boolean;
+  /** Still logo that plays the animation once every `every` ms, instead of looping. */
+  every?: number;
   /** Read by screen readers; null when a parent already announces the loading. */
   label?: string | null;
 }) {
@@ -46,11 +73,52 @@ export function LoadingLogo({ size, backdrop, done = false, label = t('common.lo
   const twinkle = useSharedValue(0);
   const check = useSharedValue(1);
 
+  const still = useReducedMotion();
+  const food = useRef<keyof typeof FOOD_SHAPES>(FIRST);
+  const plan = useSharedValue<MorphPlan>(morphPlan(FOOD_SHAPES[FIRST], FOOD_SHAPES[FIRST]));
+  const morph = useSharedValue(1);
+
   useEffect(() => {
-    scan.set(withRepeat(withSequence(withTiming(1, LOOP), withTiming(-1, LOOP), withTiming(0, LOOP)), -1));
-    breathe.set(withRepeat(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.sin) }), -1, true));
-    twinkle.set(withRepeat(withTiming(1, { duration: 700, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [scan, breathe, twinkle]);
+    // Without motion, a scan would end at once and foods would flash by: keep the plain logo.
+    if (still) return;
+
+    const nextFood = () => {
+      const others = FOOD_ICON_LIST.filter((f) => f !== food.current);
+      const next = others[Math.floor(Math.random() * others.length)];
+      const to = morphPlan(FOOD_SHAPES[food.current], FOOD_SHAPES[next]);
+      food.current = next;
+      // Both in one step on the UI thread, so the previous food never flashes back.
+      scheduleOnUI(() => {
+        plan.set(to);
+        morph.set(0);
+        morph.set(withTiming(1, MORPH));
+      });
+    };
+    const onScanned = () => {
+      nextFood();
+      if (!every) play();
+    };
+    const play = () => {
+      scan.set(withSequence(withTiming(1, LOOP), withTiming(-1, LOOP), withTiming(0, LOOP, (finished) => {
+        if (finished) scheduleOnRN(onScanned);
+      })));
+    };
+
+    const stop = () => [scan, breathe, twinkle, morph].forEach((v) => cancelAnimation(v));
+    if (every) {
+      // A timer rather than a delayed loop: nothing runs between two plays.
+      const timer = setInterval(() => {
+        play();
+        breathe.set(withSequence(withTiming(1, BREATHE), withTiming(0, BREATHE)));
+        twinkle.set(withSequence(withTiming(1, TWINKLE), withTiming(0, TWINKLE)));
+      }, every);
+      return () => { clearInterval(timer); stop(); };
+    }
+    play();
+    breathe.set(withRepeat(withTiming(1, BREATHE), -1, true));
+    twinkle.set(withRepeat(withTiming(1, TWINKLE), -1, true));
+    return stop;
+  }, [every, still, scan, breathe, twinkle, plan, morph]);
 
   useEffect(() => {
     if (done) check.set(withSequence(withSpring(1.18, { damping: 8 }), withSpring(1)));
@@ -65,11 +133,16 @@ export function LoadingLogo({ size, backdrop, done = false, label = t('common.lo
       { rotate: `${scan.get() * 8}deg` },
     ],
   }));
+  const shape = useAnimatedProps(() => ({ d: morphPath(plan.get(), morph.get()) }));
   const bowl = useAnimatedStyle(() => ({ transform: [{ scale: 1 + breathe.get() * 0.04 }] }));
-  const sparkle = useAnimatedStyle(() => ({
-    opacity: 0.6 + twinkle.get() * 0.4,
-    transform: [{ scale: 0.8 + twinkle.get() * 0.35 }, { rotate: `${twinkle.get() * 45}deg` }],
-  }));
+  const sparkle = useAnimatedStyle(() => {
+    const p = twinkle.get();
+    // A still logo rests on the full sparkle, as in the app icon.
+    return {
+      opacity: every ? 1 - p * 0.4 : 0.6 + p * 0.4,
+      transform: [{ scale: every ? 1 - p * 0.25 : 0.8 + p * 0.35 }, { rotate: `${p * 45}deg` }],
+    };
+  });
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: check.get() }] }));
 
   return (
@@ -78,7 +151,9 @@ export function LoadingLogo({ size, backdrop, done = false, label = t('common.lo
       accessible={label !== null} accessibilityRole={label !== null ? 'progressbar' : undefined} accessibilityLabel={label ?? undefined}
     >
       <Animated.View style={[styles.abs, at(L.bowl), bowl]}>
-        <Icon name="bowl" size={L.bowl.size} color={color.ink} weight="fill" />
+        <Svg width={L.bowl.size} height={L.bowl.size} viewBox="0 0 256 256">
+          <AnimatedPath d={FOOD_SHAPES[FIRST].d} fill={color.ink} animatedProps={shape} />
+        </Svg>
       </Animated.View>
       {/* Lens, glass and check move together, pivoting on the lens. */}
       <Animated.View style={[styles.abs, { left: 0, top: 0, width: size, height: size }, glass, { transformOrigin: [L.lens.x, L.lens.y, 0] }]}>
