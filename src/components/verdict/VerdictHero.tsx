@@ -3,13 +3,11 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Verdict } from '../../domain/verdict';
 import { t } from '../../i18n';
+import { HEADER_TOP } from '../CompactHeader';
 import { Icon } from '../icons';
 import { color, LEVELS, levelWord, radius } from '../theme';
 import { BackButton, titleRow } from './BackButton';
 import { ProductPhoto } from './ProductPhoto';
-
-/** Space above the title row; `VerdictBar` takes over once it is scrolled away. */
-export const HERO_TOP = 8;
 
 /** What decided the verdict: the allergies at its level, or "nothing found". */
 export const verdictCause = (verdict: Verdict) => (verdict.level === 'ok'
@@ -29,7 +27,7 @@ export function VerdictHero({ name, subtitle, imageUrl, previewUrl, verdict }: {
   const cause = verdictCause(verdict);
 
   const hero = (
-    <View collapsable={false} style={[styles.hero, { paddingTop: insets.top + HERO_TOP, backgroundColor: l.bg }]}>
+    <View collapsable={false} style={[styles.hero, { paddingTop: insets.top + HEADER_TOP, backgroundColor: l.bg }]}>
       <View style={titleRow.row}>
         <BackButton />
         <View style={titleRow.title}>

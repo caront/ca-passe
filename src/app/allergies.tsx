@@ -1,10 +1,13 @@
 import { StatusBar } from 'expo-status-bar';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedRef, useScrollOffset } from 'react-native-reanimated';
 import { Icon } from '../components/icons';
+import { ClearData } from '../components/profile/ClearData';
 import { CustomAllergies } from '../components/profile/CustomAllergies';
 import { DataCredits } from '../components/profile/DataCredits';
 import { DisplaySettings } from '../components/profile/DisplaySettings';
 import { GroupSection } from '../components/profile/GroupSection';
+import { ProfileBar } from '../components/profile/ProfileBar';
 import { ProfileHeader } from '../components/profile/ProfileHeader';
 import { list } from '../components/profile/styles';
 import { color } from '../components/theme';
@@ -13,25 +16,34 @@ import { useProfile } from '../state/profile';
 
 export default function ProfileScreen() {
   const { status } = useProfile();
-  if (status === 'loading') return <View style={styles.screen} />;
+  return status === 'loading' ? <View style={styles.screen} /> : <Profile />;
+}
+
+function Profile() {
+  const scroll = useAnimatedRef<Animated.ScrollView>();
+  const scrollY = useScrollOffset(scroll);
 
   return (
-    <ScrollView style={styles.screen} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingBottom: 48 }}>
+    <View style={styles.screen}>
       <StatusBar style="dark" />
-      <ProfileHeader />
-      <View style={styles.content}>
-        <GroupSection group="allergie" index={2} />
-        <GroupSection group="fodmap" index={3} />
-        <GroupSection group="intolerance" index={4} />
-        <CustomAllergies index={5} />
-        <DisplaySettings index={6} />
-        <View style={styles.privacy}>
-          <Icon name="shield" size={18} color={color.soft} weight="duotone" />
-          <Text style={[list.hint, { flex: 1 }]}>{t('profile.privacy')}</Text>
+      <Animated.ScrollView ref={scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingBottom: 48 }}>
+        <ProfileHeader />
+        <View style={styles.content}>
+          <GroupSection group="allergie" index={2} />
+          <GroupSection group="fodmap" index={3} />
+          <GroupSection group="intolerance" index={4} />
+          <CustomAllergies index={5} />
+          <DisplaySettings index={6} />
+          <View style={styles.privacy}>
+            <Icon name="shield" size={18} color={color.soft} weight="duotone" />
+            <Text style={[list.hint, { flex: 1 }]}>{t('profile.privacy')}</Text>
+          </View>
+          <DataCredits />
+          <ClearData />
         </View>
-        <DataCredits />
-      </View>
-    </ScrollView>
+      </Animated.ScrollView>
+      <ProfileBar scrollY={scrollY} />
+    </View>
   );
 }
 

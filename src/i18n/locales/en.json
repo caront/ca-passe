@@ -4,6 +4,7 @@
     "close": "Close",
     "clear": "Clear",
     "add": "Add",
+    "cancel": "Cancel",
     "newSearch": "New search",
     "retry": "Try again",
     "fillProfile": "Set up my profile",
@@ -45,6 +46,11 @@
       "one": "1 item checked on every search.",
       "other": "%{count} items checked on every search."
     },
+    "checked": {
+      "one": "1 checked",
+      "other": "%{count} checked"
+    },
+    "notSaved": "Not saved",
     "saveFailed": "Your choices couldn’t be saved on this phone.",
     "finderHint": "Not sure what to check? Search for a food or a word from the label.",
     "finderPlaceholder": "Garlic, apple, E420, lactose…",
@@ -56,6 +62,12 @@
     "customUnknown": "Not in the database: the app can never say “yes”. Try a simpler word.",
     "remove": "Remove %{name}",
     "privacy": "Your profile and history stay on this phone."
+  },
+  "clearData": {
+    "button": "Erase my data",
+    "confirmTitle": "Erase your data?",
+    "confirmBody": "Everything you checked, your other allergies and your search history will be erased from this phone. This can’t be undone.",
+    "confirm": "Erase"
   },
   "groups": {
     "allergie": {

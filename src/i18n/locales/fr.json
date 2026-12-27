@@ -4,6 +4,7 @@
     "close": "Fermer",
     "clear": "Effacer",
     "add": "Ajouter",
+    "cancel": "Annuler",
     "newSearch": "Nouvelle recherche",
     "retry": "Réessayer",
     "fillProfile": "Remplir mon profil",
@@ -45,6 +46,11 @@
       "one": "1 élément vérifié à chaque recherche.",
       "other": "%{count} éléments vérifiés à chaque recherche."
     },
+    "checked": {
+      "one": "1 coché",
+      "other": "%{count} cochés"
+    },
+    "notSaved": "Non enregistré",
     "saveFailed": "Tes choix n’ont pas pu être enregistrés sur ce téléphone.",
     "finderHint": "Pas sûr de quoi cocher ? Cherche un aliment ou un mot de l’étiquette.",
     "finderPlaceholder": "Ail, pomme, E420, lactose…",
@@ -56,6 +62,12 @@
     "customUnknown": "Inconnu de la base : l’app ne pourra jamais dire « oui ». Essaie un mot plus simple.",
     "remove": "Retirer %{name}",
     "privacy": "Ton profil et ton historique restent sur ce téléphone."
+  },
+  "clearData": {
+    "button": "Effacer mes données",
+    "confirmTitle": "Effacer tes données ?",
+    "confirmBody": "Tout ce que tu as coché, tes autres allergies et ton historique de recherche seront effacés de ce téléphone. C’est irréversible.",
+    "confirm": "Effacer"
   },
   "groups": {
     "allergie": {

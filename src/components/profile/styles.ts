@@ -1,15 +1,15 @@
 import { StyleSheet } from 'react-native';
-import { color, palette, radius } from '../theme';
+import { color, radius } from '../theme';
 import type { IconName } from '../icons';
 import type { Allergen } from '../../domain/allergens';
 
 export type Group = Allergen['group'];
 
 // Texts live under `groups.<id>` in the language files.
-export const GROUPS: Record<Group, { icon: IconName; tint: string; hasHint: boolean }> = {
-  allergie: { icon: 'shield', tint: palette.cotton, hasHint: false },
-  fodmap: { icon: 'leaf', tint: palette.mint, hasHint: true },
-  intolerance: { icon: 'sparkle', tint: palette.oak, hasHint: true },
+export const GROUPS: Record<Group, { icon: IconName; hasHint: boolean }> = {
+  allergie: { icon: 'shield', hasHint: false },
+  fodmap: { icon: 'leaf', hasHint: true },
+  intolerance: { icon: 'sparkle', hasHint: true },
 };
 
 /** Styles shared by the profile screen's sections. */

@@ -1,10 +1,11 @@
 import { Pressable, Text, View } from 'react-native';
-import { allergenName, ALLERGEN_BY_ID, type AllergenId } from '../../domain/allergens';
+import { allergenName, type AllergenId } from '../../domain/allergens';
 import { useProfile } from '../../state/profile';
+import { color } from '../theme';
 import { CheckMark, haptic } from '../ui';
-import { GROUPS, list } from './styles';
+import { list } from './styles';
 
-/** One allergen checkbox, tinted with its group's color when checked. */
+/** One allergen checkbox, on a slightly darker row when checked. */
 export function CheckRow({ id, detail, first }: { id: AllergenId; detail?: string; first: boolean }) {
   const { profile, toggle } = useProfile();
   const on = profile.allergens.includes(id);
@@ -13,7 +14,7 @@ export function CheckRow({ id, detail, first }: { id: AllergenId; detail?: strin
     <Pressable
       onPress={() => { haptic.tap(); toggle(id); }}
       accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={name} accessibilityHint={detail}
-      style={[list.row, !first && list.divider, on && { backgroundColor: `${GROUPS[ALLERGEN_BY_ID[id].group].tint}55` }]}
+      style={[list.row, !first && list.divider, on && { backgroundColor: color.bg }]}
     >
       <View style={{ flex: 1 }}>
         <Text style={list.label}>{name}</Text>

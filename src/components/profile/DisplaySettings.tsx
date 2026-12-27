@@ -1,7 +1,7 @@
 import { Switch, Text, View } from 'react-native';
 import { t } from '../../i18n';
 import { useSettings } from '../../state/settings';
-import { color, palette, shadow } from '../theme';
+import { color, shadow } from '../theme';
 import { Appear, haptic, SectionTitle } from '../ui';
 import { list } from './styles';
 
@@ -22,7 +22,7 @@ export function DisplaySettings({ index }: { index: number }) {
           <Switch
             value={bottom} onValueChange={toggle}
             accessibilityLabel={t('settings.searchBottom')} accessibilityHint={t('settings.searchBottomHint')}
-            trackColor={{ true: color.ink, false: color.line }} ios_backgroundColor={color.line} thumbColor={palette.mint}
+            trackColor={{ true: color.ink, false: color.line }} ios_backgroundColor={color.line} thumbColor="#FFFFFF"
           />
         </View>
       </View>

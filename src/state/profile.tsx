@@ -24,6 +24,7 @@ interface ProfileStore {
   toggle: (id: AllergenId) => void;
   addCustom: (term: string) => void;
   removeCustom: (term: string) => void;
+  clear: () => void;
 }
 
 const Context = createContext<ProfileStore | null>(null);
@@ -59,6 +60,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       else if (!profile.custom.some((c) => canon(c) === canon(term))) update({ ...profile, custom: [...profile.custom, term] });
     },
     removeCustom: (term) => update({ ...profile, custom: profile.custom.filter((c) => c !== term) }),
+    clear: () => update(EMPTY),
   };
 
   return <Context.Provider value={store}>{children}</Context.Provider>;
