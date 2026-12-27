@@ -1,11 +1,11 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult, type BarcodeType } from 'expo-camera';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../components/icons';
-import { palette, radius } from '../components/theme';
+import { color, radius } from '../components/theme';
 import { haptic, PressableScale } from '../components/ui';
 import { goBack } from '../components/verdict/BackButton';
 import { MessageScreen } from '../components/verdict/MessageScreen';
@@ -13,33 +13,12 @@ import { normalizeScannedCode } from '../domain/barcode';
 import { t } from '../i18n';
 
 const PRODUCT_CODES: BarcodeType[] = ['ean13', 'ean8', 'upc_a', 'upc_e'];
-const FRAME_H = 170;
-
-/** Aiming frame: four corners and a sweeping line. */
-function Viewfinder({ found }: { found: boolean }) {
-  const y = useSharedValue(0);
-  useEffect(() => {
-    y.set(withRepeat(withSequence(
-      withTiming(FRAME_H - 4, { duration: 1300, easing: Easing.inOut(Easing.quad) }),
-      withTiming(0, { duration: 1300, easing: Easing.inOut(Easing.quad) }),
-    ), -1));
-  }, [y]);
-  const line = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }));
-  const tint = found ? palette.mint : '#FFFFFF';
-  return (
-    <Animated.View entering={ZoomIn.springify().damping(16)} style={styles.frame} pointerEvents="none">
-      {(['tl', 'tr', 'bl', 'br'] as const).map((c) => <View key={c} style={[styles.corner, styles[c], { borderColor: tint }]} />)}
-      {!found && <Animated.View style={[styles.line, line]} />}
-    </Animated.View>
-  );
-}
 
 export default function ScannerScreen() {
   const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
   const [rejected, setRejected] = useState(false);
-  const [found, setFound] = useState(false);
   // The camera reports the same code several times per second: fetch one product per scan (15 products/min limit).
   const done = useRef(false);
 
@@ -51,7 +30,6 @@ export default function ScannerScreen() {
       return;
     }
     done.current = true;
-    setFound(true);
     haptic.tap();
     // Close the sheet, then open the product full screen: Back returns to search.
     router.back();
@@ -96,14 +74,15 @@ export default function ScannerScreen() {
           onPress={() => { haptic.tap(); setTorch((t) => !t); }} accessibilityRole="switch" accessibilityState={{ checked: torch }}
           accessibilityLabel={t('scanner.torch')} hitSlop={12} style={[styles.round, torch && styles.roundOn]}
         >
-          <Icon name="torch" size={24} color={torch ? '#1E1B2E' : '#FFFFFF'} weight={torch ? 'fill' : 'bold'} />
+          <Icon name="torch" size={24} color={torch ? color.ink : '#FFFFFF'} weight={torch ? 'fill' : 'bold'} />
         </PressableScale>
       </View>
-      <Viewfinder found={found} />
+      {/* Aiming frame: the view is dimmed around it. */}
+      <View pointerEvents="none" style={styles.frame} />
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 24 }]}>
-        <Animated.View key={rejected ? 'r' : 'i'} entering={FadeIn.duration(200)} style={[styles.hintPill, rejected && styles.hintWarn]}>
-          <Icon name={rejected ? 'attention' : 'barcode'} size={20} color={rejected ? '#1E1B2E' : '#FFFFFF'} weight="bold" />
-          <Text style={[styles.hint, rejected && { color: '#1E1B2E' }]} accessibilityLiveRegion="polite">
+        <Animated.View key={rejected ? 'r' : 'i'} entering={FadeIn.duration(200)} style={[styles.hintRow, rejected && styles.hintWarn]}>
+          {rejected && <Icon name="attention" size={20} color={color.ink} weight="bold" />}
+          <Text style={[styles.hint, rejected && { color: color.ink }]} accessibilityLiveRegion="polite">
             {rejected ? t('scanner.misread') : t('scanner.aim')}
           </Text>
         </Animated.View>
@@ -114,19 +93,16 @@ export default function ScannerScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#000000' },
-  // Leave room for the sheet grabber.
-  top: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 20 },
+  // Leave room for the sheet grabber. Above the frame's dimming.
+  top: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 20, zIndex: 1 },
   round: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: 'rgba(30,27,46,0.55)', alignItems: 'center', justifyContent: 'center' },
-  roundOn: { backgroundColor: palette.oak },
-  frame: { alignSelf: 'center', marginTop: 'auto', width: '82%', height: FRAME_H },
-  corner: { position: 'absolute', width: 36, height: 36, borderWidth: 0 },
-  tl: { top: 0, left: 0, borderTopWidth: 5, borderLeftWidth: 5, borderTopLeftRadius: radius.md },
-  tr: { top: 0, right: 0, borderTopWidth: 5, borderRightWidth: 5, borderTopRightRadius: radius.md },
-  bl: { bottom: 0, left: 0, borderBottomWidth: 5, borderLeftWidth: 5, borderBottomLeftRadius: radius.md },
-  br: { bottom: 0, right: 0, borderBottomWidth: 5, borderRightWidth: 5, borderBottomRightRadius: radius.md },
-  line: { position: 'absolute', left: 14, right: 14, height: 3, borderRadius: 2, backgroundColor: palette.cotton, boxShadow: `0 0 12px ${palette.cotton}` },
+  roundOn: { backgroundColor: '#FFFFFF' },
+  // The huge shadow dims everything but the frame; it also keeps the text below readable on any background.
+  frame: { alignSelf: 'center', marginTop: 'auto', width: '82%', height: 170, borderRadius: radius.lg, borderWidth: 2, borderColor: '#FFFFFF', boxShadow: '0 0 0 2000px rgba(0,0,0,0.6)' },
   bottom: { marginTop: 'auto', paddingHorizontal: 24, paddingTop: 24, alignItems: 'center' },
-  hintPill: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(30,27,46,0.7)', borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 12, maxWidth: '100%' },
-  hintWarn: { backgroundColor: palette.oak },
-  hint: { flexShrink: 1, color: '#FFFFFF', fontSize: 16, fontWeight: '700', lineHeight: 22 },
+  // Room for two lines, so the frame doesn't move when the longer warning appears.
+  hintRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 12, minHeight: 68, maxWidth: '100%' },
+  // White, not a verdict color.
+  hintWarn: { backgroundColor: '#FFFFFF' },
+  hint: { flexShrink: 1, color: '#FFFFFF', fontSize: 16, fontWeight: '600', lineHeight: 22 },
 });

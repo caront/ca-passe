@@ -6,31 +6,25 @@ import { t } from '../../i18n';
 import { useHistory } from '../../state/history';
 import { useJudgeableProfile } from '../../state/profile';
 import { Icon } from '../icons';
-import { color, radius, shadow } from '../theme';
-import { haptic, PressableScale, VerdictBadge } from '../ui';
+import { color, palette, radius, shadow } from '../theme';
+import { haptic, PressableScale, SectionTitle, VerdictBadge } from '../ui';
 import { foodHref, productHref, ZoomLink } from '../ZoomLink';
 import { foodIcon, list } from './styles';
 
-const MAX_RECENT = 5;
+const MAX_RECENT = 9;
 
 const keyOf = (e: HistoryEntry) => (e.kind === 'food' ? e.id : e.kind === 'product' ? e.code : `q:${e.text}`);
 
 /** "Recent" section: last foods, products and packaged-product searches. Nothing when history is empty. */
 export function RecentList({ onQuery }: { onQuery: (text: string) => void }) {
-  const { history, clear } = useHistory();
+  const { history } = useHistory();
   const profile = useJudgeableProfile();
   const recent = history.slice(0, MAX_RECENT);
   if (recent.length === 0) return null;
 
   return (
     <>
-      <View style={list.sectionRow}>
-        <Icon name="history" size={20} color={color.ink} weight="bold" />
-        <Text accessibilityRole="header" style={[list.section, list.sectionFlex]}>{t('search.recent')}</Text>
-        <PressableScale onPress={() => { haptic.tap(); clear(); }} accessibilityRole="button" accessibilityLabel={t('search.clearHistory')} hitSlop={10} style={styles.clear}>
-          <Text style={styles.clearText}>{t('common.clear')}</Text>
-        </PressableScale>
-      </View>
+      <SectionTitle icon="history" title={t('search.recent')} iconcolor={palette.cotton} />
       <View style={[list.card, shadow]}>
         {recent.map((e, i) => {
           const row = [list.row, i > 0 && list.divider];
@@ -81,7 +75,5 @@ function RowText({ title, detail }: { title: string; detail?: string }) {
 }
 
 const styles = StyleSheet.create({
-  clear: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: color.card },
-  clearText: { fontSize: 14, fontWeight: '700', color: color.soft },
   thumb: { width: 38, height: 38, borderRadius: radius.sm, backgroundColor: color.bg },
 });

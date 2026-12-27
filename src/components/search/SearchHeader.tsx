@@ -6,7 +6,7 @@ import { isProfileEmpty } from '../../domain/verdict';
 import { t } from '../../i18n';
 import { useProfile } from '../../state/profile';
 import { Icon } from '../icons';
-import { color, radius } from '../theme';
+import { color, palette, radius } from '../theme';
 import { enter, haptic, PressableScale } from '../ui';
 import { SearchBar } from './SearchBar';
 import { list } from './styles';
@@ -28,7 +28,7 @@ export function SearchHeader({ search }: { search: Parameters<typeof SearchBar>[
           onPress={() => { haptic.tap(); router.push('/allergies'); }}
           accessibilityRole="button" accessibilityLabel={t('search.settingsButton')} hitSlop={8} style={styles.settings}
         >
-          <Icon name="settings" size={24} color={color.ink} weight="bold" />
+          <Icon name="settings" size={24} color={color.ink} weight="duotone" tone={palette.mint} />
         </PressableScale>
       </View>
       {search && <Animated.View entering={enter(2)}><SearchBar {...search} /></Animated.View>}
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingBottom: 4, gap: 16 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   title: { flex: 1, fontSize: 32, fontWeight: '800', letterSpacing: -0.8, color: color.ink },
-  settings: { width: 46, height: 46, borderRadius: radius.pill, backgroundColor: color.card, borderWidth: 1, borderColor: color.line, alignItems: 'center', justifyContent: 'center' },
+  settings: { width: 46, height: 46, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   setup: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: color.card, borderWidth: 1, borderColor: color.line, borderRadius: radius.md, padding: 12, minHeight: 64 },
   setupIcon: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: color.line, alignItems: 'center', justifyContent: 'center' },
   setupTitle: { fontSize: 16, fontWeight: '800', color: color.ink },

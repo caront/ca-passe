@@ -13,8 +13,6 @@ export const list = StyleSheet.create({
   rowTitle: { fontSize: 17, fontWeight: '700', color: color.ink },
   brand: { fontSize: 14, color: color.soft, marginTop: 2 },
   section: { fontSize: 18, fontWeight: '800', color: color.ink, marginTop: 4 },
-  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  sectionFlex: { flex: 1, marginTop: 0 },
   info: { fontSize: 15, lineHeight: 22, color: color.soft },
   warn: { fontSize: 15, lineHeight: 22, color: color.danger, fontWeight: '700' },
 });

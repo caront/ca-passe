@@ -5,7 +5,6 @@ import { Icon } from '../components/icons';
 import { ClearData } from '../components/profile/ClearData';
 import { CustomAllergies } from '../components/profile/CustomAllergies';
 import { DataCredits } from '../components/profile/DataCredits';
-import { DisplaySettings } from '../components/profile/DisplaySettings';
 import { GroupSection } from '../components/profile/GroupSection';
 import { ProfileBar } from '../components/profile/ProfileBar';
 import { ProfileHeader } from '../components/profile/ProfileHeader';
@@ -33,7 +32,6 @@ function Profile() {
           <GroupSection group="fodmap" index={3} />
           <GroupSection group="intolerance" index={4} />
           <CustomAllergies index={5} />
-          <DisplaySettings index={6} />
           <View style={styles.privacy}>
             <Icon name="shield" size={18} color={color.soft} weight="duotone" />
             <Text style={[list.hint, { flex: 1 }]}>{t('profile.privacy')}</Text>

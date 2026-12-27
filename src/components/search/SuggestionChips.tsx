@@ -1,13 +1,11 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 import { FOOD_BY_ID, foodName, type Food } from '../../domain/foods';
 import { suggestFoods } from '../../domain/history';
 import { t } from '../../i18n';
 import { useHistory } from '../../state/history';
-import { Icon } from '../icons';
-import { color, radius } from '../theme';
-import { haptic, PressableScale } from '../ui';
+import { color, palette, radius } from '../theme';
+import { haptic, PressableScale, SectionTitle } from '../ui';
 import { foodHref, ZoomLink } from '../ZoomLink';
-import { list } from './styles';
 
 // Food ids from the local database; shown and typed in the app's language.
 const EXAMPLES = ['houmous', 'poutine', 'pad-thai', 'pain', 'mangue', 'sushi'];
@@ -20,10 +18,7 @@ export function SuggestionChips({ onExample }: { onExample: (text: string) => vo
 
   return (
     <>
-      <View style={list.sectionRow}>
-        <Icon name="lightbulb" size={20} color={color.ink} weight="bold" />
-        <Text accessibilityRole="header" style={[list.section, list.sectionFlex]}>{ideas.length > 0 ? t('search.fromHistory') : t('search.toStart')}</Text>
-      </View>
+      <SectionTitle icon="lightbulb" title={ideas.length > 0 ? t('search.fromHistory') : t('search.toStart')} iconcolor={palette.blue} />
       {/* Edge to edge: cancels the screen's 20 px side padding so chips scroll under the screen edge. */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroller} contentContainerStyle={styles.chips}>
         {ideas.map((f) => (

@@ -5,7 +5,7 @@ import { color, shadow } from '../theme';
 import { Appear, haptic, SectionTitle } from '../ui';
 import { list } from './styles';
 
-/** Display preferences: where the home screen's search bar sits. */
+/** Display preferences: where the home screen's search bar sits. Not used for now, like `SearchTopScreen`. */
 export function DisplaySettings({ index }: { index: number }) {
   const { settings, set } = useSettings();
   const bottom = settings.searchBar === 'bottom';

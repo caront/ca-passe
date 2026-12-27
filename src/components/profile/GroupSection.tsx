@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import { allergenHint, ALLERGENS } from '../../domain/allergens';
 import { t } from '../../i18n';
 import { useProfile } from '../../state/profile';
-import { shadow } from '../theme';
+import { palette, shadow } from '../theme';
 import { Appear, SectionTitle } from '../ui';
 import { CheckRow } from './CheckRow';
 import { GROUPS, list, type Group } from './styles';
@@ -15,7 +15,7 @@ export function GroupSection({ group, index }: { group: Group; index: number }) 
   const count = items.filter((a) => profile.allergens.includes(a.id)).length;
   return (
     <Appear index={index} style={{ gap: 10 }}>
-      <SectionTitle icon={g.icon} title={t(`groups.${group}.title`)} count={count} />
+      <SectionTitle icon={g.icon} title={t(`groups.${group}.title`)} count={count} iconcolor={palette.oak} />
       {g.hasHint && <Text style={list.hint}>{t(`groups.${group}.hint`)}</Text>}
       <View style={[list.card, shadow]}>
         {items.map((a, i) => <CheckRow key={a.id} id={a.id} detail={allergenHint(a.id)} first={i === 0} />)}

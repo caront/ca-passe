@@ -109,10 +109,11 @@ export function SearchField({ value, onChangeText, onSubmit, placeholder, label,
   );
 }
 
-export function SectionTitle({ icon, title, count }: { icon: IconName; title: string; count?: number }) {
+/** Section heading. `iconcolor`: second tone of the icon; its outline stays `ink`. */
+export function SectionTitle({ icon, title, count, iconcolor }: { icon: IconName; title: string; count?: number; iconcolor?: string }) {
   return (
     <View style={styles.section}>
-      <Icon name={icon} size={22} color={color.ink} weight="duotone" />
+      <Icon name={icon} size={22} color={color.ink} tone={iconcolor} weight="duotone" />
       <Text accessibilityRole="header" style={styles.sectionText}>{title}</Text>
       {count ? <Text style={styles.count}>{count}</Text> : null}
     </View>

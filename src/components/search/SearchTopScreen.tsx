@@ -5,7 +5,7 @@ import { HomeResults, results } from './HomeResults';
 import { SearchHeader } from './SearchHeader';
 import { useHomeSearch } from './useHomeSearch';
 
-/** Home screen with the search bar under the title (default). */
+/** Home screen with the search bar under the title. Not used for now: `app/index` always shows `SearchBottomScreen`. */
 export function SearchTopScreen() {
   const s = useHomeSearch();
   return (
