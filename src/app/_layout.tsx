@@ -6,6 +6,7 @@ import { AnimatedSplash } from '../components/AnimatedSplash';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { FoodsProvider } from '../state/foods';
 import { HistoryProvider } from '../state/history';
+import { useMarkWelcomed, useOnboarding } from '../state/onboarding';
 import { SettingsProvider } from '../state/settings';
 import { ProfileProvider } from '../state/profile';
 
@@ -19,18 +20,7 @@ export default function RootLayout() {
           <FoodsProvider>
             <ProfileProvider>
               <HistoryProvider>
-                <Stack screenOptions={{ headerShown: false }}>
-                  <Stack.Screen
-                    name="scanner"
-                    options={{
-                      presentation: 'formSheet',
-                      sheetAllowedDetents: [0.8, 1],
-                      sheetInitialDetentIndex: 0,
-                      sheetGrabberVisible: true,
-                      sheetCornerRadius: 24,
-                    }}
-                  />
-                </Stack>
+                <Screens />
                 <AnimatedSplash />
               </HistoryProvider>
             </ProfileProvider>
@@ -38,5 +28,35 @@ export default function RootLayout() {
         </SettingsProvider>
       </KeyboardProvider>
     </SafeAreaProvider>
+  );
+}
+
+/** Either the welcome screens or the app: the router leaves screens whose guard turns false. */
+function Screens() {
+  const { needed } = useOnboarding();
+  useMarkWelcomed();
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={!needed} redirectTo="welcome">
+        <Stack.Screen name="index" />
+        <Stack.Screen name="allergies" />
+        <Stack.Screen name="aliment/[id]" />
+        <Stack.Screen name="produit/[code]" />
+        <Stack.Screen
+          name="scanner"
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.8, 1],
+            sheetInitialDetentIndex: 0,
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 24,
+          }}
+        />
+      </Stack.Protected>
+      <Stack.Protected guard={needed} redirectTo="index">
+        <Stack.Screen name="welcome" />
+        <Stack.Screen name="setup" />
+      </Stack.Protected>
+    </Stack>
   );
 }

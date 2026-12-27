@@ -24,7 +24,26 @@ interface ProfileStore {
   toggle: (id: AllergenId) => void;
   addCustom: (term: string) => void;
   removeCustom: (term: string) => void;
+  replace: (profile: Profile) => void;
   clear: () => void;
+}
+
+/** The changes a screen can make to a profile, saved or draft. */
+function edits(profile: Profile, update: (next: Profile) => void): Pick<ProfileStore, 'toggle' | 'addCustom' | 'removeCustom'> {
+  return {
+    toggle: (id) => update({
+      ...profile,
+      allergens: profile.allergens.includes(id) ? profile.allergens.filter((x) => x !== id) : [...profile.allergens, id],
+    }),
+    addCustom: (input) => {
+      const term = input.trim();
+      if (!canon(term)) return;
+      const standard = findStandard(term);
+      if (standard.length > 0) update({ ...profile, allergens: [...new Set([...profile.allergens, ...standard])] });
+      else if (!profile.custom.some((c) => canon(c) === canon(term))) update({ ...profile, custom: [...profile.custom, term] });
+    },
+    removeCustom: (term) => update({ ...profile, custom: profile.custom.filter((c) => c !== term) }),
+  };
 }
 
 const Context = createContext<ProfileStore | null>(null);
@@ -48,21 +67,26 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 
   const store: ProfileStore = {
     profile, status, saveFailed,
-    toggle: (id) => update({
-      ...profile,
-      allergens: profile.allergens.includes(id) ? profile.allergens.filter((x) => x !== id) : [...profile.allergens, id],
-    }),
-    addCustom: (input) => {
-      const term = input.trim();
-      if (!canon(term)) return;
-      const standard = findStandard(term);
-      if (standard.length > 0) update({ ...profile, allergens: [...new Set([...profile.allergens, ...standard])] });
-      else if (!profile.custom.some((c) => canon(c) === canon(term))) update({ ...profile, custom: [...profile.custom, term] });
-    },
-    removeCustom: (term) => update({ ...profile, custom: profile.custom.filter((c) => c !== term) }),
+    ...edits(profile, update),
+    replace: update,
     clear: () => update(EMPTY),
   };
 
+  return <Context.Provider value={store}>{children}</Context.Provider>;
+}
+
+/**
+ * Inside it, `useProfile` reads and changes a new empty profile kept in memory: nothing is saved.
+ * For the first setup only, never around a screen that shows verdicts.
+ */
+export function DraftProfileProvider({ children }: { children: ReactNode }) {
+  const [profile, setProfile] = useState<Profile>(EMPTY);
+  const store: ProfileStore = {
+    profile, status: 'ready', saveFailed: false,
+    ...edits(profile, setProfile),
+    replace: setProfile,
+    clear: () => setProfile(EMPTY),
+  };
   return <Context.Provider value={store}>{children}</Context.Provider>;
 }
 

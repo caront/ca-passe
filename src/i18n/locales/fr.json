@@ -17,6 +17,35 @@
     "confirmer": "À confirmer",
     "ok": "A priori, oui"
   },
+  "welcome": {
+    "intro": "Est-ce que tu peux manger ça ? Dis à l’app ce que tu évites, puis pose-lui la question.",
+    "search": {
+      "title": "Cherche ou scanne",
+      "text": "Un aliment, un plat ou un produit emballé, par son nom ou son code-barres."
+    },
+    "answer": {
+      "title": "Obtiens une réponse claire",
+      "text": "Une parmi quatre, avec la raison pour chacune de tes allergies."
+    },
+    "label": {
+      "title": "Vérifie toujours l’étiquette",
+      "text": "L’app t’aide, mais elle peut se tromper et ne remplace pas un avis médical. L’étiquette, ou la personne qui a cuisiné, a le dernier mot."
+    },
+    "privacy": {
+      "title": "Ton profil reste chez toi",
+      "text": "Tes allergies et ton historique sont gardés sur ce téléphone seulement."
+    },
+    "start": "Ajouter mes allergènes"
+  },
+  "setup": {
+    "title": "Qu’est-ce que tu évites ?",
+    "hint": "Coche tout ce qui te concerne.",
+    "done": {
+      "one": "Terminer (1 coché)",
+      "other": "Terminer (%{count} cochés)"
+    },
+    "skip": "Passer pour l’instant"
+  },
   "search": {
     "title": "Ça passe ?",
     "placeholder": "Aliment, plat ou code-barres",
@@ -26,6 +55,7 @@
     "setupTitle": "Commence par ton profil",
     "setupText": "Allergies, FODMAP, intolérances",
     "recent": "Récents",
+    "emptyRecent": "Commence à chercher",
     "packaged": "Produits emballés",
     "fromHistory": "Selon tes recherches",
     "toStart": "Pour commencer",

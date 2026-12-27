@@ -11,8 +11,8 @@ import { list } from './styles';
 
 const LAYOUT = LinearTransition.springify().damping(20);
 
-/** Free-text allergies ("kiwi", "agrumes"): input to add one, then the list with a remove button each. */
-export function CustomAllergies({ index }: { index: number }) {
+/** Free-text allergies ("kiwi", "agrumes"): input to add one, then the list with a remove button each. `listOnly`: no input, for a screen where `Finder` adds them. */
+export function CustomAllergies({ index, listOnly = false }: { index: number; listOnly?: boolean }) {
   const { profile, addCustom, removeCustom } = useProfile();
   const [draft, setDraft] = useState('');
   const add = () => { if (!draft.trim()) return; haptic.tap(); addCustom(draft); setDraft(''); };
@@ -20,12 +20,14 @@ export function CustomAllergies({ index }: { index: number }) {
   return (
     <Appear index={index} style={{ gap: 10 }}>
       <SectionTitle icon="add" title={t('profile.customTitle')} count={profile.custom.length} iconcolor={palette.periwinkle} />
-      <View style={[styles.addRow, shadow]}>
-        <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={add} placeholder={t('profile.customPlaceholder')} placeholderTextColor={color.soft} accessibilityLabel={t('profile.customTitle')} returnKeyType="done" style={styles.input} />
-        <PressableScale onPress={add} disabled={!draft.trim()} accessibilityRole="button" accessibilityLabel={t('common.add')} style={[styles.addButton, !draft.trim() && { opacity: 0.35 }]}>
-          <Icon name="add" size={22} color="#FFFFFF" weight="bold" />
-        </PressableScale>
-      </View>
+      {!listOnly && (
+        <View style={[styles.addRow, shadow]}>
+          <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={add} placeholder={t('profile.customPlaceholder')} placeholderTextColor={color.soft} accessibilityLabel={t('profile.customTitle')} returnKeyType="done" style={styles.input} />
+          <PressableScale onPress={add} disabled={!draft.trim()} accessibilityRole="button" accessibilityLabel={t('common.add')} style={[styles.addButton, !draft.trim() && { opacity: 0.35 }]}>
+            <Icon name="add" size={22} color="#FFFFFF" weight="bold" />
+          </PressableScale>
+        </View>
+      )}
       {profile.custom.length > 0 && (
         <Animated.View layout={LAYOUT} style={[list.card, shadow]}>
           {profile.custom.map((c, i) => (

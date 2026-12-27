@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { t } from '../i18n';
 import { useProfile } from '../state/profile';
+import { markSplashGone } from '../state/splash';
 import { LoadingLogo } from './LoadingLogo';
 import { palette } from './theme';
 
@@ -35,7 +36,7 @@ export function AnimatedSplash() {
   useEffect(() => {
     if (!ready) return;
     opacity.set(withDelay(350, withTiming(0, { duration: 300 })));
-    const timer = setTimeout(() => setGone(true), 700);
+    const timer = setTimeout(() => { setGone(true); markSplashGone(); }, 700);
     return () => clearTimeout(timer);
   }, [ready, opacity]);
 

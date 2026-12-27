@@ -2,15 +2,17 @@ import { Alert, StyleSheet, Text } from 'react-native';
 import { isProfileEmpty } from '../../domain/verdict';
 import { t } from '../../i18n';
 import { useHistory } from '../../state/history';
+import { useOnboarding } from '../../state/onboarding';
 import { useProfile } from '../../state/profile';
 import { Icon } from '../icons';
 import { color, radius } from '../theme';
 import { haptic, PressableScale } from '../ui';
 
-/** Erases the checked items, custom allergies and history, after a confirmation. Display settings are kept. */
+/** Erases the checked items, custom allergies and history after a confirmation, then shows the welcome again. */
 export function ClearData() {
-  const { profile, status, clear: clearProfile } = useProfile();
-  const { history, clear: clearHistory } = useHistory();
+  const { profile, status } = useProfile();
+  const { history } = useHistory();
+  const { restart } = useOnboarding();
   // An unreadable profile can still be erased, to start again.
   const empty = status !== 'error' && isProfileEmpty(profile) && history.length === 0;
 
@@ -18,7 +20,7 @@ export function ClearData() {
     haptic.tap();
     Alert.alert(t('clearData.confirmTitle'), t('clearData.confirmBody'), [
       { text: t('common.cancel'), style: 'cancel' },
-      { text: t('clearData.confirm'), style: 'destructive', onPress: () => { clearProfile(); clearHistory(); } },
+      { text: t('clearData.confirm'), style: 'destructive', onPress: restart },
     ], { cancelable: true });
   };
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { FOOD_BY_ID, foodName } from '../../domain/foods';
 import type { HistoryEntry } from '../../domain/history';
@@ -15,12 +16,12 @@ const MAX_RECENT = 9;
 
 const keyOf = (e: HistoryEntry) => (e.kind === 'food' ? e.id : e.kind === 'product' ? e.code : `q:${e.text}`);
 
-/** "Recent" section: last foods, products and packaged-product searches. Nothing when history is empty. */
-export function RecentList({ onQuery }: { onQuery: (text: string) => void }) {
+/** "Recent" section: last foods, products and packaged-product searches. `empty`: shown instead when there are none. */
+export function RecentList({ onQuery, empty = null }: { onQuery: (text: string) => void; empty?: ReactNode }) {
   const { history } = useHistory();
   const profile = useJudgeableProfile();
   const recent = history.slice(0, MAX_RECENT);
-  if (recent.length === 0) return null;
+  if (recent.length === 0) return empty;
 
   return (
     <>

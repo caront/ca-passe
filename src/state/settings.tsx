@@ -6,13 +6,15 @@ const KEY = 'ca-passe/settings/v1';
 export interface Settings {
   /** Where the home screen's search bar sits: under the title, or docked at the bottom above the keyboard. */
   searchBar: 'top' | 'bottom';
+  /** The welcome screens were completed or skipped (see `useOnboarding`). */
+  welcomed: boolean;
 }
 
-const DEFAULTS: Settings = { searchBar: 'top' };
+const DEFAULTS: Settings = { searchBar: 'top', welcomed: false };
 
 function parse(raw: string | null): Settings {
   const data = (raw ? JSON.parse(raw) : {}) as Partial<Settings>;
-  return { searchBar: data.searchBar === 'bottom' ? 'bottom' : 'top' };
+  return { searchBar: data.searchBar === 'bottom' ? 'bottom' : 'top', welcomed: data.welcomed === true };
 }
 
 interface SettingsStore {

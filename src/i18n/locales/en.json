@@ -17,6 +17,35 @@
     "confirmer": "Check first",
     "ok": "Likely yes"
   },
+  "welcome": {
+    "intro": "Can you eat this? Tell the app what you avoid, then ask it.",
+    "search": {
+      "title": "Search or scan",
+      "text": "A food, a dish or a packaged product, by name or by barcode."
+    },
+    "answer": {
+      "title": "Get a clear answer",
+      "text": "One of four, with the reason for each of your allergies."
+    },
+    "label": {
+      "title": "Always check the label",
+      "text": "This app helps you, but it can be wrong and isn’t medical advice. The label, or the person who cooked, has the last word."
+    },
+    "privacy": {
+      "title": "Your profile stays with you",
+      "text": "Your allergies and history are kept on this phone only."
+    },
+    "start": "Add my allergens"
+  },
+  "setup": {
+    "title": "What do you avoid?",
+    "hint": "Check everything that applies to you.",
+    "done": {
+      "one": "Done (1 checked)",
+      "other": "Done (%{count} checked)"
+    },
+    "skip": "Skip for now"
+  },
   "search": {
     "title": "Ça passe ?",
     "placeholder": "Food, dish or barcode",
@@ -26,6 +55,7 @@
     "setupTitle": "Start with your profile",
     "setupText": "Allergies, FODMAP, intolerances",
     "recent": "Recent",
+    "emptyRecent": "Start searching",
     "packaged": "Packaged products",
     "fromHistory": "Based on your searches",
     "toStart": "To get started",

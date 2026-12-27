@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color } from '../theme';
+import { EmptyRecent } from './EmptyRecent';
 import { HomeResults, results } from './HomeResults';
 import { SearchBar } from './SearchBar';
 import { SearchHeader } from './SearchHeader';
@@ -25,9 +26,9 @@ export function SearchBottomScreen() {
       <ScrollView
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets
         // Room for the last result to scroll above the bar.
-        contentContainerStyle={[results.content, { paddingBottom: dock + 20 }]} scrollIndicatorInsets={{ bottom: dock }}
+        contentContainerStyle={[results.content, { paddingBottom: dock + 12 }]} scrollIndicatorInsets={{ bottom: dock }}
       >
-        <HomeResults s={s} />
+        <HomeResults s={s} noRecent={<EmptyRecent />} />
       </ScrollView>
       {/* `opened` takes back the home indicator inset, which the keyboard already covers. */}
       <KeyboardStickyView
