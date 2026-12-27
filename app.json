@@ -60,7 +60,8 @@
           "backgroundColor": "#D6F6DD",
           "resizeMode": "contain"
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "scheme": "capasse",
     "extra": {

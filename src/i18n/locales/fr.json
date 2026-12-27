@@ -253,5 +253,14 @@
     "tooMany": "Trop de recherches. Réessaie dans une minute.",
     "status": "Open Food Facts a répondu %{status}.",
     "unexpected": "Réponse inattendue d’Open Food Facts."
+  },
+  "credits": {
+    "title": "Sources des données",
+    "off": "Produits et ingrédients :",
+    "offLicense": ", base ouverte sous",
+    "odbl": "licence ODbL",
+    "wikidata": "Familles botaniques :",
+    "foods": "La base d’aliments de l’app est dérivée d’Open Food Facts et partagée sous la même licence :",
+    "download": "la télécharger"
   }
 }

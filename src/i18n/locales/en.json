@@ -253,5 +253,14 @@
     "tooMany": "Too many searches. Try again in a minute.",
     "status": "Open Food Facts responded %{status}.",
     "unexpected": "Unexpected response from Open Food Facts."
+  },
+  "credits": {
+    "title": "Data sources",
+    "off": "Products and ingredients:",
+    "offLicense": ", an open database under the",
+    "odbl": "ODbL license",
+    "wikidata": "Botanical families:",
+    "foods": "The app’s food database is derived from Open Food Facts and shared under the same license:",
+    "download": "download it"
   }
 }

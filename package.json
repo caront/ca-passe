@@ -14,6 +14,7 @@
     "expo-localization": "~58.0.5",
     "expo-router": "~58.1.2",
     "expo-splash-screen": "~58.0.16",
+    "expo-sqlite": "~58.0.20",
     "expo-status-bar": "~58.0.6",
     "i18n-js": "^4.5.4",
     "react": "19.3.0",
@@ -41,6 +42,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test": "tsx --test tests/*.test.ts",
+    "foods": "tsx scripts/foods/build.ts",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "icons": "node scripts/gen-icons.mjs"

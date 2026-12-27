@@ -61,6 +61,12 @@ UI strings live in `src/i18n/locales/fr.json` and `en.json` (both must have the 
 
 ## Data sources
 
-- **Common foods and dishes**: hand-written local database, `src/domain/foods.ts`. FODMAP levels are based on Monash University thresholds and still need review by a dietitian.
+- **Common foods and dishes**: local SQLite database, `assets/foods.db`, built by `yarn foods` from a hand-curated seed (`scripts/foods/seed.json`) enriched with the [Open Food Facts](https://world.openfoodfacts.org) ingredients taxonomy (ODbL) and [Wikidata](https://www.wikidata.org) (CC0). Sources can only add allergens, families and aliases; every addition is listed in `scripts/foods/report.md`. FODMAP levels are based on Monash University thresholds and still need review by a dietitian.
 - **Packaged products**: [Open Food Facts](https://world.openfoodfacts.org) (ODbL license), filled in by volunteers. Pages may be incomplete or out of date.
 - **Icons**: [Phosphor](https://phosphoricons.com) (MIT license).
+
+## Data and credits
+
+- Packaged products come from [Open Food Facts](https://world.openfoodfacts.org) (© Open Food Facts contributors, [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)), read live from its API.
+- The local food database (`assets/foods.db`) is derived from the Open Food Facts ingredients taxonomy and [Wikidata](https://www.wikidata.org) (CC0). It is shared under the ODbL: see [DATA-LICENSE.md](DATA-LICENSE.md).
+- The app shows these credits on the My profile screen.

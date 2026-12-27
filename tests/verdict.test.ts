@@ -1,7 +1,8 @@
+import './loadFoods';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ALLERGENS, type AllergenId } from '../src/domain/allergens';
-import { FODMAP, FOODS, OTHER_INTOLERANCES } from '../src/domain/foods';
+import { FOODS, parseFoods } from '../src/domain/foods';
 import { canon, dropPhrases, includesPhrase } from '../src/domain/text';
 import { findStandard, isKnownCustom, searchFoods, verdictForFood, verdictForProduct, type Product, type Profile } from '../src/domain/verdict';
 
@@ -112,8 +113,24 @@ test('allergie à une seule noix : les autres noix restent « attention »', () 
   assert.equal(plvl({ ingredientsFr: 'Sucre, noisettes' }, p([], ['cajou'])), 'attention');
 });
 
-test('FODMAP : chaque aliment annoté existe dans la base', () => {
-  for (const name of [...Object.keys(FODMAP), ...Object.keys(OTHER_INTOLERANCES)]) assert.ok(FOODS.some((f) => f.name === name), `aliment absent : ${name}`);
+test('foods.db: loaded and checked', () => {
+  assert.ok(FOODS.length > 100);
+  const rows = (allergens: { allergen: string; level: string; source: string }[] = [], extra: { id: number; name: string; kind: string; base: string }[] = []) => ({
+    foods: [{ id: 1, name: 'Test', kind: 'nature', base: '' }, ...extra],
+    aliases: [], families: [],
+    allergens: allergens.map((a) => ({ food_id: 1, ...a })),
+  });
+  assert.equal(parseFoods(rows())[0].id, 'test');
+  assert.deepEqual(parseFoods(rows([{ allergen: 'lactose', level: 'may', source: 'fodmap' }]))[0].may, ['lactose']);
+  // A typo in an id, or an id in the wrong table, must fail instead of giving a wrong verdict.
+  assert.throws(() => parseFoods(rows([{ allergen: 'arachides', level: 'contains', source: 'allergy' }])));
+  assert.throws(() => parseFoods(rows([{ allergen: 'lactose', level: 'contains', source: 'allergy' }])));
+  assert.throws(() => parseFoods(rows([{ allergen: 'lait', level: 'contains', source: 'fodmap' }])));
+  assert.throws(() => parseFoods(rows([{ allergen: 'sorbitol', level: 'may', source: 'intolerance' }])));
+  assert.throws(() => parseFoods(rows([{ allergen: 'lait', level: 'maybe', source: 'allergy' }])));
+  assert.throws(() => parseFoods(rows([], [{ id: 2, name: 'test', kind: 'nature', base: '' }])));
+  assert.throws(() => parseFoods({ ...rows(), foods: [{ id: 1, name: 'Test', kind: 'plat', base: '' }] }));
+  assert.throws(() => parseFoods({ ...rows(), aliases: [{ food_id: 9, alias: 'x' }] }));
 });
 
 test('FODMAP : aliments', () => {

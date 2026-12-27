@@ -41,3 +41,8 @@ yarn-error.*
 /android
 
 .env
+scripts/foods/.cache/
+# @generated expo skills start
+.agents/skills/expo-sqlite
+.claude/skills/expo-sqlite
+# @generated expo skills end

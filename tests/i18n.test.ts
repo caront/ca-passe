@@ -1,3 +1,4 @@
+import './loadFoods';
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { ALLERGEN_IDS } from '../src/domain/allergens';

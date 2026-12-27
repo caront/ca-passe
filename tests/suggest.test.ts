@@ -1,3 +1,4 @@
+import './loadFoods';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { suggestAllergens } from '../src/domain/suggest';

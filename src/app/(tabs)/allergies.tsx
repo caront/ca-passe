@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '../../components/icons';
 import { CustomAllergies } from '../../components/profile/CustomAllergies';
+import { DataCredits } from '../../components/profile/DataCredits';
 import { GroupSection } from '../../components/profile/GroupSection';
 import { ProfileHeader } from '../../components/profile/ProfileHeader';
 import { list } from '../../components/profile/styles';
@@ -26,6 +27,7 @@ export default function ProfileScreen() {
           <Icon name="shield" size={18} color={color.soft} weight="duotone" />
           <Text style={[list.hint, { flex: 1 }]}>{t('profile.privacy')}</Text>
         </View>
+        <DataCredits />
       </View>
     </ScrollView>
   );
