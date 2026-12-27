@@ -2,6 +2,7 @@
 import '../i18n/device';
 import { Stack } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AnimatedSplash } from '../components/AnimatedSplash';
 import { HistoryProvider } from '../state/history';
 import { ProfileProvider } from '../state/profile';
 
@@ -24,6 +25,7 @@ export default function RootLayout() {
               }}
             />
           </Stack>
+          <AnimatedSplash />
         </HistoryProvider>
       </ProfileProvider>
     </SafeAreaProvider>

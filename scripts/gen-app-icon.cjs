@@ -1,5 +1,7 @@
-// Generates the app icons from the Phosphor shield (MIT license).
-// Usage: npm i --no-save sharp@0.34 && node scripts/gen-app-icon.cjs .
+// Generates the app icons from four Phosphor icons (MIT license):
+// BowlFood (the food), MagnifyingGlass (checking it), CheckCircle (the answer) and Sparkle (accent).
+// Usage: needs sharp, which is not a project dependency:
+//   yarn add --dev sharp@0.34 && node scripts/gen-app-icon.cjs . && yarn remove sharp
 // Writes assets/*.png and the SVG sources to assets/icon-source/.
 const sharp = require('sharp');
 const fs = require('fs');
@@ -7,13 +9,39 @@ const path = require('path');
 const root = process.argv[2];
 const src = fs.readFileSync(path.join(root, 'src/components/phosphor.ts'), 'utf8');
 const P = JSON.parse(src.match(/export const PHOSPHOR = (\{.*\}) satisfies/s)[1]);
-// Solid shield shape (background of the duotone weight) + checkmark drawn on top.
-const shield = P.shield.duotone.find(([, bg]) => bg)[0];
-const CHECK = 'M86 124 L112 150 L170 92';
+const d = (name, weight) => P[name][weight].map(([p]) => p);
+
 const INK = '#1E1B2E';
-// Phosphor shield: bounding box ~ x 32-224, y 40-240, center (128, 140).
-const place = (scale, cy = 512) => `translate(${512 - 128 * scale} ${cy - 140 * scale}) scale(${scale})`;
-const gradient = `
+const MINT = '#D6F6DD';
+const COTTON = '#F4989C';
+
+/** Places a 256×256 Phosphor icon so its point (cx, cy) lands on (x, y), at `scale`. */
+const at = (x, y, scale, cx = 128, cy = 128) => `translate(${x - cx * scale} ${y - cy * scale}) scale(${scale})`;
+const paths = (list, fill) => list.map((p) => `<path d="${p}" fill="${fill}"/>`).join('');
+
+/**
+ * The mark, drawn on a 1024 canvas around its center (512, 512).
+ */
+function mark({ ink = INK, lens = MINT, check = INK, sparkle = COTTON } = {}) {
+  // Magnifier lens: center (112, 112) in the icon grid, outer radius ~92 in the bold weight.
+  const glass = { x: 640, y: 410, s: 2.05 };
+  return (
+    // Bowl, lower left.
+    `<g transform="${at(440, 610, 2.55, 128, 124)}">${paths(d('bowl', 'fill'), ink)}</g>` +
+    // Lens backing hides the bowl behind the glass.
+    `<circle cx="${glass.x}" cy="${glass.y}" r="${84 * glass.s}" fill="${lens}"/>` +
+    `<g transform="${at(glass.x, glass.y, glass.s, 112, 112)}">${paths(d('search', 'bold'), ink)}</g>` +
+    // Check circle inside the lens.
+    `<g transform="${at(glass.x, glass.y, 0.98)}">${paths(d('ok', 'fill'), check)}</g>` +
+    // Sparkle, top left.
+    `<g transform="${at(250, 250, 0.95)}">${paths(d('sparkle', 'fill'), sparkle)}</g>`
+  );
+}
+
+/** Scales the 1024 mark around the canvas center (Android safe zone, splash). */
+const fit = (k, body) => `<g transform="translate(${512 - 512 * k} ${512 - 512 * k}) scale(${k})">${body}</g>`;
+
+const defs = `
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#D6F6DD"/><stop offset="0.55" stop-color="#ACECF7"/><stop offset="1" stop-color="#DAC4F7"/>
   </linearGradient>
@@ -24,23 +52,23 @@ const gradient = `
     <feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#4C3478" flood-opacity="0.28"/>
   </filter>`;
 const bg = `<rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="1024" fill="url(#glow)"/>`;
-const mark = (scale, fill, check, shadow = false) =>
-  `<g${shadow ? ' filter="url(#shadow)"' : ''}><g transform="${place(scale, 520)}">` +
-  `<path d="${shield}" fill="${fill}"/>` +
-  (check ? `<path d="${CHECK}" fill="none" stroke="${check}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>` : '') +
-  `</g></g>`;
-const svg = (body, defs = gradient) => `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>${defs}</defs>${body}</svg>`;
+const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>${defs}</defs>${body}</svg>`;
+const shadowed = (body) => `<g filter="url(#shadow)">${body}</g>`;
 
 const files = {
   // iOS / default: full bleed, no transparency.
-  icon: svg(`${bg}${mark(2.85, INK, '#D6F6DD', true)}`),
+  icon: svg(`${bg}${shadowed(fit(0.92, mark()))}`),
   // Android: the system crops the foreground; it must fit in the central circle (~66%).
-  'android-foreground': svg(mark(2.15, INK, '#D6F6DD')),
+  'android-foreground': svg(fit(0.68, mark())),
   'android-background': svg(bg),
-  // Monochrome: only the shape matters; the checkmark is cut out as transparent with a mask.
-  'android-monochrome': svg(`<mask id="m"><rect width="1024" height="1024" fill="#fff"/><g transform="${place(2.15, 520)}"><path d="${CHECK}" fill="none" stroke="#000" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/></g></mask><g mask="url(#m)">${mark(2.15, '#000000')}</g>`),
-  splash: svg(mark(2.6, INK, '#D6F6DD')),
+  splash: svg(fit(0.85, mark())),
 };
+// Monochrome: only the shape matters; the check is cut out so it reads inside the lens.
+files['android-monochrome'] = svg(
+  `<mask id="m"><rect width="1024" height="1024" fill="#000"/>${fit(0.68, mark({ ink: '#fff', lens: '#fff', check: '#000', sparkle: '#fff' }))}</mask>` +
+  `<rect width="1024" height="1024" fill="#000" mask="url(#m)"/>`,
+);
+
 (async () => {
   for (const [name, s] of Object.entries(files)) fs.writeFileSync(path.join(root, 'assets/icon-source', `${name}.svg`), s);
   const a = (f) => path.join(root, 'assets', f);

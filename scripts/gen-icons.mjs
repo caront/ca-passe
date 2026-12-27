@@ -8,7 +8,7 @@ const ICONS = {
   shield: 'ShieldCheck', back: 'CaretLeft', chevron: 'CaretRight', arrow: 'ArrowRight',
   ok: 'CheckCircle', non: 'XCircle', attention: 'Warning', confirmer: 'Question',
   checked: 'CheckSquare', unchecked: 'Square', torch: 'Flashlight', add: 'PlusCircle', trash: 'Trash',
-  package: 'Package', food: 'ForkKnife', info: 'Info', sparkle: 'Sparkle', offline: 'WifiSlash', leaf: 'Leaf', history: 'ClockCounterClockwise', lightbulb: 'Lightbulb',
+  package: 'Package', food: 'ForkKnife', info: 'Info', sparkle: 'Sparkle', offline: 'WifiSlash', leaf: 'Leaf', history: 'ClockCounterClockwise', lightbulb: 'Lightbulb', bowl: 'BowlFood',
 };
 const WEIGHTS = ['regular', 'bold', 'fill', 'duotone'];
 const dir = new URL('../node_modules/phosphor-react-native/src/defs/', import.meta.url).pathname;
@@ -23,7 +23,7 @@ for (const [key, file] of Object.entries(ICONS)) {
     const block = src.slice(start, end === -1 ? undefined : end);
     // [path, isBackground]: in duotone, the background path carries `opacity`.
     out[key][w] = [...block.matchAll(/<Path\s+d="([^"]+)"([^>]*)\/>/g)].map((m) => (/opacity/.test(m[2]) ? [m[1], 1] : [m[1]]));
-    if (out[key][w].length === 0) throw new Error(`${file} ${w} : aucun tracé`);
+    if (out[key][w].length === 0) throw new Error(`${file} ${w}: no path`);
   }
 }
 
@@ -34,4 +34,4 @@ writeFileSync(
   `export type PhosphorPath = [d: string, background?: 1];\n` +
   `export const PHOSPHOR = ${JSON.stringify(out)} satisfies Record<string, Record<PhosphorWeight, PhosphorPath[]>>;\n`,
 );
-console.log(`${Object.keys(out).length} icônes écrites.`);
+console.log(`${Object.keys(out).length} icons written.`);

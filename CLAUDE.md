@@ -4,6 +4,10 @@
 
 POC of a personal food-allergy app. UI in French (Québec) using the informal "tu", with an English version picked from the phone's language.
 
+## Package manager
+
+Yarn (classic): `yarn.lock` only, no `package-lock.json`. Add packages with `npx @expo/agent-cli install <pkg>` (it uses Yarn here).
+
 ## Rules not to break
 
 1. **Missing information is never a "yes".** Empty product page, unreadable language, unknown allergy, cooked dish → `confirmer`.
@@ -22,10 +26,11 @@ Tests in `tests/verdict.test.ts` cover 1 and 2. A scanned code with a wrong chec
 - `src/services/openFoodFacts.ts`: API. Product name, photo and displayed ingredients follow the app language; the verdict always reads both French and English ingredient lists.
 - `src/state/profile.tsx`: allergies, stored on the device with AsyncStorage. Verdicts are shown only through `useJudgeableProfile()`, which enforces rule 5.
 - `src/state/history.tsx`: history (opened foods, found products, packaged-product searches), on the device. No verdict is ever stored: it is recomputed with the current profile, and only for the local database.
-- `src/components/`: `theme.ts` (pastel palette, text always `ink` for contrast), `ui.tsx` (PressableScale, Appear, Button, CheckMark, SearchField, VerdictBadge, haptics), `icons.tsx` + `phosphor.ts` (Phosphor icons; run `npm run icons` after adding a name in `scripts/gen-icons.mjs`).
+- `src/components/`: `theme.ts` (pastel palette, text always `ink` for contrast), `ui.tsx` (PressableScale, Appear, Button, CheckMark, SearchField, VerdictBadge, haptics), `icons.tsx` + `phosphor.ts` (Phosphor icons; run `yarn icons` after adding a name in `scripts/gen-icons.mjs`).
   - `verdict/`: food and product screens (`VerdictScreen`, `VerdictHero`, `ProductPhoto`, `ReasonList`, `InfoBlock`, `MessageScreen`, `BackButton`/`goBack`).
   - `search/`: sections of the Search screen (`SearchHeader`, `RecentList`, `SuggestionChips`, `FoodResults`, `PackagedResults`, shared styles).
   - `profile/`: sections of the My profile screen (`ProfileHeader`, `Finder`, `GroupSection`, `CheckRow`, `CustomAllergies`, groups and shared styles).
+- Splash: native splash (expo-splash-screen, mint background + `assets/splash-icon.png`), then `AnimatedSplash.tsx` draws the same logo at the same spot and animates it until the profile is loaded. Logo layout lives in `scripts/gen-app-icon.cjs`; keep `AnimatedSplash` coordinates and `imageWidth` in sync with it.
 - Animations: Reanimated (`.set()`/`.get()` on shared values, required by the React Compiler lint). They follow the system's "Reduce Motion" setting.
 - `src/app/`: Expo Router screens. `(tabs)/index`, `(tabs)/allergies`, `aliment/[id]`, `produit/[code]`, `scanner` (expo-camera in a form sheet, replaced by `produit/[code]` on the first valid code).
 

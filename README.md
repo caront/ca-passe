@@ -36,8 +36,8 @@ The verdict engine (`src/domain/`) errs on the side of caution:
 ## Run it
 
 ```bash
-npm install
-npx expo start
+yarn install
+yarn start
 ```
 
 Scan the QR code with Expo Go, or press `i` (iOS simulator), `a` (Android) or `w` (browser).
@@ -51,10 +51,10 @@ EXPO_PUBLIC_OFF_CONTACT=you@example.com
 ## Develop
 
 ```bash
-npm test            # verdict engine, barcodes, suggestions, history, translations
-npm run typecheck
-npm run lint
-npm run icons       # regenerate Phosphor icons after editing scripts/gen-icons.mjs
+yarn test           # verdict engine, barcodes, suggestions, history, translations
+yarn typecheck
+yarn lint
+yarn icons          # regenerate Phosphor icons after editing scripts/gen-icons.mjs
 ```
 
 UI strings live in `src/i18n/locales/fr.json` and `en.json` (both must have the same keys). See `CLAUDE.md` for the project structure and the rules that must not be broken.

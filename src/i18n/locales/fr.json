@@ -7,7 +7,8 @@
     "newSearch": "Nouvelle recherche",
     "retry": "Réessayer",
     "fillProfile": "Remplir mon profil",
-    "profileFirst": "Choisis d’abord tes allergies pour avoir une réponse."
+    "profileFirst": "Choisis d’abord tes allergies pour avoir une réponse.",
+    "loading": "Chargement…"
   },
   "tabs": {
     "search": "Chercher",

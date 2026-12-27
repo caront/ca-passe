@@ -3273,6 +3273,15 @@ expo-server@^58.1.2:
   resolved "https://registry.yarnpkg.com/expo-server/-/expo-server-58.1.2.tgz#9f62285a69c67243ff8f70539a9da2b98fe592f5"
   integrity sha512-scpiqNAaRtWYfLIgRPECPg5qsclbLZrdGyVCZH7yFZPZBA1jEwxswyOqo6cNUlr0kfjL/4RpENldrvxYqvrJIg==
 
+expo-splash-screen@~58.0.16:
+  version "58.0.16"
+  resolved "https://registry.yarnpkg.com/expo-splash-screen/-/expo-splash-screen-58.0.16.tgz#874c2ccf45e93ab0e67883228840a8954c5fb380"
+  integrity sha512-CJhjQ9Qlu3PwV7E0T4ehrvKnSNLsIeMe2vZFd/NkqiEZuRd6l5tFjhxG83kccsqOLVToQPk8txpyBidHTHYCXg==
+  dependencies:
+    "@expo/config-plugins" "~58.0.15"
+    "@expo/image-utils" "^0.12.7"
+    xml2js "0.6.0"
+
 expo-status-bar@^58.0.6, expo-status-bar@~58.0.6:
   version "58.0.6"
   resolved "https://registry.yarnpkg.com/expo-status-bar/-/expo-status-bar-58.0.6.tgz#120865dde6673c40fb95871f3e01590726a3074d"

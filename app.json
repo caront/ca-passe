@@ -51,6 +51,15 @@
             "en"
           ]
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#D6F6DD",
+          "resizeMode": "contain"
+        }
       ]
     ],
     "scheme": "capasse",
