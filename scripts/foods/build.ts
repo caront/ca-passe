@@ -34,6 +34,8 @@ interface Seed {
   aliases?: string[];
   families?: string[];
   base?: string;
+  /** `base` in English: same ingredients, same order. */
+  base_en?: string;
   contains?: string[];
   may?: string[];
   /** Required, even empty: a food without classification would silently count as low FODMAP. */
@@ -91,6 +93,7 @@ function checkSeed(seed: Seed[], tax: OffTaxonomy) {
     if (!('off' in f)) errors.push(`"${f.name}" needs "off": an Open Food Facts ingredient id, or null`);
     else if (f.off != null && !tax[f.off]) errors.push(`"${f.name}": "${f.off}" is not in the Open Food Facts taxonomy`);
     if (!f.off && !f.name_en?.trim()) errors.push(`"${f.name}" has no Open Food Facts entry: it needs "name_en"`);
+    if (!f.base?.trim() !== !f.base_en?.trim()) errors.push(`"${f.name}" needs both "base" and "base_en", or neither`);
     for (const [k, why] of Object.entries(f.ignore ?? {})) if (!why?.trim()) errors.push(`"${f.name}".ignore.${k} needs a reason`);
   }
   if (errors.length) fail(`seed.json:\n  ${errors.join('\n  ')}`);
@@ -192,7 +195,7 @@ function writeDb(built: Built[]) {
   rmSync(tmp, { force: true });
   const db = new DatabaseSync(tmp);
   db.exec(FOODS_SCHEMA);
-  const food = db.prepare('INSERT INTO foods (id, name, name_en, kind, base) VALUES (?, ?, ?, ?, ?)');
+  const food = db.prepare('INSERT INTO foods (id, name, name_en, kind, base, base_en) VALUES (?, ?, ?, ?, ?, ?)');
   const alias = db.prepare('INSERT INTO food_aliases (food_id, alias) VALUES (?, ?)');
   const family = db.prepare('INSERT INTO food_families (food_id, family) VALUES (?, ?)');
   const allergen = db.prepare('INSERT INTO food_allergens (food_id, allergen, level, source) VALUES (?, ?, ?, ?)');
@@ -200,7 +203,7 @@ function writeDb(built: Built[]) {
   built.forEach((b, i) => {
     const id = i + 1;
     const f = b.seed;
-    food.run(id, f.name, b.nameEn, f.kind, f.base ?? '');
+    food.run(id, f.name, b.nameEn, f.kind, f.base ?? '', f.base_en ?? '');
     b.aliases.forEach((a) => alias.run(id, a));
     b.families.forEach((x) => family.run(id, x));
     b.contains.forEach((a) => allergen.run(id, a, 'contains', 'allergy'));

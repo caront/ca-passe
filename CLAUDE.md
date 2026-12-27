@@ -46,7 +46,7 @@ Tests in `tests/verdict.test.ts` cover 1 and 2. A scanned code with a wrong chec
 ## Known limits
 
 - Local database not validated; review it before anyone else uses the app.
-- Local foods show their English name in the English UI (`foodName()`; `name_en` in the seed, else Open Food Facts), and search matches French and English names in both languages. Recipes (`base`) and families stay in French.
+- Local foods show their English name in the English UI (`foodName()`; `name_en` in the seed, else Open Food Facts), and search matches French and English names in both languages. Recipes exist in both (`base`, `base_en`; the build refuses one without the other): `foodBase()` for display, and custom allergies are looked for in both. Families stay in French.
 - Keyword detection doesn't understand negations, except "sans gluten" and a few `ignore` cases. It therefore errs toward "no".
 - Free-text allergies are not translated: a product with English-only ingredients stays `confirmer`.
 - Open Food Facts contact: `EXPO_PUBLIC_OFF_CONTACT` in `.env` (not committed). Without it, the User-Agent has no contact.

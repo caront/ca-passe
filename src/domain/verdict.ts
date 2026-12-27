@@ -133,7 +133,7 @@ export function verdictForFood(food: Food, profile: Profile): Verdict {
 
   const custom = profile.custom.map((label): Reason => {
     if (foodMatchesCustom(food, label)) return { level: 'non', label, detail: t('verdict.food.matchesFood') };
-    if (customTerms(label).some((x) => customInText(x, food.base))) return { level: 'non', label, detail: t('verdict.food.inRecipe') };
+    if (customTerms(label).some((x) => customInText(x, food.base) || customInText(x, food.baseEn))) return { level: 'non', label, detail: t('verdict.food.inRecipe') };
     const related = relatedAllergens(label).find((id) => food.contains.includes(id) || food.may.includes(id));
     if (related) return { level: 'attention', label, detail: t('verdict.sameFamily', { name: allergenName(related) }) };
     if (recipe) return { level: 'confirmer', label, detail: unsure };

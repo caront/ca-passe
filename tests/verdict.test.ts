@@ -33,12 +33,24 @@ test('base : blé implique gluten, et contains/may ne se chevauchent pas', () =>
 
 test('base : tout allergène lisible dans le nom ou la recette est déclaré', () => {
   for (const f of FOODS) {
-    const text = canon([f.name, ...f.aliases, f.base].join(' . '));
+    const text = canon([f.name, ...f.aliases, f.base, f.baseEn].join(' . '));
     for (const a of ALLERGENS) {
       const word = [...a.keywords, ...(a.weakKeywords ?? [])].find((k) => includesPhrase(dropPhrases(text, a.ignore), k));
       if (word) assert.ok(f.contains.includes(a.id) || f.may.includes(a.id), `${f.name} : « ${word} » mais ${a.id} non déclaré`);
     }
   }
+});
+
+test('base : chaque recette existe en français et en anglais, avec autant d’ingrédients', () => {
+  const count = (s: string) => s.split(', ').length;
+  for (const f of FOODS) {
+    assert.equal(f.base === '', f.baseEn === '', f.name);
+    assert.equal(count(f.baseEn), count(f.base), f.name);
+  }
+});
+
+test('allergie personnalisée : un ingrédient connu seulement en anglais est trouvé dans la recette', () => {
+  assert.equal(lvl('Pesto', p([], ['basil'])), 'non');
 });
 
 test('aliments : les quatre niveaux', () => {
@@ -115,8 +127,8 @@ test('allergie à une seule noix : les autres noix restent « attention »', () 
 
 test('foods.db: loaded and checked', () => {
   assert.ok(FOODS.length > 100);
-  const rows = (allergens: { allergen: string; level: string; source: string }[] = [], extra: { id: number; name: string; name_en: string; kind: string; base: string }[] = []) => ({
-    foods: [{ id: 1, name: 'Test', name_en: '', kind: 'nature', base: '' }, ...extra],
+  const rows = (allergens: { allergen: string; level: string; source: string }[] = [], extra: { id: number; name: string; name_en: string; kind: string; base: string; base_en: string }[] = []) => ({
+    foods: [{ id: 1, name: 'Test', name_en: '', kind: 'nature', base: '', base_en: '' }, ...extra],
     aliases: [], families: [],
     allergens: allergens.map((a) => ({ food_id: 1, ...a })),
   });
@@ -128,8 +140,8 @@ test('foods.db: loaded and checked', () => {
   assert.throws(() => parseFoods(rows([{ allergen: 'lait', level: 'contains', source: 'fodmap' }])));
   assert.throws(() => parseFoods(rows([{ allergen: 'sorbitol', level: 'may', source: 'intolerance' }])));
   assert.throws(() => parseFoods(rows([{ allergen: 'lait', level: 'maybe', source: 'allergy' }])));
-  assert.throws(() => parseFoods(rows([], [{ id: 2, name: 'test', name_en: '', kind: 'nature', base: '' }])));
-  assert.throws(() => parseFoods({ ...rows(), foods: [{ id: 1, name: 'Test', name_en: '', kind: 'plat', base: '' }] }));
+  assert.throws(() => parseFoods(rows([], [{ id: 2, name: 'test', name_en: '', kind: 'nature', base: '', base_en: '' }])));
+  assert.throws(() => parseFoods({ ...rows(), foods: [{ id: 1, name: 'Test', name_en: '', kind: 'plat', base: '', base_en: '' }] }));
   assert.throws(() => parseFoods({ ...rows(), aliases: [{ food_id: 9, alias: 'x' }] }));
 });
 

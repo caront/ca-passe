@@ -5,7 +5,7 @@ import { isKnownCustom, verdictForFood } from '../src/domain/verdict';
 
 // Its own file: it replaces the food list, which the other tests share.
 const rows = (names: string[]): FoodRows => ({
-  foods: names.map((name, i) => ({ id: i + 1, name, name_en: '', kind: 'nature', base: '' })),
+  foods: names.map((name, i) => ({ id: i + 1, name, name_en: '', kind: 'nature', base: '', base_en: '' })),
   aliases: [], families: [], allergens: [],
 });
 

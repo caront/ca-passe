@@ -4,7 +4,7 @@ import { goBack } from '../../components/verdict/BackButton';
 import { InfoBlock } from '../../components/verdict/InfoBlock';
 import { MessageScreen } from '../../components/verdict/MessageScreen';
 import { VerdictScreen } from '../../components/verdict/VerdictScreen';
-import { FOOD_BY_ID, foodName } from '../../domain/foods';
+import { FOOD_BY_ID, foodBase, foodName } from '../../domain/foods';
 import { isProfileEmpty, verdictForFood } from '../../domain/verdict';
 import { useHistory } from '../../state/history';
 import { useProfile } from '../../state/profile';
@@ -41,7 +41,7 @@ export default function FoodScreen() {
       verdict={verdictForFood(food, profile)}
       note={food.kind === 'nature' ? t('food.noteNature') : t('food.noteRecipe')}
     >
-      {food.base !== '' && <InfoBlock icon="food" title={t('food.usualRecipe')} text={food.base} />}
+      {foodBase(food) !== '' && <InfoBlock icon="food" title={t('food.usualRecipe')} text={foodBase(food)} />}
     </VerdictScreen>
   );
 }

@@ -31,8 +31,9 @@ export interface Food {
   contains: AllergenId[];
   /** Common depending on recipe or brand, or depends on the serving (FODMAP, intolerances). */
   may: AllergenId[];
-  /** Usual ingredients, for display and for matching custom allergies. */
+  /** Usual ingredients in French and English: matching custom allergies reads both. Display: `foodBase`. */
   base: string;
+  baseEn: string;
 }
 
 export const FOODS_SCHEMA = `
@@ -41,7 +42,8 @@ CREATE TABLE foods (
   name TEXT NOT NULL UNIQUE,
   name_en TEXT NOT NULL DEFAULT '',
   kind TEXT NOT NULL CHECK (kind IN ('nature', 'recette')),
-  base TEXT NOT NULL DEFAULT ''
+  base TEXT NOT NULL DEFAULT '',
+  base_en TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE food_aliases (
   food_id INTEGER NOT NULL REFERENCES foods (id),
@@ -60,7 +62,7 @@ CREATE TABLE food_allergens (
 `;
 
 export interface FoodRows {
-  foods: { id: number; name: string; name_en: string; kind: string; base: string }[];
+  foods: { id: number; name: string; name_en: string; kind: string; base: string; base_en: string }[];
   aliases: { food_id: number; alias: string }[];
   families: { food_id: number; family: string }[];
   allergens: { food_id: number; allergen: string; level: string; source: string }[];
@@ -68,7 +70,7 @@ export interface FoodRows {
 
 /** One query per table; `rowid` keeps the order in which rows were written. */
 export const FOOD_QUERIES: Record<keyof FoodRows, string> = {
-  foods: 'SELECT id, name, name_en, kind, base FROM foods ORDER BY id',
+  foods: 'SELECT id, name, name_en, kind, base, base_en FROM foods ORDER BY id',
   aliases: 'SELECT food_id, alias FROM food_aliases ORDER BY rowid',
   families: 'SELECT food_id, family FROM food_families ORDER BY rowid',
   allergens: 'SELECT food_id, allergen, level, source FROM food_allergens ORDER BY rowid',
@@ -92,7 +94,7 @@ export function parseFoods(rows: FoodRows): Food[] {
     const id = slug(r.name);
     if (seen.has(id)) throw new Error(`foods.db: "${r.name}" is listed twice`);
     seen.add(id);
-    const food: Food = { id, name: r.name, nameEn: r.name_en?.trim() || r.name, kind: r.kind, aliases: [], families: [], contains: [], may: [], base: r.base ?? '' };
+    const food: Food = { id, name: r.name, nameEn: r.name_en?.trim() || r.name, kind: r.kind, aliases: [], families: [], contains: [], may: [], base: r.base ?? '', baseEn: r.base_en ?? '' };
     byRow.set(r.id, food);
     return food;
   });
@@ -117,6 +119,9 @@ export function parseFoods(rows: FoodRows): Food[] {
 
 /** Name in the app's language. Search accepts both languages: see `foodNames`. */
 export const foodName = (food: Food) => (i18n.locale === 'en' ? food.nameEn : food.name);
+
+/** Usual recipe in the app's language; empty when there is none. */
+export const foodBase = (food: Food) => (i18n.locale === 'en' ? food.baseEn : food.base);
 
 /** French and English names, displayed one first. */
 export const foodNames = (food: Food) => (i18n.locale === 'en' ? [food.nameEn, food.name] : [food.name, food.nameEn]);

@@ -46,3 +46,6 @@ scripts/foods/.cache/
 .agents/skills/expo-sqlite
 .claude/skills/expo-sqlite
 # @generated expo skills end
+
+# App Store material, kept on this computer
+/.local/
