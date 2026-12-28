@@ -9,12 +9,15 @@ import { canon } from './text';
 export type HistoryEntry =
   | { kind: 'food'; id: string; at: number }
   | { kind: 'product'; code: string; name: string; brand: string; imageUrl?: string; at: number }
+  /** Photographed ingredient list: the text read. `id` is digits only, it names the photo (see `services/labelPhotos.ts`). */
+  | { kind: 'label'; id: string; text: string; at: number }
   | { kind: 'query'; text: string; at: number };
 
 export const HISTORY_MAX = 15;
 
-const keyOf = (e: HistoryEntry) =>
-  e.kind === 'food' ? `food:${e.id}` : e.kind === 'product' ? `product:${e.code}` : `query:${canon(e.text)}`;
+/** Identifies an entry, whatever its date. */
+export const keyOf = (e: HistoryEntry) =>
+  e.kind === 'label' ? `label:${e.id}` : e.kind === 'food' ? `food:${e.id}` : e.kind === 'product' ? `product:${e.code}` : `query:${canon(e.text)}`;
 
 /** Adds to the front, drops the older duplicate, truncates to `max`. */
 export function addEntry(list: readonly HistoryEntry[], entry: HistoryEntry, max = HISTORY_MAX): HistoryEntry[] {
@@ -30,6 +33,7 @@ export function parseHistory(raw: unknown): HistoryEntry[] {
     if (typeof e.at !== 'number') return false;
     if (e.kind === 'food') return typeof e.id === 'string' && FOOD_BY_ID.has(e.id);
     if (e.kind === 'product') return typeof e.code === 'string' && typeof e.name === 'string' && typeof e.brand === 'string';
+    if (e.kind === 'label') return typeof e.id === 'string' && /^\d+$/.test(e.id) && typeof e.text === 'string';
     if (e.kind === 'query') return typeof e.text === 'string' && canon(e.text) !== '';
     return false;
   };
@@ -53,6 +57,8 @@ function signal(e: HistoryEntry): { words: Set<string>; families: string[] } {
     const f = FOOD_BY_ID.get(e.id)!;
     return { words: foodWords(f), families: f.families };
   }
+  // A whole ingredient list would relate to every food made of milk, wheat…
+  if (e.kind === 'label') return { words: new Set(), families: [] };
   return { words: words(e.kind === 'product' ? e.name : e.text), families: [] };
 }
 

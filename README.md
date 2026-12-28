@@ -21,6 +21,7 @@ So the name is the exact question you ask before eating something: *Can I eat th
 - **"What to check" finder**: type a food or a word from a label ("garlic", "E420") and the app suggests the right boxes.
 - **Local food database**: common foods and dishes, works offline.
 - **Packaged products** from [Open Food Facts](https://world.openfoodfacts.org): search by name or scan the barcode.
+- **Ingredient lists**: photograph the list on a label. The text is read on the phone (Apple Vision on iOS, ML Kit on Android) and judged like a product. Needs a development build: Expo Go can't read text.
 - **History and suggestions**: recent searches, and related foods based on what you looked up. Stored only on the phone.
 - **French and English**, following the phone's language.
 
@@ -31,6 +32,7 @@ The verdict engine (`src/domain/`) errs on the side of caution:
 - Missing information is never a "yes": empty product page, unreadable language or unknown allergy all give **Check first**.
 - A cooked dish never gets **Likely yes**, since recipes vary.
 - A barcode with a wrong check digit is rejected, so a misread never shows another product's verdict.
+- A photographed ingredient list never gets **Likely yes**: the camera can miss or misread a word.
 - No verdict is shown until your profile has loaded.
 
 ## Run it
@@ -41,6 +43,14 @@ yarn start
 ```
 
 Scan the QR code with Expo Go, or press `i` (iOS simulator), `a` (Android) or `w` (browser).
+
+Reading ingredient lists needs a native build, which Expo Go isn't. With an iPhone plugged in and Xcode installed:
+
+```sh
+npx expo run:ios --device
+```
+
+`tests/labels.html` has made-up labels to scan from a computer screen.
 
 Optional: Open Food Facts asks apps to include a contact in their requests. Create a `.env` file (it is not committed):
 

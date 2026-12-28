@@ -91,12 +91,13 @@
     "customUnknown": "Inconnu de la base : l’app ne pourra jamais dire « oui ». Essaie un mot plus simple.",
     "remove": "Retirer %{name}",
     "privacy": "Ton profil et ton historique restent sur ce téléphone.",
-    "privacyPolicy": "Politique de confidentialité"
+    "privacyPolicy": "Politique de confidentialité",
+    "support": "Aide"
   },
   "clearData": {
     "button": "Effacer mes données",
     "confirmTitle": "Effacer tes données ?",
-    "confirmBody": "Tout ce que tu as coché, tes autres allergies et ton historique de recherche seront effacés de ce téléphone. C’est irréversible.",
+    "confirmBody": "Tout ce que tu as coché, tes autres allergies, ton historique de recherche et ses photos seront effacés de ce téléphone. C’est irréversible.",
     "confirm": "Effacer"
   },
   "groups": {
@@ -244,7 +245,8 @@
       "notFound": "Pas trouvé dans les ingrédients de la fiche.",
       "inNameOrIngredients": "Apparaît dans le nom ou les ingrédients.",
       "englishOnly": "Ingrédients en anglais seulement : à lire toi-même.",
-      "mayHide": "Pas trouvé, mais il peut se cacher sous « épices » ou « arômes »."
+      "mayHide": "Pas trouvé, mais il peut se cacher sous « épices » ou « arômes ».",
+      "notRead": "Pas vu dans le texte lu par la caméra. Elle peut manquer ou mal lire un mot : lis l’étiquette."
     },
     "sameFamily": "Même famille possible (%{name}) : vérifie lequel exactement.",
     "weakTags": {
@@ -271,17 +273,31 @@
     "ingredients": "Ingrédients",
     "unnamed": "Produit sans nom"
   },
+  "label": {
+    "name": "Ingrédients scannés",
+    "text": "Texte lu sur l’étiquette",
+    "empty": "Aucune liste d’ingrédients n’a été lue.",
+    "scan": "Scanner les ingrédients",
+    "note": "La caméra peut manquer ou mal lire des mots : une liste scannée ne donne donc jamais « A priori, oui ». Compare le texte ci-dessus avec l’étiquette, surtout les « peut contenir »."
+  },
   "scanner": {
     "opening": "Ouverture de la caméra…",
     "accessTitle": "Accès à la caméra",
-    "accessBody": "La caméra sert seulement à lire le code-barres. Aucune photo n’est prise ni gardée.",
+    "accessBody": "La caméra sert seulement à lire les codes-barres et les listes d’ingrédients. La photo d’une liste reste sur ton téléphone, dans tes recherches récentes.",
     "allow": "Autoriser la caméra",
     "deniedTitle": "Caméra refusée",
     "deniedBody": "Autorise la caméra dans les réglages, ou tape le code-barres dans la recherche.",
     "openSettings": "Ouvrir les réglages",
     "torch": "Lampe",
     "aim": "Vise le code-barres du produit.",
-    "misread": "Code mal lu. Rapproche-toi ou tiens le produit bien droit."
+    "misread": "Code mal lu. Rapproche-toi ou tiens le produit bien droit.",
+    "modeBarcode": "Code-barres",
+    "modeLabel": "Ingrédients",
+    "aimLabel": "Place toute la liste dans le cadre, jusqu’au « peut contenir ».",
+    "capture": "Lire les ingrédients",
+    "reading": "Lecture…",
+    "noText": "Aucune liste d’ingrédients trouvée. Rapproche-toi, ajoute de la lumière et garde l’étiquette à plat.",
+    "labelUnavailable": "La lecture des ingrédients n’est pas offerte dans cette version de l’app."
   },
   "errors": {
     "tooMany": "Trop de recherches. Réessaie dans une minute.",

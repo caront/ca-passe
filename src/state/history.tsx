@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { addEntry, parseHistory, type HistoryEntry } from '../domain/history';
+import { pruneLabelPhotos } from '../services/labelPhotos';
 
 const KEY = 'ca-passe/history/v1';
 
@@ -33,7 +34,9 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
 
   // Write only after the initial read, so the stored history is never overwritten.
   useEffect(() => {
-    if (loaded) AsyncStorage.setItem(KEY, JSON.stringify(history)).catch(() => {});
+    if (!loaded) return;
+    AsyncStorage.setItem(KEY, JSON.stringify(history)).catch(() => {});
+    pruneLabelPhotos(history.flatMap((e) => (e.kind === 'label' ? [e.id] : [])));
   }, [history, loaded]);
 
   // Stable: screens call them inside an effect.

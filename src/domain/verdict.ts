@@ -30,6 +30,11 @@ export interface Product {
   /** Ingredient list in its original language, when neither French nor English. */
   ingredientsOther: string;
   soldInCanada: boolean;
+  /**
+   * Text read by the camera on a label (see `productFromLabel`), used instead of the ingredient lists.
+   * A word can be missing or misread, so such a product never returns `ok`.
+   */
+  labelText?: string;
 }
 
 const RANK: Record<Level, number> = { non: 3, attention: 2, confirmer: 1, ok: 0 };
@@ -154,7 +159,7 @@ function splitTraces(text: string) {
 }
 
 export function verdictForProduct(product: Product, profile: Profile): Verdict {
-  const fr = splitTraces(product.ingredientsFr);
+  const fr = splitTraces(product.labelText ?? product.ingredientsFr);
   const en = splitTraces(product.ingredientsEn);
   const main = `${fr.main} # ${en.main}`;
   const traces = `${fr.traces} # ${en.traces}`;
@@ -187,6 +192,7 @@ export function verdictForProduct(product: Product, profile: Profile): Verdict {
     if (!readable) return { level: 'confirmer', label, detail: missing };
     const hiddenWord = a.hidden?.find((k) => includesPhrase(dropPhrases(main, a.ignore), k));
     if (hiddenWord) return { level: 'confirmer', label, detail: t('verdict.product.hidden', { word: hiddenWord }) };
+    if (product.labelText !== undefined) return { level: 'confirmer', label, detail: t('verdict.product.notRead') };
     return { level: 'ok', label, detail: t('verdict.product.notFound') };
   };
   const standard = profile.allergens.map(judge);

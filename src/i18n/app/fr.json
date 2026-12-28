@@ -1,6 +1,6 @@
 {
   "ios": {
     "CFBundleDisplayName": "Ça passe ?",
-    "NSCameraUsageDescription": "Ça passe ? utilise la caméra pour lire le code-barres des produits."
+    "NSCameraUsageDescription": "Ça passe ? utilise la caméra pour lire les codes-barres et les listes d’ingrédients."
   }
 }

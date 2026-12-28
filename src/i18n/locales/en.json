@@ -91,12 +91,13 @@
     "customUnknown": "Not in the database: the app can never say “yes”. Try a simpler word.",
     "remove": "Remove %{name}",
     "privacy": "Your profile and history stay on this phone.",
-    "privacyPolicy": "Privacy policy"
+    "privacyPolicy": "Privacy policy",
+    "support": "Help and support"
   },
   "clearData": {
     "button": "Erase my data",
     "confirmTitle": "Erase your data?",
-    "confirmBody": "Everything you checked, your other allergies and your search history will be erased from this phone. This can’t be undone.",
+    "confirmBody": "Everything you checked, your other allergies, your search history and its photos will be erased from this phone. This can’t be undone.",
     "confirm": "Erase"
   },
   "groups": {
@@ -244,7 +245,8 @@
       "notFound": "Not found in the product’s ingredients.",
       "inNameOrIngredients": "Appears in the name or ingredients.",
       "englishOnly": "Ingredients in English only: read them yourself.",
-      "mayHide": "Not found, but it may hide under “spices” or “flavours”."
+      "mayHide": "Not found, but it may hide under “spices” or “flavours”.",
+      "notRead": "Not seen in the text read by the camera. It can miss or misread a word: read the label."
     },
     "sameFamily": "Possibly the same family (%{name}): check which one exactly.",
     "weakTags": {
@@ -271,17 +273,31 @@
     "ingredients": "Ingredients",
     "unnamed": "Unnamed product"
   },
+  "label": {
+    "name": "Scanned ingredients",
+    "text": "Text read on the label",
+    "empty": "No ingredient list was read.",
+    "scan": "Scan the ingredients",
+    "note": "The camera can miss or misread words, so a scanned list never gives “Likely yes”. Compare the text above with the label, especially “may contain”."
+  },
   "scanner": {
     "opening": "Opening camera…",
     "accessTitle": "Camera access",
-    "accessBody": "The camera is only used to read the barcode. No photo is taken or kept.",
+    "accessBody": "The camera is only used to read barcodes and ingredient lists. The photo of a list stays on your phone, in your recent searches.",
     "allow": "Allow camera",
     "deniedTitle": "Camera denied",
     "deniedBody": "Allow the camera in Settings, or type the barcode in the search.",
     "openSettings": "Open Settings",
     "torch": "Flashlight",
     "aim": "Point at the product’s barcode.",
-    "misread": "Misread code. Move closer or hold the product straight."
+    "misread": "Misread code. Move closer or hold the product straight.",
+    "modeBarcode": "Barcode",
+    "modeLabel": "Ingredients",
+    "aimLabel": "Fit the whole list in the frame, up to “may contain”.",
+    "capture": "Read the ingredients",
+    "reading": "Reading…",
+    "noText": "No ingredient list found. Move closer, add light and keep the label flat.",
+    "labelUnavailable": "Reading ingredients isn’t available in this version of the app."
   },
   "errors": {
     "tooMany": "Too many searches. Try again in a minute.",

@@ -18,8 +18,8 @@ export const verdictCause = (verdict: Verdict) => (verdict.level === 'ok'
  * Colored top of the verdict screen: name, optional photo, then the big verdict and what caused it.
  * Hero effect (see `ZoomLink`): the pressed row grows into this block, or into the photo when there is one.
  */
-export function VerdictHero({ name, subtitle, imageUrl, previewUrl, verdict }: {
-  name: string; subtitle?: string; imageUrl?: string; previewUrl?: string; verdict: Verdict;
+export function VerdictHero({ name, subtitle, imageUrl, previewUrl, largeImage, verdict }: {
+  name: string; subtitle?: string; imageUrl?: string; previewUrl?: string; largeImage?: boolean; verdict: Verdict;
 }) {
   const insets = useSafeAreaInsets();
   const l = LEVELS[verdict.level];
@@ -35,7 +35,7 @@ export function VerdictHero({ name, subtitle, imageUrl, previewUrl, verdict }: {
           {subtitle ? <Text style={titleRow.subtitle}>{subtitle}</Text> : null}
         </View>
       </View>
-      {imageUrl && <ProductPhoto key={imageUrl} uri={imageUrl} preview={previewUrl} name={name} />}
+      {imageUrl && <ProductPhoto key={imageUrl} uri={imageUrl} preview={previewUrl} name={name} large={largeImage} />}
       <View style={styles.verdictRow} accessible accessibilityRole="header" accessibilityLabel={`${word}. ${cause}`}>
         <View style={styles.bigIcon}>
           <Icon name={l.icon} size={32} color={color.ink} weight="fill" />

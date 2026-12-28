@@ -1,22 +1,22 @@
 import type { ReactNode } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { FOOD_BY_ID, foodName } from '../../domain/foods';
-import type { HistoryEntry } from '../../domain/history';
+import { keyOf } from '../../domain/history';
+import { labelSummary } from '../../domain/label';
 import { verdictForFood } from '../../domain/verdict';
 import { t } from '../../i18n';
+import { labelPhoto } from '../../services/labelPhotos';
 import { useHistory } from '../../state/history';
 import { useJudgeableProfile } from '../../state/profile';
 import { Icon } from '../icons';
 import { color, palette, radius, shadow } from '../theme';
 import { haptic, PressableScale, SectionTitle, VerdictBadge } from '../ui';
-import { foodHref, productHref, ZoomLink } from '../ZoomLink';
+import { foodHref, labelHref, productHref, ZoomLink } from '../ZoomLink';
 import { foodIcon, list } from './styles';
 
 const MAX_RECENT = 9;
 
-const keyOf = (e: HistoryEntry) => (e.kind === 'food' ? e.id : e.kind === 'product' ? e.code : `q:${e.text}`);
-
-/** "Recent" section: last foods, products and packaged-product searches. `empty`: shown instead when there are none. */
+/** "Recent" section: last foods, products, scanned ingredient lists and packaged-product searches. `empty`: shown instead when there are none. */
 export function RecentList({ onQuery, empty = null }: { onQuery: (text: string) => void; empty?: ReactNode }) {
   const { history } = useHistory();
   const profile = useJudgeableProfile();
@@ -47,6 +47,19 @@ export function RecentList({ onQuery, empty = null }: { onQuery: (text: string) 
                 {!e.imageUrl && <View style={list.bubble}><Icon name="package" size={20} color={color.ink} weight="duotone" /></View>}
                 <RowText title={e.name} detail={e.brand} />
                 {/* No verdict: a product must be re-read from its product page. */}
+                <Icon name="chevron" size={18} color={color.soft} weight="bold" />
+              </ZoomLink>
+            );
+          }
+          if (e.kind === 'label') {
+            const photo = labelPhoto(e.id);
+            return (
+              <ZoomLink
+                key={keyOf(e)} href={labelHref(e.id)} onPress={haptic.tap} scaleTo={0.98} style={row}
+                hero={photo && <Image source={{ uri: photo }} style={styles.thumb} resizeMode="contain" />}
+              >
+                {!photo && <View style={list.bubble}><Icon name="package" size={20} color={color.ink} weight="duotone" /></View>}
+                <RowText title={t('label.name')} detail={labelSummary(e.text)} />
                 <Icon name="chevron" size={18} color={color.soft} weight="bold" />
               </ZoomLink>
             );

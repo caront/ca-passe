@@ -42,6 +42,7 @@ function Screens() {
         <Stack.Screen name="allergies" />
         <Stack.Screen name="aliment/[id]" />
         <Stack.Screen name="produit/[code]" />
+        <Stack.Screen name="produit/etiquette" />
         <Stack.Screen
           name="scanner"
           options={{

@@ -5,19 +5,22 @@ import { Icon } from '../icons';
 import { color } from '../theme';
 import { list } from './styles';
 
-/** PRIVACY.md in the public repository, opened at the section in the app's language. */
-const POLICY = 'https://github.com/caront/ca-passe/blob/main/PRIVACY.md';
-const policyUrl = () => `${POLICY}${i18n.locale === 'fr' ? '#fran%C3%A7ais' : '#english'}`;
+/** Opens a page of the public repository, at the section in the app's language. */
+const open = (page: 'PRIVACY.md' | 'SUPPORT.md') =>
+  Linking.openURL(`https://github.com/caront/ca-passe/blob/main/${page}${i18n.locale === 'fr' ? '#fran%C3%A7ais' : '#english'}`);
 
-/** Where the profile is kept, and the privacy policy. Apple requires the link inside the app. */
-export function PrivacyNote() {
+/** Where the profile is kept, the privacy policy (Apple requires the link inside the app) and the support page. */
+export function AboutLinks() {
   return (
     <View style={styles.row}>
       <Icon name="shield" size={18} color={color.soft} weight="duotone" />
       <View style={styles.text}>
         <Text style={list.hint}>{t('profile.privacy')}</Text>
-        <Text accessibilityRole="link" style={[list.hint, styles.link]} onPress={() => Linking.openURL(policyUrl())}>
+        <Text accessibilityRole="link" style={[list.hint, styles.link]} onPress={() => open('PRIVACY.md')}>
           {t('profile.privacyPolicy')}
+        </Text>
+        <Text accessibilityRole="link" style={[list.hint, styles.link]} onPress={() => open('SUPPORT.md')}>
+          {t('profile.support')}
         </Text>
       </View>
     </View>

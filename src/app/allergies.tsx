@@ -1,11 +1,11 @@
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedRef, useScrollOffset } from 'react-native-reanimated';
+import { AboutLinks } from '../components/profile/AboutLinks';
 import { ClearData } from '../components/profile/ClearData';
 import { CustomAllergies } from '../components/profile/CustomAllergies';
 import { DataCredits } from '../components/profile/DataCredits';
 import { GroupSection } from '../components/profile/GroupSection';
-import { PrivacyNote } from '../components/profile/PrivacyNote';
 import { ProfileBar } from '../components/profile/ProfileBar';
 import { ProfileHeader } from '../components/profile/ProfileHeader';
 import { color } from '../components/theme';
@@ -30,7 +30,7 @@ function Profile() {
           <GroupSection group="fodmap" index={3} />
           <GroupSection group="intolerance" index={4} />
           <CustomAllergies index={5} />
-          <PrivacyNote />
+          <AboutLinks />
           <DataCredits />
           <ClearData />
         </View>

@@ -12,8 +12,8 @@ import { VerdictBar } from './VerdictBar';
 import { VerdictHero } from './VerdictHero';
 
 /** Full verdict page: hero (shrinks into a slim bar on scroll), reasons, extra blocks (`children`), then a caution note. */
-export function VerdictScreen({ name, subtitle, imageUrl, previewUrl, verdict, note, children }: {
-  name: string; subtitle?: string; imageUrl?: string; previewUrl?: string; verdict: Verdict; note: string; children?: ReactNode;
+export function VerdictScreen({ name, subtitle, imageUrl, previewUrl, largeImage, verdict, note, children }: {
+  name: string; subtitle?: string; imageUrl?: string; previewUrl?: string; largeImage?: boolean; verdict: Verdict; note: string; children?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   const scroll = useAnimatedRef<Animated.ScrollView>();
@@ -24,7 +24,7 @@ export function VerdictScreen({ name, subtitle, imageUrl, previewUrl, verdict, n
     <View style={styles.screen}>
       <StatusBar style="dark" />
       <Animated.ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
-        <VerdictHero name={name} subtitle={subtitle} imageUrl={imageUrl} previewUrl={previewUrl} verdict={verdict} />
+        <VerdictHero name={name} subtitle={subtitle} imageUrl={imageUrl} previewUrl={previewUrl} largeImage={largeImage} verdict={verdict} />
         <View style={styles.body}>
           <ReasonList reasons={verdict.reasons} />
           {children}

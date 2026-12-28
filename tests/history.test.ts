@@ -40,3 +40,16 @@ test('suggestions : proches de ce qui a été cherché, jamais déjà vu', () =>
   assert.ok(names([{ kind: 'product', code: '1', name: 'Gruau rapide', brand: '', at: 1 }]).includes('Avoine'));
   assert.deepEqual(names([]), []);
 });
+
+test('history: scanned ingredient lists', () => {
+  const scan = (id: string, at: number): HistoryEntry => ({ kind: 'label', id, text: 'Ingrédients : lait, sel', at });
+  let h = addEntry([], scan('1', 1));
+  h = addEntry(h, scan('2', 2));
+  assert.equal(h.length, 2); // same text, two photos
+  h = addEntry(h, scan('1', 3));
+  assert.deepEqual(h.map((e) => e.at), [3, 2]);
+  assert.deepEqual(parseHistory(JSON.parse(JSON.stringify(h))), h);
+  // The id names a file: nothing but digits.
+  assert.deepEqual(parseHistory([scan('../x', 1), { kind: 'label', id: '1', at: 1 }]), []);
+  assert.deepEqual(suggestFoods(h), []);
+});

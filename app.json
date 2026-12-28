@@ -37,7 +37,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Ça passe ? utilise la caméra pour lire le code-barres des produits.",
+          "cameraPermission": "Ça passe ? utilise la caméra pour lire les codes-barres et les listes d’ingrédients.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
