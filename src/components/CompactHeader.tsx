@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedReaction, useAnimatedStyle, useReducedMotion, type SharedValue } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { shadow } from './theme';
 import { BackButton, titleRow } from './verdict/BackButton';
+import { useTopInset } from './verdict/sheet';
 
 /** Space above the screen's own title row (`titleRow`), below the safe area. The screen must use it to line up. */
 export const HEADER_TOP = 8;
@@ -25,7 +25,7 @@ const TITLE_SCALE = 17 / 26;
 export function CompactHeader({ title, background, scrollY, side }: {
   title: string; background: string; scrollY: SharedValue<number>; side?: ReactNode;
 }) {
-  const insets = useSafeAreaInsets();
+  const top = useTopInset();
   const still = useReducedMotion();
   const [pinned, setPinned] = useState(false);
 
@@ -46,7 +46,7 @@ export function CompactHeader({ title, background, scrollY, side }: {
     <Animated.View
       pointerEvents={pinned ? 'auto' : 'none'}
       accessibilityElementsHidden={!pinned} importantForAccessibility={pinned ? 'auto' : 'no-hide-descendants'}
-      style={[styles.bar, { paddingTop: insets.top }, barStyle]}
+      style={[styles.bar, { paddingTop: top }, barStyle]}
     >
       <Animated.View style={[StyleSheet.absoluteFill, shadow, { backgroundColor: background }, edgeStyle]} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: background }]} />

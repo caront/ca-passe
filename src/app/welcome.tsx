@@ -12,8 +12,9 @@ import { t } from '../i18n';
 
 const LEVELS: Level[] = ['non', 'attention', 'confirmer', 'ok'];
 /** Texts live under `welcome.<key>` in the language files. */
-const POINTS: { key: 'search' | 'answer' | 'label' | 'privacy'; icon: IconName; tone: string }[] = [
+const POINTS: { key: 'search' | 'scan' | 'answer' | 'label' | 'privacy'; icon: IconName; tone: string }[] = [
   { key: 'search', icon: 'search', tone: palette.blue },
+  { key: 'scan', icon: 'camera', tone: palette.cotton },
   { key: 'answer', icon: 'ok', tone: palette.mint },
   { key: 'label', icon: 'attention', tone: palette.oak },
   { key: 'privacy', icon: 'shield', tone: palette.periwinkle },
@@ -25,9 +26,9 @@ export default function WelcomeScreen() {
   return (
     <View style={styles.screen}>
       <StatusBar style="dark" />
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 24 }]}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}>
         <View style={styles.head}>
-          <LoadingLogo size={150} backdrop={palette.mint} every={4000} label={null} />
+          <LoadingLogo size={96} backdrop={palette.mint} every={4000} label={null} />
           <Text accessibilityRole="header" style={styles.title}>{t('search.title')}</Text>
           <Text style={styles.intro}>{t('welcome.intro')}</Text>
         </View>
@@ -49,8 +50,8 @@ export default function WelcomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
-  content: { paddingHorizontal: 24, paddingBottom: 24, gap: 22 },
-  head: { alignItems: 'center', marginBottom: 6 },
+  content: { paddingHorizontal: 24, paddingBottom: 24, gap: 16 },
+  head: { alignItems: 'center' },
   title: { fontSize: 32, fontWeight: '800', letterSpacing: -0.8, color: color.ink },
   intro: { fontSize: 17, lineHeight: 24, textAlign: 'center', color: color.soft, marginTop: 6 },
   point: { flexDirection: 'row', gap: 14 },

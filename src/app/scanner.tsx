@@ -1,5 +1,5 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult, type BarcodeType } from 'expo-camera';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -11,6 +11,8 @@ import { LoadingLogo } from '../components/LoadingLogo';
 import { labelHref } from '../components/ZoomLink';
 import { goBack } from '../components/verdict/BackButton';
 import { MessageScreen } from '../components/verdict/MessageScreen';
+import { ProductView } from '../components/verdict/ProductView';
+import { SheetContext } from '../components/verdict/sheet';
 import { normalizeScannedCode } from '../domain/barcode';
 import { cropToFrame, type Rect } from '../domain/crop';
 import { looksLikeIngredients } from '../domain/label';
@@ -23,14 +25,25 @@ const PRODUCT_CODES: BarcodeType[] = ['ean13', 'ean8', 'upc_a', 'upc_e'];
 
 type Mode = 'barcode' | 'label';
 
+const IN_SHEET = { onBack: goBack };
 const NOT_MEASURED: Rect = { x: 0, y: 0, width: 0, height: 0 };
 
 export default function ScannerScreen() {
+  return (
+    <SheetContext value={IN_SHEET}>
+      <Scanner />
+    </SheetContext>
+  );
+}
+
+function Scanner() {
   const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
   const { record } = useHistory();
   const [torch, setTorch] = useState(false);
-  const [mode, setMode] = useState<Mode>('barcode');
+  // `mode=label`: opened to read an ingredient list, such as after an unknown barcode.
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const [mode, setMode] = useState<Mode>(params.mode === 'label' ? 'label' : 'barcode');
   /** The last code or photo could not be read. */
   const [rejected, setRejected] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
@@ -42,6 +55,10 @@ export default function ScannerScreen() {
   const frame = useRef<Rect>(NOT_MEASURED);
   // The camera reports the same code several times per second: fetch one product per scan (15 products/min limit).
   const done = useRef(false);
+  /** Product shown in the sheet, in place of the camera. */
+  const [code, setCode] = useState<string | null>(null);
+  // Back from a product, the camera may still point at it: ignore its code for a moment.
+  const ignored = useRef({ code: '', until: 0 });
 
   useEffect(() => {
     closed.current = false;
@@ -50,16 +67,27 @@ export default function ScannerScreen() {
 
   const onScanned = ({ type, data }: BarcodeScanningResult) => {
     if (done.current) return;
-    const code = normalizeScannedCode(type, data);
-    if (!code) {
+    const scanned = normalizeScannedCode(type, data);
+    if (!scanned) {
       setRejected(true);
       return;
     }
+    if (scanned === ignored.current.code && Date.now() < ignored.current.until) return;
     done.current = true;
     haptic.tap();
-    // Close the sheet, then open the product full screen: Back returns to search.
-    router.back();
-    router.push({ pathname: '/produit/[code]', params: { code } });
+    setCode(scanned);
+  };
+
+  /** Back to the camera, from a product. */
+  const scanAgain = (next: Mode) => {
+    ignored.current = { code: code ?? '', until: Date.now() + 2000 };
+    done.current = false;
+    // The camera and its torch start over.
+    setCameraReady(false);
+    setTorch(false);
+    setRejected(false);
+    setMode(next);
+    setCode(null);
   };
 
   const switchTo = (next: Mode) => {
@@ -99,11 +127,10 @@ export default function ScannerScreen() {
     router.push(labelHref(id));
   };
 
-  if (!permission) return <MessageScreen inSheet title={t('scanner.opening')} busy />;
+  if (!permission) return <MessageScreen title={t('scanner.opening')} busy />;
   if (!permission.granted) {
     return permission.canAskAgain ? (
       <MessageScreen
-        inSheet
         icon="camera"
         title={t('scanner.accessTitle')}
         body={t('scanner.accessBody')}
@@ -111,12 +138,19 @@ export default function ScannerScreen() {
       />
     ) : (
       <MessageScreen
-        inSheet
         icon="camera"
         title={t('scanner.deniedTitle')}
         body={t('scanner.deniedBody')}
         action={{ label: t('scanner.openSettings'), onPress: () => Linking.openSettings() }}
       />
+    );
+  }
+
+  if (code) {
+    return (
+      <SheetContext value={{ onBack: () => scanAgain('barcode') }}>
+        <ProductView code={code} onScanLabel={() => scanAgain('label')} />
+      </SheetContext>
     );
   }
 

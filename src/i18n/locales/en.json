@@ -23,6 +23,10 @@
       "title": "Search or scan",
       "text": "A food, a dish or a packaged product, by name or by barcode."
     },
+    "scan": {
+      "title": "Photograph an ingredient list",
+      "text": "Product not found, or no barcode? The app reads the label and looks for what you avoid."
+    },
     "answer": {
       "title": "Get a clear answer",
       "text": "One of four, with the reason for each of your allergies."
@@ -33,7 +37,7 @@
     },
     "privacy": {
       "title": "Your profile stays with you",
-      "text": "Your allergies and history are kept on this phone only."
+      "text": "Your allergies, history and label photos are kept on this phone only."
     },
     "start": "Add my allergens"
   },
@@ -103,111 +107,145 @@
   "groups": {
     "allergie": {
       "title": "Allergies",
-      "name": "Allergy"
+      "name": "Allergy",
+      "aboutTitle": "Even traces count",
+      "about": "For some people, a very small amount is enough to cause a serious reaction. That’s why the app also counts “may contain” warnings."
     },
     "fodmap": {
       "title": "FODMAP",
       "name": "FODMAP",
-      "hint": "Intolerances, not allergies: quantity matters. “Careful” means it depends on the serving."
+      "hint": "Intolerances, not allergies: quantity matters. “Careful” means it depends on the serving.",
+      "aboutTitle": "What is a FODMAP?",
+      "about": "FODMAPs are carbohydrates that the gut absorbs poorly. They can cause bloating, gas or belly pain, especially with irritable bowel syndrome. The amount matters: a small serving is often fine."
     },
     "intolerance": {
       "title": "Other intolerances",
       "name": "Intolerance",
-      "hint": "Varies a lot from person to person. For histamine, freshness matters too."
+      "hint": "Varies a lot from person to person. For histamine, freshness matters too.",
+      "aboutTitle": "An intolerance, not an allergy",
+      "about": "The amount matters, and it varies a lot from person to person. The app doesn’t count traces."
     }
   },
   "allergens": {
     "arachide": {
       "label": "Peanut",
-      "hint": "groundnut, arachis"
+      "hint": "groundnut, arachis",
+      "about": "A legume, not a nut, although it is often processed in the same plants as tree nuts. Also called groundnut."
     },
     "noix": {
       "label": "Tree nuts",
-      "hint": "almond, cashew, hazelnut, pecan, pistachio…"
+      "hint": "almond, cashew, hazelnut, pecan, pistachio…",
+      "about": "Nuts that grow on trees. Some people react to only one or a few of them, but the app treats them all as one group."
     },
     "sesame": {
       "label": "Sesame",
-      "hint": "tahini, seeds and oil"
+      "hint": "tahini, seeds and oil",
+      "about": "A small seed eaten whole, ground into a paste (tahini) or pressed into oil. Common on breads and in Middle Eastern and Asian dishes."
     },
     "lait": {
       "label": "Milk",
-      "hint": "butter, cheese, cream, whey…"
+      "hint": "butter, cheese, cream, whey…",
+      "about": "The proteins in milk, mainly casein and whey. This is not lactose intolerance, which is about milk sugar: lactose-free milk still contains these proteins."
     },
     "oeuf": {
       "label": "Egg",
-      "hint": "white, yolk, albumin"
+      "hint": "white, yolk, albumin",
+      "about": "The proteins in egg white and yolk. Egg is often used in baking, mayonnaise, fresh pasta and glazes."
     },
     "poisson": {
       "label": "Fish",
-      "hint": "salmon, tuna, anchovy…"
+      "hint": "salmon, tuna, anchovy…",
+      "about": "The proteins in fish. A separate allergy from crustaceans and molluscs. Fish can hide in sauces, such as Worcestershire or Caesar, which often contain anchovy."
     },
     "crustaces": {
       "label": "Crustaceans",
-      "hint": "shrimp, crab, lobster"
+      "hint": "shrimp, crab, lobster",
+      "about": "Shellfish with legs and a jointed shell. A separate group from molluscs, though some people react to both."
     },
     "mollusques": {
       "label": "Molluscs",
-      "hint": "mussel, oyster, scallop, squid"
+      "hint": "mussel, oyster, scallop, squid",
+      "about": "Soft-bodied animals, most of them with a shell. Snails and squid belong to this group too. A separate group from crustaceans, though some people react to both."
     },
     "soja": {
       "label": "Soy",
-      "hint": "tofu, tamari, edamame"
+      "hint": "tofu, tamari, edamame",
+      "about": "A legume eaten as tofu or soy sauce, and added to many processed foods as protein, oil or lecithin."
     },
     "ble": {
       "label": "Wheat",
-      "hint": "flour, semolina, spelt"
+      "hint": "flour, semolina, spelt",
+      "about": "A cereal used in flour, bread, pasta and many sauces. Wheat allergy is not celiac disease, which is a reaction to gluten."
     },
     "gluten": {
       "label": "Gluten",
-      "hint": "wheat, barley, rye, oats"
+      "hint": "wheat, barley, rye, oats",
+      "about": "Proteins found in wheat, barley and rye. People with celiac disease must avoid them. Oats are often in contact with these cereals."
     },
     "moutarde": {
-      "label": "Mustard"
+      "label": "Mustard",
+      "about": "The seed, its powder and the prepared condiment. Often hidden in salad dressings, marinades, spice mixes and deli meats."
     },
     "sulfites": {
       "label": "Sulphites",
-      "hint": "wine, dried fruit"
+      "hint": "wine, dried fruit",
+      "about": "Preservatives, numbered E220 to E228, that keep foods from browning. In sensitive people, especially those with asthma, they can cause breathing problems."
     },
     "fructose": {
       "label": "Fructose",
-      "hint": "honey, apple, pear, mango, agave"
+      "hint": "honey, apple, pear, mango, agave",
+      "about": "The sugar in fruit and honey. It is a problem mostly in foods that contain more fructose than glucose, because the gut absorbs the extra poorly."
     },
     "lactose": {
       "label": "Lactose",
-      "hint": "milk, yogurt, cream, fresh cheese"
+      "hint": "milk, yogurt, cream, fresh cheese",
+      "about": "The sugar in milk. The body needs an enzyme, lactase, to digest it, and many adults make little of it. Aged cheeses contain very little lactose."
     },
     "fructanes": {
       "label": "Fructans",
-      "hint": "wheat, rye, barley, onion, garlic"
+      "hint": "wheat, rye, barley, onion, garlic",
+      "about": "Chains of fructose that nobody digests: gut bacteria ferment them, which makes gas. Inulin and chicory root, added as fibre, are fructans too."
     },
     "gos": {
       "label": "GOS",
-      "hint": "chickpeas, lentils, beans, cashew, pistachio"
+      "hint": "chickpeas, lentils, beans, cashew, pistachio",
+      "about": "Short for galacto-oligosaccharides: chains of sugars found mostly in legumes. Nobody digests them: gut bacteria ferment them, which makes gas."
     },
     "sorbitol": {
       "label": "Sorbitol",
-      "hint": "apple, pear, peach, plum, E420"
+      "hint": "apple, pear, peach, plum, E420",
+      "about": "A sugar alcohol (polyol) found in some fruits and used as a sweetener under the number E420. The gut absorbs it slowly, and a large amount can have a laxative effect."
     },
     "mannitol": {
       "label": "Mannitol",
-      "hint": "mushroom, cauliflower, celery, E421"
+      "hint": "mushroom, cauliflower, celery, E421",
+      "about": "A sugar alcohol (polyol) found in some vegetables and used as a sweetener under the number E421. The gut absorbs it slowly, and a large amount can have a laxative effect."
     },
     "polyols": {
       "label": "Other polyols",
-      "hint": "xylitol, maltitol, isomalt, lactitol: sugar-free gum and candy"
+      "hint": "xylitol, maltitol, isomalt, lactitol: sugar-free gum and candy",
+      "about": "Other sugar alcohols, used as sweeteners in “sugar-free” products. Many of their names end in “-ol”. A large amount can have a laxative effect."
     },
     "histamine": {
       "label": "Histamine",
-      "hint": "aged cheese, wine, canned fish, cured meats"
+      "hint": "aged cheese, wine, canned fish, cured meats",
+      "about": "A substance that builds up in foods as they age or ferment. Some people seem to break it down poorly, and may get headaches, flushing or a runny nose."
     },
     "cafeine": {
       "label": "Caffeine",
-      "hint": "coffee, tea, cola, guarana, energy drinks"
+      "hint": "coffee, tea, cola, guarana, energy drinks",
+      "about": "A stimulant found in coffee, tea and cocoa, and added to some drinks. In sensitive people, it can disturb sleep, speed up the heart or upset digestion."
     },
     "glutamate": {
       "label": "Glutamate",
-      "hint": "monosodium glutamate (E621), yeast extract"
+      "hint": "monosodium glutamate (E621), yeast extract",
+      "about": "A flavour enhancer (MSG), also found naturally in foods such as parmesan and soy sauce. Some people report headaches or flushing after eating it, but studies have not clearly confirmed the link."
     }
+  },
+  "allergenInfo": {
+    "examples": "Examples",
+    "open": "Shows what it is",
+    "unknown": "Unknown allergen"
   },
   "suggest": {
     "inWord": "In “%{word}”",
@@ -265,6 +303,7 @@
     "loading": "Loading product…",
     "unknownTitle": "Unknown product",
     "unknownBody": "This product isn’t in Open Food Facts. Rely on the label.",
+    "unknownScan": "You can also scan the ingredient list.",
     "errorTitle": "Product unavailable",
     "errorBody": "Check your connection, then try again. Meanwhile, rely on the label.",
     "note": "Open Food Facts page, filled in by volunteers: it may be incomplete or out of date. Check the label, especially “may contain”. Code %{code}.",

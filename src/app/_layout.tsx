@@ -3,6 +3,7 @@ import '../i18n/device';
 import { Stack } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AnimatedSplash } from '../components/AnimatedSplash';
+import { color } from '../components/theme';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { FoodsProvider } from '../state/foods';
 import { HistoryProvider } from '../state/history';
@@ -52,6 +53,10 @@ function Screens() {
             sheetGrabberVisible: true,
             sheetCornerRadius: 24,
           }}
+        />
+        <Stack.Screen
+          name="allergene/[id]"
+          options={{ presentation: 'formSheet', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24, contentStyle: { backgroundColor: color.card } }}
         />
       </Stack.Protected>
       <Stack.Protected guard={needed} redirectTo="index">

@@ -1,6 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HEADER_TOP } from '../CompactHeader';
 import { Icon, type IconName } from '../icons';
 import { LoadingLogo } from '../LoadingLogo';
@@ -8,19 +7,23 @@ import { color, radius } from '../theme';
 import { Button } from '../ui';
 import { BackButton, titleRow } from './BackButton';
 import { ProductPhoto } from './ProductPhoto';
+import { useSheet, useTopInset } from './sheet';
+
+type Action = { label: string; onPress: () => void };
 
 /** Loading, error or empty profile: everything that is not a verdict. Neutral: only verdicts are colored. */
-export function MessageScreen({ title, subtitle, imageUrl, body, busy, icon = 'info', action, inSheet }: {
+export function MessageScreen({ title, subtitle, imageUrl, body, busy, icon = 'info', action, secondary }: {
   title: string; body?: string;
   /** Known product: laid out as in `VerdictHero`, so the photo stays put when the verdict arrives. */
   subtitle?: string; imageUrl?: string;
-  busy?: boolean; icon?: IconName; action?: { label: string; onPress: () => void };
-  /** Inside a sheet: no status bar inset and no status bar style change. */
-  inSheet?: boolean;
+  busy?: boolean; icon?: IconName; action?: Action;
+  /** Quieter button under `action`. */
+  secondary?: Action;
 }) {
-  const insets = useSafeAreaInsets();
+  const top = useTopInset();
+  const inSheet = useSheet() !== null;
   return (
-    <View style={[styles.screen, { paddingTop: inSheet ? 24 : insets.top + HEADER_TOP }]}>
+    <View style={[styles.screen, { paddingTop: top + HEADER_TOP }]}>
       {!inSheet && <StatusBar style="dark" />}
       <View style={titleRow.row}>
         <BackButton />
@@ -38,6 +41,7 @@ export function MessageScreen({ title, subtitle, imageUrl, body, busy, icon = 'i
           <View style={styles.icon}><Icon name={icon} size={40} color={color.ink} weight="duotone" /></View>
           {body && <Text style={styles.text}>{body}</Text>}
           {action && <Button label={action.label} onPress={action.onPress} style={{ alignSelf: 'flex-start', marginTop: 8 }} />}
+          {secondary && <Button variant="ghost" label={secondary.label} onPress={secondary.onPress} style={{ alignSelf: 'flex-start' }} />}
         </View>
       )}
     </View>

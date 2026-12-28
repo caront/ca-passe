@@ -27,7 +27,7 @@ export default function LabelScreen() {
 
   if (status === 'loading') return <MessageScreen title={t('label.name')} busy />;
   if (text === undefined) {
-    return <MessageScreen icon="package" title={t('label.name')} body={t('label.empty')} action={{ label: t('label.scan'), onPress: () => router.replace('/scanner') }} />;
+    return <MessageScreen icon="package" title={t('label.name')} body={t('label.empty')} action={{ label: t('label.scan'), onPress: () => router.replace({ pathname: '/scanner', params: { mode: 'label' } }) }} />;
   }
   const photo = labelPhoto(id);
   if (isProfileEmpty(profile)) {

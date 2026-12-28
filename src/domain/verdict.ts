@@ -9,7 +9,13 @@ import { canon, dropPhrases, includesPhrase } from './text';
  */
 export type Level = 'non' | 'attention' | 'confirmer' | 'ok';
 
-export interface Reason { level: Level; label: string; detail: string }
+export interface Reason {
+  level: Level;
+  label: string;
+  detail: string;
+  /** Absent for a custom allergy. */
+  id?: AllergenId;
+}
 export interface Verdict { level: Level; reasons: Reason[] }
 
 export interface Profile {
@@ -122,7 +128,7 @@ export function verdictForFood(food: Food, profile: Profile): Verdict {
   const recipe = food.kind === 'recette';
   const unsure = t('verdict.food.unsure');
 
-  const standard = profile.allergens.map((id): Reason => {
+  const judge = (id: AllergenId): Reason => {
     const { group } = ALLERGEN_BY_ID[id];
     const label = allergenName(id);
     if (group !== 'allergie') {
@@ -134,7 +140,8 @@ export function verdictForFood(food: Food, profile: Profile): Verdict {
     if (food.contains.includes(id)) return { level: 'non', label, detail: recipe ? t('verdict.food.inRecipe') : t('verdict.food.inFood') };
     if (food.may.includes(id)) return { level: 'attention', label, detail: recipe ? t('verdict.food.recipeFrequent') : t('verdict.food.contact') };
     return recipe ? { level: 'confirmer', label, detail: unsure } : { level: 'ok', label, detail: t('verdict.food.notInFood') };
-  });
+  };
+  const standard = profile.allergens.map((id) => ({ ...judge(id), id }));
 
   const custom = profile.custom.map((label): Reason => {
     if (foodMatchesCustom(food, label)) return { level: 'non', label, detail: t('verdict.food.matchesFood') };
@@ -195,7 +202,7 @@ export function verdictForProduct(product: Product, profile: Profile): Verdict {
     if (product.labelText !== undefined) return { level: 'confirmer', label, detail: t('verdict.product.notRead') };
     return { level: 'ok', label, detail: t('verdict.product.notFound') };
   };
-  const standard = profile.allergens.map(judge);
+  const standard = profile.allergens.map((id) => ({ ...judge(id), id }));
 
   const custom = profile.custom.map((label): Reason => {
     const terms = customTerms(label);

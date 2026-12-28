@@ -8,6 +8,7 @@ import { Icon } from '../icons';
 import { color } from '../theme';
 import { haptic } from '../ui';
 import { ReasonList } from './ReasonList';
+import { useSheet } from './sheet';
 import { VerdictBar } from './VerdictBar';
 import { VerdictHero } from './VerdictHero';
 
@@ -16,13 +17,14 @@ export function VerdictScreen({ name, subtitle, imageUrl, previewUrl, largeImage
   name: string; subtitle?: string; imageUrl?: string; previewUrl?: string; largeImage?: boolean; verdict: Verdict; note: string; children?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const inSheet = useSheet() !== null;
   const scroll = useAnimatedRef<Animated.ScrollView>();
   const scrollY = useScrollOffset(scroll);
   useEffect(() => { haptic.verdict(verdict.level); }, [verdict.level]);
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" />
+      {!inSheet && <StatusBar style="dark" />}
       <Animated.ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
         <VerdictHero name={name} subtitle={subtitle} imageUrl={imageUrl} previewUrl={previewUrl} largeImage={largeImage} verdict={verdict} />
         <View style={styles.body}>

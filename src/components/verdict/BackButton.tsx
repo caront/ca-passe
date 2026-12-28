@@ -4,13 +4,15 @@ import { t } from '../../i18n';
 import { Icon } from '../icons';
 import { color } from '../theme';
 import { PressableScale } from '../ui';
+import { useSheet } from './sheet';
 
 export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** Bare chevron placed left of a screen title. */
 export function BackButton() {
+  const sheet = useSheet();
   return (
-    <PressableScale onPress={goBack} accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={{ top: 8, bottom: 8, left: 12, right: 12 }} style={styles.back}>
+    <PressableScale onPress={sheet?.onBack ?? goBack} testID="back" accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={{ top: 8, bottom: 8, left: 12, right: 12 }} style={styles.back}>
       <Icon name="back" size={22} color={color.ink} weight="bold" />
     </PressableScale>
   );

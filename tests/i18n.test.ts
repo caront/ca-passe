@@ -17,8 +17,9 @@ test('fr and en have the same keys', () => {
   assert.deepEqual(keys(en).sort(), keys(fr).sort());
 });
 
-test('every allergen has a name in both languages', () => {
+test('every allergen has a name and a description in both languages', () => {
   for (const id of ALLERGEN_IDS) {
+    assert.ok(keys(fr).includes(`allergens.${id}.about`), id);
     assert.ok(keys(fr).includes(`allergens.${id}.label`), id);
   }
 });

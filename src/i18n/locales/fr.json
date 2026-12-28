@@ -23,6 +23,10 @@
       "title": "Cherche ou scanne",
       "text": "Un aliment, un plat ou un produit emballé, par son nom ou son code-barres."
     },
+    "scan": {
+      "title": "Photographie une liste d’ingrédients",
+      "text": "Produit introuvable ou sans code-barres ? L’app lit l’étiquette et cherche ce que tu évites."
+    },
     "answer": {
       "title": "Obtiens une réponse claire",
       "text": "Une parmi quatre, avec la raison pour chacune de tes allergies."
@@ -33,7 +37,7 @@
     },
     "privacy": {
       "title": "Ton profil reste chez toi",
-      "text": "Tes allergies et ton historique sont gardés sur ce téléphone seulement."
+      "text": "Tes allergies, ton historique et tes photos d’étiquettes sont gardés sur ce téléphone seulement."
     },
     "start": "Ajouter mes allergènes"
   },
@@ -103,111 +107,145 @@
   "groups": {
     "allergie": {
       "title": "Allergies",
-      "name": "Allergie"
+      "name": "Allergie",
+      "aboutTitle": "Même les traces comptent",
+      "about": "Chez certaines personnes, une très petite quantité suffit à causer une réaction grave. C’est pourquoi l’app tient aussi compte des mentions « peut contenir »."
     },
     "fodmap": {
       "title": "FODMAP",
       "name": "FODMAP",
-      "hint": "Intolérances, pas allergies : la quantité compte. « Attention » veut dire que ça dépend de la portion."
+      "hint": "Intolérances, pas allergies : la quantité compte. « Attention » veut dire que ça dépend de la portion.",
+      "aboutTitle": "C’est quoi, un FODMAP ?",
+      "about": "Les FODMAP sont des glucides que l’intestin absorbe mal. Ils peuvent causer des ballonnements, des gaz ou des maux de ventre, surtout avec le syndrome de l’intestin irritable. La quantité compte : une petite portion passe souvent."
     },
     "intolerance": {
       "title": "Autres intolérances",
       "name": "Intolérance",
-      "hint": "Très variables d’une personne à l’autre. Pour l’histamine, la fraîcheur compte aussi."
+      "hint": "Très variables d’une personne à l’autre. Pour l’histamine, la fraîcheur compte aussi.",
+      "aboutTitle": "Une intolérance, pas une allergie",
+      "about": "La quantité compte, et ça varie beaucoup d’une personne à l’autre. L’app ne tient pas compte des traces."
     }
   },
   "allergens": {
     "arachide": {
       "label": "Arachide",
-      "hint": "cacahuète, peanut"
+      "hint": "cacahuète, peanut",
+      "about": "Une légumineuse, pas une noix, même si elle est souvent transformée dans les mêmes usines que les noix. Aussi appelée cacahuète."
     },
     "noix": {
       "label": "Noix",
-      "hint": "amande, cajou, noisette, pacane, pistache…"
+      "hint": "amande, cajou, noisette, pacane, pistache…",
+      "about": "Les noix qui poussent dans les arbres. Certaines personnes réagissent à une seule ou à quelques-unes, mais l’app les traite toutes comme un seul groupe."
     },
     "sesame": {
       "label": "Sésame",
-      "hint": "tahini, graines et huile"
+      "hint": "tahini, graines et huile",
+      "about": "Une petite graine mangée entière, moulue en pâte (tahini) ou pressée en huile. Fréquente sur les pains et dans les plats du Moyen-Orient et d’Asie."
     },
     "lait": {
       "label": "Lait",
-      "hint": "beurre, fromage, crème, lactosérum…"
+      "hint": "beurre, fromage, crème, lactosérum…",
+      "about": "Les protéines du lait, surtout la caséine et le lactosérum. Ce n’est pas l’intolérance au lactose, qui concerne le sucre du lait : un lait sans lactose contient encore ces protéines."
     },
     "oeuf": {
       "label": "Œuf",
-      "hint": "blanc, jaune, albumine"
+      "hint": "blanc, jaune, albumine",
+      "about": "Les protéines du blanc et du jaune d’œuf. L’œuf est souvent utilisé dans les pâtisseries, la mayonnaise, les pâtes fraîches et les dorures."
     },
     "poisson": {
       "label": "Poisson",
-      "hint": "saumon, thon, anchois…"
+      "hint": "saumon, thon, anchois…",
+      "about": "Les protéines du poisson. Une allergie distincte de celle aux crustacés et aux mollusques. Le poisson peut se cacher dans des sauces, comme la Worcestershire ou la César, qui contiennent souvent des anchois."
     },
     "crustaces": {
       "label": "Crustacés",
-      "hint": "crevette, crabe, homard"
+      "hint": "crevette, crabe, homard",
+      "about": "Des fruits de mer à pattes et à carapace articulée. Un groupe distinct des mollusques, même si certaines personnes réagissent aux deux."
     },
     "mollusques": {
       "label": "Mollusques",
-      "hint": "moule, huître, pétoncle, calmar"
+      "hint": "moule, huître, pétoncle, calmar",
+      "about": "Des animaux à corps mou, souvent dans une coquille. L’escargot et le calmar en font partie aussi. Un groupe distinct des crustacés, même si certaines personnes réagissent aux deux."
     },
     "soja": {
       "label": "Soja",
-      "hint": "tofu, tamari, edamame"
+      "hint": "tofu, tamari, edamame",
+      "about": "Une légumineuse mangée en tofu ou en sauce soja, et ajoutée à beaucoup d’aliments transformés sous forme de protéines, d’huile ou de lécithine."
     },
     "ble": {
       "label": "Blé",
-      "hint": "farine, semoule, épeautre"
+      "hint": "farine, semoule, épeautre",
+      "about": "Une céréale présente dans la farine, le pain, les pâtes et beaucoup de sauces. L’allergie au blé n’est pas la maladie cœliaque, qui est une réaction au gluten."
     },
     "gluten": {
       "label": "Gluten",
-      "hint": "blé, orge, seigle, avoine"
+      "hint": "blé, orge, seigle, avoine",
+      "about": "Des protéines du blé, de l’orge et du seigle. Les personnes atteintes de la maladie cœliaque doivent les éviter. L’avoine est souvent en contact avec ces céréales."
     },
     "moutarde": {
-      "label": "Moutarde"
+      "label": "Moutarde",
+      "about": "La graine, sa poudre et le condiment préparé. Souvent cachée dans les vinaigrettes, les marinades, les mélanges d’épices et les charcuteries."
     },
     "sulfites": {
       "label": "Sulfites",
-      "hint": "vin, fruits séchés"
+      "hint": "vin, fruits séchés",
+      "about": "Des agents de conservation, numérotés de E220 à E228, qui empêchent les aliments de brunir. Chez les personnes sensibles, surtout asthmatiques, ils peuvent causer des problèmes respiratoires."
     },
     "fructose": {
       "label": "Fructose",
-      "hint": "miel, pomme, poire, mangue, agave"
+      "hint": "miel, pomme, poire, mangue, agave",
+      "about": "Le sucre des fruits et du miel. Il pose surtout problème dans les aliments qui contiennent plus de fructose que de glucose, car l’intestin absorbe mal le surplus."
     },
     "lactose": {
       "label": "Lactose",
-      "hint": "lait, yogourt, crème, fromage frais"
+      "hint": "lait, yogourt, crème, fromage frais",
+      "about": "Le sucre du lait. Le corps a besoin d’une enzyme, la lactase, pour le digérer, et beaucoup d’adultes en produisent peu. Les fromages affinés en contiennent très peu."
     },
     "fructanes": {
       "label": "Fructanes",
-      "hint": "blé, seigle, orge, oignon, ail"
+      "hint": "blé, seigle, orge, oignon, ail",
+      "about": "Des chaînes de fructose que personne ne digère : les bactéries de l’intestin les fermentent, ce qui produit des gaz. L’inuline et la racine de chicorée, ajoutées comme fibres, en sont aussi."
     },
     "gos": {
       "label": "GOS",
-      "hint": "pois chiches, lentilles, haricots, cajou, pistache"
+      "hint": "pois chiches, lentilles, haricots, cajou, pistache",
+      "about": "Abréviation de galacto-oligosaccharides : des chaînes de sucres présentes surtout dans les légumineuses. Personne ne les digère : les bactéries de l’intestin les fermentent, ce qui produit des gaz."
     },
     "sorbitol": {
       "label": "Sorbitol",
-      "hint": "pomme, poire, pêche, prune, E420"
+      "hint": "pomme, poire, pêche, prune, E420",
+      "about": "Un sucre-alcool (polyol) présent dans certains fruits et utilisé comme édulcorant sous le numéro E420. L’intestin l’absorbe lentement, et une grande quantité peut avoir un effet laxatif."
     },
     "mannitol": {
       "label": "Mannitol",
-      "hint": "champignon, chou-fleur, céleri, E421"
+      "hint": "champignon, chou-fleur, céleri, E421",
+      "about": "Un sucre-alcool (polyol) présent dans certains légumes et utilisé comme édulcorant sous le numéro E421. L’intestin l’absorbe lentement, et une grande quantité peut avoir un effet laxatif."
     },
     "polyols": {
       "label": "Autres polyols",
-      "hint": "xylitol, maltitol, isomalt, lactitol : gommes et bonbons sans sucre"
+      "hint": "xylitol, maltitol, isomalt, lactitol : gommes et bonbons sans sucre",
+      "about": "D’autres sucres-alcools, utilisés comme édulcorants dans les produits « sans sucre ». Beaucoup de leurs noms finissent en « -ol ». Une grande quantité peut avoir un effet laxatif."
     },
     "histamine": {
       "label": "Histamine",
-      "hint": "fromages affinés, vin, poissons en conserve, charcuteries"
+      "hint": "fromages affinés, vin, poissons en conserve, charcuteries",
+      "about": "Une substance qui s’accumule dans les aliments quand ils vieillissent ou fermentent. Certaines personnes semblent mal l’éliminer et peuvent avoir des maux de tête, des rougeurs ou le nez qui coule."
     },
     "cafeine": {
       "label": "Caféine",
-      "hint": "café, thé, cola, guarana, boissons énergisantes"
+      "hint": "café, thé, cola, guarana, boissons énergisantes",
+      "about": "Un stimulant présent dans le café, le thé et le cacao, et ajouté à certaines boissons. Chez les personnes sensibles, il peut nuire au sommeil, accélérer le cœur ou déranger la digestion."
     },
     "glutamate": {
       "label": "Glutamate",
-      "hint": "glutamate monosodique (E621), extrait de levure"
+      "hint": "glutamate monosodique (E621), extrait de levure",
+      "about": "Un exhausteur de goût (GMS), aussi présent naturellement dans des aliments comme le parmesan et la sauce soja. Certaines personnes disent avoir des maux de tête ou des rougeurs après en avoir mangé, mais les études n’ont pas clairement confirmé le lien."
     }
+  },
+  "allergenInfo": {
+    "examples": "Exemples",
+    "open": "Affiche ce que c’est",
+    "unknown": "Allergène inconnu"
   },
   "suggest": {
     "inWord": "Dans « %{word} »",
@@ -265,6 +303,7 @@
     "loading": "Lecture de la fiche…",
     "unknownTitle": "Produit inconnu",
     "unknownBody": "Ce produit n’est pas dans Open Food Facts. Fie-toi à l’étiquette.",
+    "unknownScan": "Tu peux aussi scanner la liste d’ingrédients.",
     "errorTitle": "Fiche inaccessible",
     "errorBody": "Vérifie ta connexion, puis réessaie. En attendant, fie-toi à l’étiquette.",
     "note": "Fiche Open Food Facts, remplie par des bénévoles : elle peut être incomplète ou dépassée. Vérifie l’étiquette, surtout les « peut contenir ». Code %{code}.",
