@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { codeInFrame, photoContent, type SeenCode } from '../src/domain/photo';
+import { codeInFrame, photoContent, singleCode, type SeenCode } from '../src/domain/photo';
 
 const frame = { x: 20, y: 200, width: 350, height: 280 };
 const NUTELLA = '3017620422003';
@@ -35,6 +35,12 @@ test('only a recent barcode inside the frame counts', () => {
   assert.equal(codeInFrame([seen(NUTELLA, 1000, 600)], frame, 500), null); // below the frame
   assert.equal(codeInFrame([{ code: NUTELLA, at: 1000, bounds: null }], frame, 500), NUTELLA);
   assert.equal(codeInFrame([], frame, 500), null);
+});
+
+test('two different barcodes in a saved photo: none is picked', () => {
+  assert.equal(singleCode([NUTELLA, NUTELLA]), NUTELLA);
+  assert.equal(singleCode([NUTELLA, OTHER]), null);
+  assert.equal(singleCode([]), null);
 });
 
 test('two barcodes in the frame: none is picked', () => {

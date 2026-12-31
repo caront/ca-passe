@@ -1,12 +1,13 @@
 import { t } from '../i18n';
-import { parseLabel } from './ingredientText';
-import { fixMisreads, joinCutWords, productFromLabel, splitCutWords } from './label';
+import { parseLabel } from './ingredients/parse';
+import { splitCutWords } from './ingredients/text';
+import { fixMisreads, productFromLabel } from './label';
 import { byLevel, verdictForProduct, type Product, type Profile, type Reason, type Verdict } from './verdict';
 
 /** The list and allergen statements found on the label, without the rest of the package. */
 function cleanedProduct(text: string): Product {
   // "tree-⏎nuts" is two words and "noi-⏎settes" is one: the verdict looks for both forms.
-  const labels = [joinCutWords(text), splitCutWords(text)].map(parseLabel);
+  const labels = [text, splitCutWords(text)].map(parseLabel);
   const flat = (items: string[]) => fixMisreads(items.join(', ').replace(/\./g, ' '));
   const present = flat(labels.flatMap((l) => [...l.ingredients, ...l.contains]));
   const traces = flat(labels.flatMap((l) => l.mayContain));
@@ -20,7 +21,7 @@ function cleanedProduct(text: string): Product {
  * Never "yes": `labelText` rules it out (see `verdictForProduct`).
  */
 export function verdictForLabel(text: string, profile: Profile): Verdict {
-  const noList = parseLabel(joinCutWords(text)).ingredients.length === 0;
+  const noList = parseLabel(text).ingredients.length === 0;
   const key = (r: Reason) => r.id ?? r.label;
   const whole = new Map(verdictForProduct(productFromLabel(text), profile).reasons.map((r) => [key(r), r.level]));
 

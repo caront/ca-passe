@@ -1,22 +1,17 @@
 import { t } from '../i18n';
-import { parseLabel } from './ingredientText';
+import { parseLabel } from './ingredients/parse';
+import { BROKEN_WORD, joinCutWords } from './ingredients/text';
 import type { Product } from './verdict';
 
 /** Text recognition often misses the ligature of "ŒUF": "CUFS", "OUFS", "CEUFS", "0EUFS". */
 const MISREAD_EGG = /\b(?:[c0]e?|o)uf(s?)\b/gi;
-/** A word cut at the end of a line: "noi-⏎settes". */
-const BROKEN_WORD = /(\p{L}+)[-‐‑\u00ad][^\S\n]*\n\s*(\p{L}+)/gu;
 /** Starts a new part of the label. */
 const HEADING = /(ingr[ée]dients?\b|\bcontient\b|\bcontains\b)/gi;
 
 export const fixMisreads = (text: string) => text.replace(MISREAD_EGG, 'œuf$1');
-/** "noi-⏎settes" → "noisettes". */
-export const joinCutWords = (text: string) => text.replace(BROKEN_WORD, '$1$2');
-/** "tree-⏎nuts" → "tree nuts". */
-export const splitCutWords = (text: string) => text.replace(BROKEN_WORD, '$1 $2');
 
 /** An ingredient list with its title, as found by `parseLabel`. */
-export const hasIngredientList = (text: string): boolean => parseLabel(joinCutWords(text)).ingredients.length > 0;
+export const hasIngredientList = (text: string): boolean => parseLabel(text).ingredients.length > 0;
 
 /** Enough to be an ingredient list: its title, or a few items separated by commas. */
 export function looksLikeIngredients(text: string): boolean {
@@ -25,7 +20,7 @@ export function looksLikeIngredients(text: string): boolean {
 }
 
 /** The ingredients found on a label, on one line. Empty when the list has no title. */
-export const labelIngredients = (text: string): string => parseLabel(joinCutWords(text)).ingredients.join(', ');
+export const labelIngredients = (text: string): string => parseLabel(text).ingredients.join(', ');
 
 /** Start of the list, to tell scans apart. */
 export const labelSummary = (text: string): string => (labelIngredients(text) || joinLines(text)).slice(0, 80);

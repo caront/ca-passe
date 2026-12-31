@@ -2,7 +2,7 @@ import './loadFoods';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ALLERGENS, type AllergenId } from '../src/domain/allergens';
-import { parseLabel } from '../src/domain/ingredientText';
+import { parseLabel } from '../src/domain/ingredients/parse';
 import { verdictForLabel } from '../src/domain/labelVerdict';
 import { t } from '../src/i18n';
 

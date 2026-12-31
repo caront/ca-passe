@@ -43,6 +43,14 @@
         }
       ],
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Ça passe ? lit le code-barres ou la liste d’ingrédients de la photo que tu choisis.",
+          "cameraPermission": "Ça passe ? utilise la caméra pour lire les codes-barres et les listes d’ingrédients.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-localization",
         {
           "supportedLocales": [

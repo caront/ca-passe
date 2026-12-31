@@ -339,7 +339,12 @@
     "aimBarcode": "Place le code-barres dans le cadre. Cette version de l’app ne lit pas les ingrédients.",
     "capture": "Prendre la photo",
     "reading": "Lecture…",
-    "nothing": "Aucune liste d’ingrédients ni code-barres. Rapproche-toi et ajoute de la lumière."
+    "nothing": "Aucune liste d’ingrédients ni code-barres. Rapproche-toi et ajoute de la lumière.",
+    "album": "Choisir une photo",
+    "albumAgain": "Choisir une autre photo",
+    "useCamera": "Utiliser la caméra",
+    "albumErrorTitle": "Rien trouvé",
+    "albumErrorBody": "Aucune liste d’ingrédients ni code-barres unique lisible sur cette photo. Choisis-en une nette, prise de près, avec un seul produit."
   },
   "errors": {
     "tooMany": "Trop de recherches. Réessaie dans une minute.",
@@ -359,5 +364,8 @@
     "title": "Affichage",
     "searchBottom": "Barre de recherche en bas",
     "searchBottomHint": "Plus facile à atteindre d’une main."
+  },
+  "ingredients": {
+    "trace": "Peut contenir"
   }
 }

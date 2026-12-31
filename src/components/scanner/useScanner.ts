@@ -3,12 +3,23 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { normalizeScannedCode } from '../../domain/barcode';
 import { cropToFrame, type Rect } from '../../domain/crop';
-import { codeInFrame, photoContent, type SeenCode } from '../../domain/photo';
+import { codeInFrame, photoContent, singleCode, type SeenCode } from '../../domain/photo';
+import { pickPhoto, preparePhoto } from '../../services/album';
+import { readBarcodes } from '../../services/barcodes';
 import { removeFile, saveLabelPhoto } from '../../services/labelPhotos';
 import { canReadText, readPhoto } from '../../services/ocr';
 import { useHistory } from '../../state/history';
 import { haptic } from '../ui';
 import { labelHref } from '../ZoomLink';
+
+/** What the scanner shows in place of the camera. Doesn't need the permission: the photo may come from the album. */
+type ResultState =
+  /** A photo of the album was chosen: finding out what it shows. */
+  | { status: 'reading-album' }
+  /** That photo showed nothing useful. */
+  | { status: 'album-error' }
+  /** The photo showed this barcode: its product replaces the camera. */
+  | { status: 'product'; code: string };
 
 /** What the camera is doing, once it is allowed. */
 type CameraState =
@@ -19,16 +30,15 @@ type CameraState =
   /** The photo showed nothing useful. Another one can be taken. */
   | { status: 'error' }
   /** The camera couldn't start. */
-  | { status: 'no-camera' }
-  /** The photo showed this barcode: its product replaces the camera. */
-  | { status: 'product'; code: string };
+  | { status: 'no-camera' };
 
 export type ScannerState =
   /** The permission isn't known yet. */
   | { status: 'loading' }
   /** `canAsk`: false once refused for good, only the phone's Settings can change it. */
   | { status: 'no-permission'; canAsk: boolean }
-  | CameraState;
+  | CameraState
+  | ResultState;
 
 /** A barcode seen this long before the photo is still in it. */
 const SEEN_MS = 1000;
@@ -39,8 +49,10 @@ export function useScanner() {
   const { record } = useHistory();
   const [permission, requestPermission] = useCameraPermissions();
   const [camera, setCamera] = useState<CameraState>({ status: 'starting' });
+  const [result, setResult] = useState<ResultState | null>(null);
   const cameraRef = useRef<CameraView>(null);
   const closed = useRef(false);
+  const picking = useRef(false);
   // Both measured in the screen, which the camera fills: only what is in the frame is read.
   const view = useRef(NOT_MEASURED);
   const frame = useRef(NOT_MEASURED);
@@ -55,9 +67,10 @@ export function useScanner() {
     return () => { closed.current = true; };
   }, []);
 
-  /** Starts the camera again, after a product or a failure. */
+  /** Back to the camera, after a result or a failure. */
   const restart = () => {
     seen.current = [];
+    setResult(null);
     setCamera({ status: 'starting' });
   };
 
@@ -96,24 +109,66 @@ export function useScanner() {
     router.push(labelHref(id));
   };
 
+  /** Reads a photo chosen in the album, whole: it has no aiming frame. */
+  const readAlbumPhoto = async (picked: string) => {
+    let read = { text: '', photo: '' };
+    let code: string | null = null;
+    try {
+      const photo = await preparePhoto(picked);
+      // One reader failing must not hide what the other finds.
+      const codes = await readBarcodes(photo).catch(() => []);
+      code = singleCode(codes.filter((c) => c !== without.current));
+      read = await readPhoto(photo, null);
+    } catch {
+      // As in `capture`.
+    }
+    return { ...read, content: photoContent(read.text, code) };
+  };
+
+  type Read = Awaited<ReturnType<typeof capture>>;
+
+  /** Opens what a photo shows. False when it shows nothing useful. */
+  const open = ({ text, photo, content }: Read): boolean => {
+    if (photo && (closed.current || content.kind !== 'label')) removeFile(photo);
+    // Closed while reading: don't open a page over another screen.
+    if (closed.current) return true;
+    if (content.kind === 'label') openLabel(text, photo);
+    else if (content.kind === 'product') setResult({ status: 'product', code: content.code });
+    return content.kind !== 'none';
+  };
+
   const takePhoto = async () => {
     if (camera.status === 'reading' || !cameraRef.current) return;
     haptic.tap();
     setCamera({ status: 'reading' });
-    const { text, photo, content } = await capture();
-    if (photo && (closed.current || content.kind !== 'label')) removeFile(photo);
-    // Closed while reading: don't open a page over another screen.
-    if (closed.current) return;
-    if (content.kind === 'label') openLabel(text, photo);
-    else setCamera(content.kind === 'product' ? { status: 'product', code: content.code } : { status: 'error' });
+    if (!open(await capture())) setCamera({ status: 'error' });
   };
 
-  const state: ScannerState = !permission ? { status: 'loading' }
+  /** Lets the user choose a photo of the album, then reads it. */
+  const choosePhoto = async () => {
+    if (picking.current || camera.status === 'reading') return;
+    haptic.tap();
+    picking.current = true;
+    try {
+      const picked = await pickPhoto();
+      if (!picked) return;
+      setResult({ status: 'reading-album' });
+      if (!open(await readAlbumPhoto(picked))) setResult({ status: 'album-error' });
+    } catch {
+      // The photo couldn't be loaded, for example from iCloud while offline.
+      setResult({ status: 'album-error' });
+    } finally {
+      picking.current = false;
+    }
+  };
+
+  const state: ScannerState = result ? result
+    : !permission ? { status: 'loading' }
     : !permission.granted ? { status: 'no-permission', canAsk: permission.canAskAgain }
     : camera;
 
   return {
-    state, requestPermission, restart, takePhoto,
+    state, requestPermission, restart, takePhoto, choosePhoto,
     /** From a product without ingredients: back to the camera, for its list. */
     scanIngredients: (code: string) => { without.current = code; restart(); },
     /** For the camera view. */

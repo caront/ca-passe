@@ -7,10 +7,13 @@ export interface SeenCode { code: string; at: number; bounds: Rect | null }
 /** What a photo shows: an ingredient list, a barcode, or nothing the app can use. */
 export type PhotoContent = { kind: 'label' } | { kind: 'product'; code: string } | { kind: 'none' };
 
-/**
- * The barcode that was in the frame since `since`. Null when there are two different ones:
- * picking one could show another product's verdict.
- */
+/** The only barcode of a photo. Null when there are two different ones: picking one could show another product's verdict. */
+export function singleCode(codes: readonly string[]): string | null {
+  const different = new Set(codes);
+  return different.size === 1 ? codes[0] : null;
+}
+
+/** The barcode that was in the frame since `since` (see `singleCode`). */
 export function codeInFrame(seen: readonly SeenCode[], frame: Rect, since: number): string | null {
   const inside = ({ bounds: b }: SeenCode) => {
     // Unknown position: kept, as when scanning live.
@@ -19,8 +22,7 @@ export function codeInFrame(seen: readonly SeenCode[], frame: Rect, since: numbe
     const y = b.y + b.height / 2;
     return x >= frame.x && x <= frame.x + frame.width && y >= frame.y && y <= frame.y + frame.height;
   };
-  const codes = new Set(seen.filter((s) => s.at >= since && inside(s)).map((s) => s.code));
-  return codes.size === 1 ? [...codes][0] : null;
+  return singleCode(seen.filter((s) => s.at >= since && inside(s)).map((s) => s.code));
 }
 
 /**

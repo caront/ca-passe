@@ -21,7 +21,7 @@ So the name is the exact question you ask before eating something: *Can I eat th
 - **"What to check" finder**: type a food or a word from a label ("garlic", "E420") and the app suggests the right boxes.
 - **Local food database**: common foods and dishes, works offline.
 - **Packaged products** from [Open Food Facts](https://world.openfoodfacts.org): search by name or scan the barcode.
-- **Ingredient lists**: photograph the list on a label. The text is read on the phone (Apple Vision on iOS, ML Kit on Android) and judged like a product. Needs a development build: Expo Go can't read text.
+- **Ingredient lists**: photograph the list on a label, or choose a photo from the album. The text is read on the phone (Apple Vision on iOS, ML Kit on Android) and judged like a product. Needs a development build: Expo Go can't read text.
 - **History and suggestions**: recent searches, and related foods based on what you looked up. Stored only on the phone.
 - **French and English**, following the phone's language.
 

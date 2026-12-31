@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '../../i18n';
+import { canPickPhoto } from '../../services/album';
 import { canReadText } from '../../services/ocr';
 import { Icon } from '../icons';
 import { LoadingLogo } from '../LoadingLogo';
@@ -14,11 +15,11 @@ import type { useScanner } from './useScanner';
 
 const PRODUCT_CODES: BarcodeType[] = ['ean13', 'ean8', 'upc_a', 'upc_e'];
 
-type Props = Pick<ReturnType<typeof useScanner>, 'cameraRef' | 'onBarcode' | 'onReady' | 'onFailed' | 'onViewLayout' | 'onFrameLayout' | 'takePhoto'>
+type Props = Pick<ReturnType<typeof useScanner>, 'cameraRef' | 'onBarcode' | 'onReady' | 'onFailed' | 'onViewLayout' | 'onFrameLayout' | 'takePhoto' | 'choosePhoto'>
   & { status: 'starting' | 'ready' | 'reading' | 'error' };
 
-/** The camera with its aiming frame, torch, instruction and shutter. */
-export function ScannerCamera({ status, cameraRef, onBarcode, onReady, onFailed, onViewLayout, onFrameLayout, takePhoto }: Props) {
+/** The camera with its aiming frame, torch, instruction, shutter and album button. */
+export function ScannerCamera({ status, cameraRef, onBarcode, onReady, onFailed, onViewLayout, onFrameLayout, takePhoto, choosePhoto }: Props) {
   const insets = useSafeAreaInsets();
   const [torch, setTorch] = useState(false);
   const reading = status === 'reading';
@@ -58,12 +59,25 @@ export function ScannerCamera({ status, cameraRef, onBarcode, onReady, onFailed,
           {error && <Icon name="attention" size={20} color={color.ink} weight="bold" />}
           <Text style={[styles.hint, error && { color: color.ink }]} accessibilityLiveRegion="polite">{hint}</Text>
         </Animated.View>
-        <PressableScale
-          onPress={takePhoto} disabled={disabled} accessibilityRole="button" accessibilityLabel={t('scanner.capture')}
-          accessibilityState={{ disabled, busy: reading }} testID="take-photo" style={[styles.shutter, disabled && { opacity: 0.4 }]}
-        >
-          <View style={styles.shutterDot} />
-        </PressableScale>
+        <View style={styles.buttons}>
+          <View style={styles.side}>
+            {canPickPhoto && (
+              <PressableScale
+                onPress={choosePhoto} disabled={reading} accessibilityRole="button" accessibilityLabel={t('scanner.album')}
+                accessibilityState={{ disabled: reading }} hitSlop={12} testID="choose-photo" style={[styles.round, reading && { opacity: 0.4 }]}
+              >
+                <Icon name="album" size={24} color="#FFFFFF" weight="bold" />
+              </PressableScale>
+            )}
+          </View>
+          <PressableScale
+            onPress={takePhoto} disabled={disabled} accessibilityRole="button" accessibilityLabel={t('scanner.capture')}
+            accessibilityState={{ disabled, busy: reading }} testID="take-photo" style={[styles.shutter, disabled && { opacity: 0.4 }]}
+          >
+            <View style={styles.shutterDot} />
+          </PressableScale>
+          <View style={styles.side} />
+        </View>
       </View>
     </View>
   );
@@ -79,6 +93,9 @@ const styles = StyleSheet.create({
   frame: { alignSelf: 'center', marginTop: 'auto', width: '90%', height: 280, alignItems: 'center', justifyContent: 'center', borderRadius: radius.lg, borderWidth: 2, borderColor: '#FFFFFF', boxShadow: '0 0 0 2000px rgba(0,0,0,0.6)' },
   reading: { padding: 16, borderRadius: radius.pill, backgroundColor: '#FFFFFF' },
   bottom: { marginTop: 'auto', paddingHorizontal: 24, paddingTop: 16, alignItems: 'center', gap: 12 },
+  // Equal sides keep the shutter centered.
+  buttons: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' },
+  side: { flex: 1, alignItems: 'center' },
   shutter: { width: 72, height: 72, borderRadius: radius.pill, borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   shutterDot: { width: 56, height: 56, borderRadius: radius.pill, backgroundColor: '#FFFFFF' },
   // Room for two lines, so the frame doesn't move when the longer warning appears.

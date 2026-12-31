@@ -339,7 +339,12 @@
     "aimBarcode": "Fit the barcode in the frame. This version of the app can’t read ingredients.",
     "capture": "Take the photo",
     "reading": "Reading…",
-    "nothing": "No ingredient list or barcode found. Move closer and add light."
+    "nothing": "No ingredient list or barcode found. Move closer and add light.",
+    "album": "Choose a photo",
+    "albumAgain": "Choose another photo",
+    "useCamera": "Use the camera",
+    "albumErrorTitle": "Nothing found",
+    "albumErrorBody": "No ingredient list or single barcode could be read in this photo. Choose a sharp one, taken from close up, that shows only one product."
   },
   "errors": {
     "tooMany": "Too many searches. Try again in a minute.",
@@ -359,5 +364,8 @@
     "title": "Display",
     "searchBottom": "Search bar at the bottom",
     "searchBottomHint": "Easier to reach with one hand."
+  },
+  "ingredients": {
+    "trace": "May contain"
   }
 }

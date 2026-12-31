@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { shape } from './svg-rings.mjs';
 
 const ICONS = {
-  search: 'MagnifyingGlass', clear: 'XCircle', close: 'X', barcode: 'Barcode', camera: 'Camera',
+  search: 'MagnifyingGlass', clear: 'XCircle', close: 'X', barcode: 'Barcode', camera: 'Camera', album: 'Images',
   shield: 'ShieldCheck', back: 'CaretLeft', chevron: 'CaretRight', arrow: 'ArrowRight',
   ok: 'CheckCircle', no: 'XCircle', attention: 'Warning', check: 'Question',
   checked: 'CheckSquare', unchecked: 'Square', torch: 'Flashlight', add: 'PlusCircle', trash: 'Trash',

@@ -1,9 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { InfoBlock } from '../../components/verdict/InfoBlock';
+import { IngredientList } from '../../components/verdict/IngredientList';
 import { MessageScreen } from '../../components/verdict/MessageScreen';
 import { VerdictScreen } from '../../components/verdict/VerdictScreen';
-import { labelIngredients, productFromLabel } from '../../domain/label';
+import { rowsForLabel } from '../../domain/ingredientRows';
+import { productFromLabel } from '../../domain/label';
 import { verdictForLabel } from '../../domain/labelVerdict';
 import { isProfileEmpty } from '../../domain/verdict';
 import { t } from '../../i18n';
@@ -36,10 +38,11 @@ export default function LabelScreen() {
   }
 
   const product = productFromLabel(text);
-  const ingredients = labelIngredients(text);
+  const verdict = verdictForLabel(text, profile);
+  const rows = rowsForLabel(text, profile, verdict);
   return (
-    <VerdictScreen name={product.name} imageUrl={photo} largeImage verdict={verdictForLabel(text, profile)} note={t('label.note')}>
-      {ingredients !== '' && <InfoBlock icon="food" title={t('label.ingredients')} text={ingredients} />}
+    <VerdictScreen name={product.name} imageUrl={photo} largeImage verdict={verdict} note={t('label.note')}>
+      {rows.length > 0 && <IngredientList title={t('label.ingredients')} rows={rows} />}
       <InfoBlock icon="package" title={t('label.text')} text={product.ingredientsFr} />
     </VerdictScreen>
   );

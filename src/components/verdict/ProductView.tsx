@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { rowsForProduct } from '../../domain/ingredientRows';
 import { isProfileEmpty, verdictForProduct, type Product } from '../../domain/verdict';
 import { fetchProduct, shownIngredients } from '../../services/openFoodFacts';
 import { canReadText } from '../../services/ocr';
@@ -8,6 +9,7 @@ import { useProfile } from '../../state/profile';
 import { t } from '../../i18n';
 import { Button } from '../ui';
 import { goBack } from './BackButton';
+import { IngredientList } from './IngredientList';
 import { InfoBlock } from './InfoBlock';
 import { MessageScreen } from './MessageScreen';
 import { useSheet } from './sheet';
@@ -71,7 +73,9 @@ export function ProductView({ code, name, brand, preview, onScanLabel }: {
     return <MessageScreen icon="shield" title={product.name} subtitle={product.brand} imageUrl={preview ?? product.imageUrl} body={t('common.profileFirst')} action={{ label: t('common.fillProfile'), onPress: openProfile }} />;
   }
 
+  const verdict = verdictForProduct(product, profile);
   const ingredients = shownIngredients(product);
+  const rows = rowsForProduct(product, ingredients, profile, verdict);
   const readable = product.ingredientsFr.trim() !== '' || product.ingredientsEn.trim() !== '';
   return (
     <VerdictScreen
@@ -79,12 +83,13 @@ export function ProductView({ code, name, brand, preview, onScanLabel }: {
       subtitle={product.brand}
       imageUrl={product.imageUrl ?? preview}
       previewUrl={preview}
-      verdict={verdictForProduct(product, profile)}
+      verdict={verdict}
       note={t('product.note', { code: product.code })}
     >
       {!readable && canReadText && <Button {...scan} />}
       {!product.soldInCanada && <InfoBlock icon="info" title={t('product.foreignTitle')} text={t('product.foreignText')} />}
-      {ingredients !== '' && <InfoBlock icon="package" title={t('product.ingredients')} text={ingredients} />}
+      {rows.length > 0 ? <IngredientList title={t('product.ingredients')} rows={rows} />
+        : ingredients !== '' && <InfoBlock icon="package" title={t('product.ingredients')} text={ingredients} />}
     </VerdictScreen>
   );
 }
