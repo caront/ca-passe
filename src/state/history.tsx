@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { addEntry, parseHistory, type HistoryEntry } from '../domain/history';
 import { pruneLabelPhotos } from '../services/labelPhotos';
 
-const KEY = 'ca-passe/history/v1';
+const KEY = 'ca-passe/history/v2';
 
 // Distributes Omit over each union member.
 type NewEntry = HistoryEntry extends infer E ? (E extends HistoryEntry ? Omit<E, 'at'> : never) : never;

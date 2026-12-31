@@ -8,7 +8,7 @@ import { searchFoods } from './verdict';
 export interface Suggestion { id: AllergenId; why: string }
 
 /**
- * Helps fill in the profile: "ail" → Fructanes, "E420" → Sorbitol, "pain" → Blé, Gluten, Fructanes…
+ * Helps fill in the profile: "ail" → Fructans, "E420" → Sorbitol, "pain" → Wheat, Gluten, Fructans…
  * Searches each item's names, synonyms and keywords, then the food database.
  */
 export function suggestAllergens(query: string, limit = 8): Suggestion[] {
@@ -27,7 +27,7 @@ export function suggestAllergens(query: string, limit = 8): Suggestion[] {
   for (const a of ALLERGENS) {
     // "pomme de terre" (potato) is neither fructose nor sorbitol.
     if (q.includes(' ') && a.ignore.some((i) => canon(i).startsWith(q))) continue;
-    const name = Math.max(starts(a.label), starts(allergenName(a.id)), ...a.synonyms.map(starts));
+    const name = Math.max(starts(allergenName(a.id)), ...a.synonyms.map(starts));
     if (name) offer(a.id, 4 + name, allergenHint(a.id) ?? allergenName(a.id));
     for (const k of [...a.keywords, ...(a.weakKeywords ?? [])]) {
       const s = starts(k);
@@ -36,7 +36,7 @@ export function suggestAllergens(query: string, limit = 8): Suggestion[] {
   }
 
   const food = searchFoods(query, 1)[0];
-  if (food && Math.max(0, ...[food.name, food.nameEn, ...food.aliases].map(starts)) > 0) {
+  if (food && Math.max(0, ...[food.name, food.nameFr, ...food.aliases].map(starts)) > 0) {
     food.contains.forEach((id) => offer(id, 2, t('suggest.foodContains', { food: foodName(food) })));
     food.may.forEach((id) => offer(id, 1, t('suggest.foodMay', { food: foodName(food) })));
   }

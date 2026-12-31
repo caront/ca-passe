@@ -7,7 +7,7 @@ export type Group = Allergen['group'];
 
 // Texts live under `groups.<id>` in the language files.
 export const GROUPS: Record<Group, { icon: IconName; hasHint: boolean }> = {
-  allergie: { icon: 'shield', hasHint: false },
+  allergy: { icon: 'shield', hasHint: false },
   fodmap: { icon: 'leaf', hasHint: true },
   intolerance: { icon: 'sparkle', hasHint: true },
 };

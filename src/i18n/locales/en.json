@@ -12,9 +12,9 @@
     "loading": "Loading…"
   },
   "levels": {
-    "non": "No",
+    "no": "No",
     "attention": "Careful",
-    "confirmer": "Check first",
+    "check": "Check first",
     "ok": "Likely yes"
   },
   "welcome": {
@@ -105,7 +105,7 @@
     "confirm": "Erase"
   },
   "groups": {
-    "allergie": {
+    "allergy": {
       "title": "Allergies",
       "name": "Allergy",
       "aboutTitle": "Even traces count",
@@ -127,12 +127,12 @@
     }
   },
   "allergens": {
-    "arachide": {
+    "peanut": {
       "label": "Peanut",
       "hint": "groundnut, arachis",
       "about": "A legume, not a nut, although it is often processed in the same plants as tree nuts. Also called groundnut."
     },
-    "noix": {
+    "tree-nuts": {
       "label": "Tree nuts",
       "hint": "almond, cashew, hazelnut, pecan, pistachio…",
       "about": "Nuts that grow on trees. Some people react to only one or a few of them, but the app treats them all as one group."
@@ -142,37 +142,37 @@
       "hint": "tahini, seeds and oil",
       "about": "A small seed eaten whole, ground into a paste (tahini) or pressed into oil. Common on breads and in Middle Eastern and Asian dishes."
     },
-    "lait": {
+    "milk": {
       "label": "Milk",
       "hint": "butter, cheese, cream, whey…",
       "about": "The proteins in milk, mainly casein and whey. This is not lactose intolerance, which is about milk sugar: lactose-free milk still contains these proteins."
     },
-    "oeuf": {
+    "egg": {
       "label": "Egg",
       "hint": "white, yolk, albumin",
       "about": "The proteins in egg white and yolk. Egg is often used in baking, mayonnaise, fresh pasta and glazes."
     },
-    "poisson": {
+    "fish": {
       "label": "Fish",
       "hint": "salmon, tuna, anchovy…",
       "about": "The proteins in fish. A separate allergy from crustaceans and molluscs. Fish can hide in sauces, such as Worcestershire or Caesar, which often contain anchovy."
     },
-    "crustaces": {
+    "crustaceans": {
       "label": "Crustaceans",
       "hint": "shrimp, crab, lobster",
       "about": "Shellfish with legs and a jointed shell. A separate group from molluscs, though some people react to both."
     },
-    "mollusques": {
+    "molluscs": {
       "label": "Molluscs",
       "hint": "mussel, oyster, scallop, squid",
       "about": "Soft-bodied animals, most of them with a shell. Snails and squid belong to this group too. A separate group from crustaceans, though some people react to both."
     },
-    "soja": {
+    "soy": {
       "label": "Soy",
       "hint": "tofu, tamari, edamame",
       "about": "A legume eaten as tofu or soy sauce, and added to many processed foods as protein, oil or lecithin."
     },
-    "ble": {
+    "wheat": {
       "label": "Wheat",
       "hint": "flour, semolina, spelt",
       "about": "A cereal used in flour, bread, pasta and many sauces. Wheat allergy is not celiac disease, which is a reaction to gluten."
@@ -182,11 +182,11 @@
       "hint": "wheat, barley, rye, oats",
       "about": "Proteins found in wheat, barley and rye. People with celiac disease must avoid them. Oats are often in contact with these cereals."
     },
-    "moutarde": {
+    "mustard": {
       "label": "Mustard",
       "about": "The seed, its powder and the prepared condiment. Often hidden in salad dressings, marinades, spice mixes and deli meats."
     },
-    "sulfites": {
+    "sulphites": {
       "label": "Sulphites",
       "hint": "wine, dried fruit",
       "about": "Preservatives, numbered E220 to E228, that keep foods from browning. In sensitive people, especially those with asthma, they can cause breathing problems."
@@ -201,7 +201,7 @@
       "hint": "milk, yogurt, cream, fresh cheese",
       "about": "The sugar in milk. The body needs an enzyme, lactase, to digest it, and many adults make little of it. Aged cheeses contain very little lactose."
     },
-    "fructanes": {
+    "fructans": {
       "label": "Fructans",
       "hint": "wheat, rye, barley, onion, garlic",
       "about": "Chains of fructose that nobody digests: gut bacteria ferment them, which makes gas. Inulin and chicory root, added as fibre, are fructans too."
@@ -231,7 +231,7 @@
       "hint": "aged cheese, wine, canned fish, cured meats",
       "about": "A substance that builds up in foods as they age or ferment. Some people seem to break it down poorly, and may get headaches, flushing or a runny nose."
     },
-    "cafeine": {
+    "caffeine": {
       "label": "Caffeine",
       "hint": "coffee, tea, cola, guarana, energy drinks",
       "about": "A stimulant found in coffee, tea and cocoa, and added to some drinks. In sensitive people, it can disturb sleep, speed up the heart or upset digestion."
@@ -290,12 +290,12 @@
     "weakTags": {
       "gluten": "Contains gluten, possibly wheat.",
       "lactose": "Contains milk: lactose is likely.",
-      "fructanes": "Contains gluten (wheat, barley or rye): fructans are likely."
+      "fructans": "Contains gluten (wheat, barley or rye): fructans are likely."
     }
   },
   "food": {
     "notFound": "Food not found",
-    "noteNature": "Applies to the whole food. If packaged or sold in bulk, check the label and any “may contain”.",
+    "noteWhole": "Applies to the whole food. If packaged or sold in bulk, check the label and any “may contain”.",
     "noteRecipe": "Based on a typical recipe. At a restaurant, also ask whether the fryer or cooking surface is shared.",
     "usualRecipe": "Usual recipe"
   },

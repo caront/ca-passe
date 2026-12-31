@@ -34,11 +34,11 @@ export function ZoomLink({ href, hero, children, style, scaleTo, onPress }: {
   );
 }
 
-export const foodHref = (id: string): Href => ({ pathname: '/aliment/[id]', params: { id } });
+export const foodHref = (id: string): Href => ({ pathname: '/food/[id]', params: { id } });
 
 /** Photographed ingredient list, found in the history by its id. */
-export const labelHref = (id: string): Href => ({ pathname: '/produit/etiquette', params: { id } });
+export const labelHref = (id: string): Href => ({ pathname: '/product/label', params: { id } });
 
 /** Name, brand and photo are only a preview, shown while the product page loads: never used for a verdict. */
 export const productHref = (p: { code: string; name: string; brand: string; imageUrl?: string }): Href =>
-  ({ pathname: '/produit/[code]', params: { code: p.code, name: p.name, brand: p.brand, ...(p.imageUrl && { image: p.imageUrl }) } });
+  ({ pathname: '/product/[code]', params: { code: p.code, name: p.name, brand: p.brand, ...(p.imageUrl && { image: p.imageUrl }) } });

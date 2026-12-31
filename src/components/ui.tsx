@@ -14,7 +14,7 @@ export const haptic = {
   tap: () => { if (native) Haptics.selectionAsync().catch(() => {}); },
   verdict: (level: Level) => {
     if (!native) return;
-    const type = level === 'non' ? Haptics.NotificationFeedbackType.Error
+    const type = level === 'no' ? Haptics.NotificationFeedbackType.Error
       : level === 'ok' ? Haptics.NotificationFeedbackType.Success
       : Haptics.NotificationFeedbackType.Warning;
     Haptics.notificationAsync(type).catch(() => {});

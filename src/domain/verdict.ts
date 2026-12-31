@@ -5,9 +5,9 @@ import { canon, dropPhrases, includesPhrase } from './text';
 
 /**
  * Golden rule: missing information is never a "yes".
- * non > attention > confirmer > ok
+ * no > attention > check > ok
  */
-export type Level = 'non' | 'attention' | 'confirmer' | 'ok';
+export type Level = 'no' | 'attention' | 'check' | 'ok';
 
 export interface Reason {
   level: Level;
@@ -43,7 +43,7 @@ export interface Product {
   labelText?: string;
 }
 
-const RANK: Record<Level, number> = { non: 3, attention: 2, confirmer: 1, ok: 0 };
+const RANK: Record<Level, number> = { no: 3, attention: 2, check: 1, ok: 0 };
 
 export const isProfileEmpty = (p: Profile) => p.allergens.length === 0 && p.custom.length === 0;
 
@@ -68,7 +68,7 @@ function customInText(term: string, text: string): boolean {
 }
 
 function foodMatchesCustom(food: Food, term: string): boolean {
-  return [food.name, food.nameEn, ...food.aliases, ...food.families].some((s) => customInText(term, s));
+  return [food.name, food.nameFr, ...food.aliases, ...food.families].some((s) => customInText(term, s));
 }
 
 interface TermInfo {
@@ -83,11 +83,11 @@ interface TermInfo {
 /** Reads the whole database, so it runs once per term and not once per food judged. */
 function lookUp(term: string): TermInfo {
   // Whole foods the term refers to: "agrumes" → orange, citron, lime…
-  const members = FOODS.filter((f) => f.kind === 'nature' && foodMatchesCustom(f, term));
+  const members = FOODS.filter((f) => f.kind === 'whole' && foodMatchesCustom(f, term));
   return {
     known: members.length > 0,
-    names: [term, ...members.flatMap((f) => [f.name, f.nameEn, ...f.aliases])],
-    related: [...new Set(members.flatMap((f) => f.contains))].filter((id) => ALLERGEN_BY_ID[id].group === 'allergie'),
+    names: [term, ...members.flatMap((f) => [f.name, f.nameFr, ...f.aliases])],
+    related: [...new Set(members.flatMap((f) => f.contains))].filter((id) => ALLERGEN_BY_ID[id].group === 'allergy'),
   };
 }
 
@@ -111,12 +111,12 @@ export const isKnownCustom = (term: string) => termInfo(term).known;
 const customTerms = (term: string) => termInfo(term).names;
 
 /**
- * Priority allergens a term belongs to: "cajou" → noix, "saumon" → poisson.
+ * Priority allergens a term belongs to: "cajou" → tree nuts, "saumon" → fish.
  * Used to warn about pistachio when avoiding cashew (frequent contact, possible cross-reactions).
  */
 const relatedAllergens = (term: string) => termInfo(term).related;
 
-/** "cacahuète" → Arachide; "fruits de mer" → Crustacés + Mollusques. */
+/** "cacahuète" → Peanut; "fruits de mer" → Crustaceans + Molluscs. */
 export function findStandard(term: string): AllergenId[] {
   const t = canon(term);
   return ALLERGENS.filter((a) => a.synonyms.some((s) => canon(s) === t)).map((a) => a.id);
@@ -125,33 +125,33 @@ export function findStandard(term: string): AllergenId[] {
 // --- Local food database -----------------------------------------------------
 
 export function verdictForFood(food: Food, profile: Profile): Verdict {
-  const recipe = food.kind === 'recette';
+  const recipe = food.kind === 'recipe';
   const unsure = t('verdict.food.unsure');
 
   const judge = (id: AllergenId): Reason => {
     const { group } = ALLERGEN_BY_ID[id];
     const label = allergenName(id);
-    if (group !== 'allergie') {
+    if (group !== 'allergy') {
       const varies = group === 'fodmap' ? t('verdict.food.fodmapVaries') : t('verdict.food.intoleranceVaries');
-      if (food.contains.includes(id)) return { level: 'non', label, detail: recipe ? t('verdict.food.recipeSource') : t('verdict.food.richServing') };
+      if (food.contains.includes(id)) return { level: 'no', label, detail: recipe ? t('verdict.food.recipeSource') : t('verdict.food.richServing') };
       if (food.may.includes(id)) return { level: 'attention', label, detail: recipe ? t('verdict.food.recipePossible') : varies };
-      return recipe ? { level: 'confirmer', label, detail: unsure } : { level: 'ok', label, detail: t('verdict.food.lowServing') };
+      return recipe ? { level: 'check', label, detail: unsure } : { level: 'ok', label, detail: t('verdict.food.lowServing') };
     }
-    if (food.contains.includes(id)) return { level: 'non', label, detail: recipe ? t('verdict.food.inRecipe') : t('verdict.food.inFood') };
+    if (food.contains.includes(id)) return { level: 'no', label, detail: recipe ? t('verdict.food.inRecipe') : t('verdict.food.inFood') };
     if (food.may.includes(id)) return { level: 'attention', label, detail: recipe ? t('verdict.food.recipeFrequent') : t('verdict.food.contact') };
-    return recipe ? { level: 'confirmer', label, detail: unsure } : { level: 'ok', label, detail: t('verdict.food.notInFood') };
+    return recipe ? { level: 'check', label, detail: unsure } : { level: 'ok', label, detail: t('verdict.food.notInFood') };
   };
   const standard = profile.allergens.map((id) => ({ ...judge(id), id }));
 
   const custom = profile.custom.map((label): Reason => {
-    if (foodMatchesCustom(food, label)) return { level: 'non', label, detail: t('verdict.food.matchesFood') };
-    if (customTerms(label).some((x) => customInText(x, food.base) || customInText(x, food.baseEn))) return { level: 'non', label, detail: t('verdict.food.inRecipe') };
+    if (foodMatchesCustom(food, label)) return { level: 'no', label, detail: t('verdict.food.matchesFood') };
+    if (customTerms(label).some((x) => customInText(x, food.base) || customInText(x, food.baseFr))) return { level: 'no', label, detail: t('verdict.food.inRecipe') };
     const related = relatedAllergens(label).find((id) => food.contains.includes(id) || food.may.includes(id));
     if (related) return { level: 'attention', label, detail: t('verdict.sameFamily', { name: allergenName(related) }) };
-    if (recipe) return { level: 'confirmer', label, detail: unsure };
+    if (recipe) return { level: 'check', label, detail: unsure };
     return isKnownCustom(label)
       ? { level: 'ok', label, detail: t('verdict.food.notInFood') }
-      : { level: 'confirmer', label, detail: t('verdict.food.unknownTerm', { term: label }) };
+      : { level: 'check', label, detail: t('verdict.food.unknownTerm', { term: label }) };
   });
 
   return conclude([...standard, ...custom]);
@@ -183,12 +183,12 @@ export function verdictForProduct(product: Product, profile: Profile): Verdict {
     };
     const hasTag = (tags: string[]) => a.offTags.some((x) => tags.includes(x));
 
-    const intolerance = a.group !== 'allergie';
+    const intolerance = a.group !== 'allergy';
     const label = allergenName(id);
 
     const word = found(main);
-    if (hasTag(product.allergensTags)) return { level: 'non', label, detail: t('verdict.product.declared') };
-    if (word) return { level: 'non', label, detail: t(intolerance ? 'verdict.product.wordQuantity' : 'verdict.product.word', { word }) };
+    if (hasTag(product.allergensTags)) return { level: 'no', label, detail: t('verdict.product.declared') };
+    if (word) return { level: 'no', label, detail: t(intolerance ? 'verdict.product.wordQuantity' : 'verdict.product.word', { word }) };
     const weakWord = a.weakKeywords?.find((k) => includesPhrase(dropPhrases(main, a.ignore), k));
     if (weakWord) return { level: 'attention', label, detail: t('verdict.product.weakWord', { word: weakWord }) };
     // Traces don't count for an intolerance: only quantity matters.
@@ -196,24 +196,24 @@ export function verdictForProduct(product: Product, profile: Profile): Verdict {
     // Open Food Facts files wheat under "gluten" and knows nothing about intolerances.
     const weakTags = intolerance ? product.allergensTags : [...product.allergensTags, ...product.tracesTags];
     if (a.weakTags?.tags.some((x) => weakTags.includes(x))) return { level: 'attention', label, detail: t(`verdict.weakTags.${a.weakTags.detail}`) };
-    if (!readable) return { level: 'confirmer', label, detail: missing };
+    if (!readable) return { level: 'check', label, detail: missing };
     const hiddenWord = a.hidden?.find((k) => includesPhrase(dropPhrases(main, a.ignore), k));
-    if (hiddenWord) return { level: 'confirmer', label, detail: t('verdict.product.hidden', { word: hiddenWord }) };
-    if (product.labelText !== undefined) return { level: 'confirmer', label, detail: t('verdict.product.notRead') };
+    if (hiddenWord) return { level: 'check', label, detail: t('verdict.product.hidden', { word: hiddenWord }) };
+    if (product.labelText !== undefined) return { level: 'check', label, detail: t('verdict.product.notRead') };
     return { level: 'ok', label, detail: t('verdict.product.notFound') };
   };
   const standard = profile.allergens.map((id) => ({ ...judge(id), id }));
 
   const custom = profile.custom.map((label): Reason => {
     const terms = customTerms(label);
-    if (terms.some((x) => customInText(x, main) || customInText(x, product.name))) return { level: 'non', label, detail: t('verdict.product.inNameOrIngredients') };
+    if (terms.some((x) => customInText(x, main) || customInText(x, product.name))) return { level: 'no', label, detail: t('verdict.product.inNameOrIngredients') };
     if (terms.some((x) => customInText(x, traces))) return { level: 'attention', label, detail: t('verdict.product.traces') };
-    const related = relatedAllergens(label).map(judge).find((x) => x.level === 'non' || x.level === 'attention');
+    const related = relatedAllergens(label).map(judge).find((x) => x.level === 'no' || x.level === 'attention');
     if (related) return { level: 'attention', label, detail: t('verdict.sameFamily', { name: related.label }) };
-    if (!readable) return { level: 'confirmer', label, detail: missing };
-    if (!product.ingredientsFr.trim()) return { level: 'confirmer', label, detail: t('verdict.product.englishOnly') };
+    if (!readable) return { level: 'check', label, detail: missing };
+    if (!product.ingredientsFr.trim()) return { level: 'check', label, detail: t('verdict.product.englishOnly') };
     // "épices", "arômes naturels"…: a non-priority allergen doesn't have to be named.
-    return { level: 'confirmer', label, detail: t('verdict.product.mayHide') };
+    return { level: 'check', label, detail: t('verdict.product.mayHide') };
   });
 
   return conclude([...standard, ...custom]);

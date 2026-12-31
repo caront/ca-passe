@@ -39,7 +39,7 @@ export default function FoodScreen() {
     <VerdictScreen
       name={foodName(food)}
       verdict={verdictForFood(food, profile)}
-      note={food.kind === 'nature' ? t('food.noteNature') : t('food.noteRecipe')}
+      note={food.kind === 'whole' ? t('food.noteWhole') : t('food.noteRecipe')}
     >
       {foodBase(food) !== '' && <InfoBlock icon="food" title={t('food.usualRecipe')} text={foodBase(food)} />}
     </VerdictScreen>

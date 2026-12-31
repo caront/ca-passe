@@ -10,24 +10,24 @@ import { t } from '../i18n';
  * `ignore`       : phrases removed before searching ("lait de coco" is not milk).
  * `weakTags`     : Open Food Facts tags that make the item likely without proving it ("attention").
  * `weakKeywords` : ingredients with little of it, or whose effect depends heavily on quantity ("attention").
- * `hidden`       : words the item may hide behind ("épices" for garlic): "à confirmer" rather than "yes".
+ * `hidden`       : words the item may hide behind ("épices" for garlic): "check first" rather than "yes".
  *
  * FODMAP and intolerances are not allergies. Quantity matters; "may contain" warnings don't count.
  */
 export const ALLERGEN_IDS = [
-  'arachide', 'noix', 'sesame', 'lait', 'oeuf', 'poisson', 'crustaces',
-  'mollusques', 'soja', 'ble', 'gluten', 'moutarde', 'sulfites',
-  'fructose', 'lactose', 'fructanes', 'gos', 'sorbitol', 'mannitol', 'polyols',
-  'histamine', 'cafeine', 'glutamate',
+  'peanut', 'tree-nuts', 'sesame', 'milk', 'egg', 'fish', 'crustaceans',
+  'molluscs', 'soy', 'wheat', 'gluten', 'mustard', 'sulphites',
+  'fructose', 'lactose', 'fructans', 'gos', 'sorbitol', 'mannitol', 'polyols',
+  'histamine', 'caffeine', 'glutamate',
 ] as const;
 
 export type AllergenId = (typeof ALLERGEN_IDS)[number];
 
 export interface Allergen {
   id: AllergenId;
-  group: 'allergie' | 'fodmap' | 'intolerance';
-  label: string;
-  hint?: string;
+  group: 'allergy' | 'fodmap' | 'intolerance';
+  /** No examples to show under the name. */
+  noHint?: boolean;
   synonyms: string[];
   offTags: string[];
   keywords: string[];
@@ -38,16 +38,16 @@ export interface Allergen {
   hidden?: string[];
 }
 
-const BLE_KEYWORDS = [
+const WHEAT_KEYWORDS = [
   'blé', 'froment', 'wheat', 'épeautre', 'spelt', 'kamut', 'semoule', 'semolina', 'boulgour',
   'bulgur', 'couscous', 'seitan', 'triticale', 'durum', 'farro', 'chapelure', 'breadcrumbs',
 ];
-const BLE_IGNORE = [
+const WHEAT_IGNORE = [
   'blé noir', 'blé sarrasin', 'blé d inde', 'sans blé', 'wheat free',
   'semoule de maïs', 'semoule de riz', 'corn semolina',
 ];
 
-const LAIT_IGNORE = [
+const MILK_IGNORE = [
   'lait de coco', 'lait d amande', 'lait de soja', 'lait de soya', 'lait de riz', 'lait d avoine',
   'coconut milk', 'almond milk', 'soy milk', 'soya milk', 'oat milk', 'rice milk',
   'crème de coco', 'coconut cream', 'crème de sésame', 'crème de tartre', 'cream of tartar',
@@ -67,13 +67,13 @@ const FODMAP = ['fodmap'];
 
 export const ALLERGENS: readonly Allergen[] = [
   {
-    id: 'arachide', group: 'allergie', label: 'Arachide', hint: 'cacahuète, peanut',
+    id: 'peanut', group: 'allergy',
     synonyms: ['arachide', 'cacahuète', 'cacahouète', 'peanut'],
     offTags: ['en:peanuts'],
     keywords: ['arachide', 'cacahuète', 'cacahouète', 'peanut', 'groundnut'], ignore: [],
   },
   {
-    id: 'noix', group: 'allergie', label: 'Noix', hint: 'amande, cajou, noisette, pacane, pistache…',
+    id: 'tree-nuts', group: 'allergy',
     synonyms: ['noix', 'fruits à coque', 'nuts', 'tree nuts'],
     offTags: ['en:nuts'],
     keywords: [
@@ -84,13 +84,13 @@ export const ALLERGENS: readonly Allergen[] = [
     ignore: ['noix de coco', 'noix de muscade', 'noix muscade', 'noix de jambon', 'noix de veau', 'nut free'],
   },
   {
-    id: 'sesame', group: 'allergie', label: 'Sésame', hint: 'tahini, graines et huile',
+    id: 'sesame', group: 'allergy',
     synonyms: ['sésame', 'graines de sésame', 'sesame'],
     offTags: ['en:sesame-seeds'],
     keywords: ['sésame', 'sesame', 'tahini', 'tahin', 'tahina', 'gomasio'], ignore: [],
   },
   {
-    id: 'lait', group: 'allergie', label: 'Lait', hint: 'beurre, fromage, crème, lactosérum…',
+    id: 'milk', group: 'allergy',
     synonyms: ['lait', 'produits laitiers', 'lait de vache', 'milk'],
     offTags: ['en:milk'],
     keywords: [
@@ -99,10 +99,10 @@ export const ALLERGENS: readonly Allergen[] = [
       'caséine', 'casein', 'caséinate', 'caseinate', 'lactose', 'ghee', 'cheddar', 'mozzarella',
       'parmesan', 'ricotta', 'mascarpone', 'lactalbumine', 'lactoglobuline',
     ],
-    ignore: LAIT_IGNORE,
+    ignore: MILK_IGNORE,
   },
   {
-    id: 'oeuf', group: 'allergie', label: 'Œuf', hint: 'blanc, jaune, albumine',
+    id: 'egg', group: 'allergy',
     synonyms: ['œuf', 'egg'],
     offTags: ['en:eggs'],
     keywords: [
@@ -112,7 +112,7 @@ export const ALLERGENS: readonly Allergen[] = [
     ignore: ['egg free'],
   },
   {
-    id: 'poisson', group: 'allergie', label: 'Poisson', hint: 'saumon, thon, anchois…',
+    id: 'fish', group: 'allergy',
     synonyms: ['poisson', 'fish'],
     offTags: ['en:fish'],
     keywords: [
@@ -123,7 +123,7 @@ export const ALLERGENS: readonly Allergen[] = [
     ignore: [],
   },
   {
-    id: 'crustaces', group: 'allergie', label: 'Crustacés', hint: 'crevette, crabe, homard',
+    id: 'crustaceans', group: 'allergy',
     synonyms: ['crustacé', 'crustaceans', 'fruits de mer', 'shellfish'],
     offTags: ['en:crustaceans'],
     keywords: [
@@ -133,7 +133,7 @@ export const ALLERGENS: readonly Allergen[] = [
     ignore: [],
   },
   {
-    id: 'mollusques', group: 'allergie', label: 'Mollusques', hint: 'moule, huître, pétoncle, calmar',
+    id: 'molluscs', group: 'allergy',
     synonyms: ['mollusque', 'molluscs', 'mollusks', 'fruits de mer', 'shellfish'],
     offTags: ['en:molluscs'],
     // Singular "moule" is intentionally missing: it collides with "moulé" (moulded).
@@ -145,33 +145,33 @@ export const ALLERGENS: readonly Allergen[] = [
     ignore: [],
   },
   {
-    id: 'soja', group: 'allergie', label: 'Soja', hint: 'tofu, tamari, edamame',
+    id: 'soy', group: 'allergy',
     synonyms: ['soja', 'soya', 'soy'],
     offTags: ['en:soybeans'],
     keywords: ['soja', 'soya', 'soy', 'soybean', 'tofu', 'tempeh', 'edamame', 'miso', 'tamari'], ignore: ['soy free'],
   },
   {
-    id: 'ble', group: 'allergie', label: 'Blé', hint: 'farine, semoule, épeautre',
+    id: 'wheat', group: 'allergy',
     synonyms: ['blé', 'wheat', 'froment'],
     offTags: [], // OFF only has "gluten"
-    keywords: BLE_KEYWORDS, ignore: BLE_IGNORE,
+    keywords: WHEAT_KEYWORDS, ignore: WHEAT_IGNORE,
     weakTags: { tags: ['en:gluten'], detail: 'gluten' },
   },
   {
-    id: 'gluten', group: 'allergie', label: 'Gluten', hint: 'blé, orge, seigle, avoine',
+    id: 'gluten', group: 'allergy',
     synonyms: ['gluten'],
     offTags: ['en:gluten'],
-    keywords: [...BLE_KEYWORDS, 'gluten', 'orge', 'barley', 'seigle', 'rye', 'avoine', 'oat', 'malt'],
-    ignore: [...BLE_IGNORE, 'sans gluten', 'gluten free'],
+    keywords: [...WHEAT_KEYWORDS, 'gluten', 'orge', 'barley', 'seigle', 'rye', 'avoine', 'oat', 'malt'],
+    ignore: [...WHEAT_IGNORE, 'sans gluten', 'gluten free'],
   },
   {
-    id: 'moutarde', group: 'allergie', label: 'Moutarde',
+    id: 'mustard', group: 'allergy', noHint: true,
     synonyms: ['moutarde', 'mustard'],
     offTags: ['en:mustard'],
     keywords: ['moutarde', 'mustard'], ignore: [],
   },
   {
-    id: 'sulfites', group: 'allergie', label: 'Sulfites', hint: 'vin, fruits séchés',
+    id: 'sulphites', group: 'allergy',
     synonyms: ['sulfite', 'sulphite'],
     offTags: ['en:sulphur-dioxide-and-sulphites'],
     keywords: [
@@ -184,7 +184,7 @@ export const ALLERGENS: readonly Allergen[] = [
 
   // --- FODMAP ------------------------------------------------------------------
   {
-    id: 'fructose', group: 'fodmap', label: 'Fructose', hint: 'miel, pomme, poire, mangue, agave',
+    id: 'fructose', group: 'fodmap',
     synonyms: ['fructose', 'excès de fructose', ...FODMAP],
     offTags: [],
     keywords: [
@@ -195,7 +195,7 @@ export const ALLERGENS: readonly Allergen[] = [
     hidden: FRUIT_JUICE,
   },
   {
-    id: 'lactose', group: 'fodmap', label: 'Lactose', hint: 'lait, yogourt, crème, fromage frais',
+    id: 'lactose', group: 'fodmap',
     synonyms: ['lactose', 'intolérance au lactose', ...FODMAP],
     offTags: [],
     keywords: [
@@ -204,25 +204,25 @@ export const ALLERGENS: readonly Allergen[] = [
       'ricotta', 'cottage', 'mascarpone',
     ],
     // Order matters: "lait sans lactose" before "sans lactose".
-    ignore: [...LAIT_IGNORE, 'lait sans lactose', 'lactose free milk', 'sans lactose', 'lactose free', 'sans produits laitiers'],
+    ignore: [...MILK_IGNORE, 'lait sans lactose', 'lactose free milk', 'sans lactose', 'lactose free', 'sans produits laitiers'],
     weakTags: { tags: ['en:milk'], detail: 'lactose' },
   },
   {
-    id: 'fructanes', group: 'fodmap', label: 'Fructanes', hint: 'blé, seigle, orge, oignon, ail',
+    id: 'fructans', group: 'fodmap',
     synonyms: ['fructane', 'fructans', ...FODMAP],
     offTags: [],
     keywords: [
-      ...BLE_KEYWORDS, 'orge', 'barley', 'seigle', 'rye', 'oignon', 'onion', 'ail', 'garlic', 'aïoli', 'échalote', 'shallot',
+      ...WHEAT_KEYWORDS, 'orge', 'barley', 'seigle', 'rye', 'oignon', 'onion', 'ail', 'garlic', 'aïoli', 'échalote', 'shallot',
       'poireau', 'leek', 'inuline', 'inulin', 'racine de chicorée', 'chicory root', 'fructo oligosaccharide', 'oligofructose',
       'artichaut', 'artichoke', 'topinambour', 'datte',
     ],
     // Garlic-infused oil is low in fructans: they don't dissolve in fat.
-    ignore: [...BLE_IGNORE, 'huile infusée à l ail', 'huile à l ail', 'garlic infused oil', 'garlic oil'],
-    weakTags: { tags: ['en:gluten'], detail: 'fructanes' },
+    ignore: [...WHEAT_IGNORE, 'huile infusée à l ail', 'huile à l ail', 'garlic infused oil', 'garlic oil'],
+    weakTags: { tags: ['en:gluten'], detail: 'fructans' },
     hidden: ['épice', 'spice', 'assaisonnement', 'seasoning', 'aromate', 'arôme', 'flavour', 'flavor', 'bouillon', 'broth'],
   },
   {
-    id: 'gos', group: 'fodmap', label: 'GOS', hint: 'pois chiches, lentilles, haricots, cajou, pistache',
+    id: 'gos', group: 'fodmap',
     synonyms: ['gos', 'galacto oligosaccharides', 'galactooligosaccharides', 'galactanes', ...FODMAP],
     offTags: [],
     keywords: [
@@ -237,7 +237,7 @@ export const ALLERGENS: readonly Allergen[] = [
     ],
   },
   {
-    id: 'sorbitol', group: 'fodmap', label: 'Sorbitol', hint: 'pomme, poire, pêche, prune, E420',
+    id: 'sorbitol', group: 'fodmap',
     synonyms: ['sorbitol', 'e420', 'polyol', ...FODMAP],
     offTags: [],
     keywords: ['sorbitol', 'e420', ...SORBITOL_FRUITS],
@@ -245,7 +245,7 @@ export const ALLERGENS: readonly Allergen[] = [
     hidden: [...POLYOL_HIDDEN, ...FRUIT_JUICE],
   },
   {
-    id: 'mannitol', group: 'fodmap', label: 'Mannitol', hint: 'champignon, chou-fleur, céleri, E421',
+    id: 'mannitol', group: 'fodmap',
     synonyms: ['mannitol', 'e421', 'polyol', ...FODMAP],
     offTags: [],
     keywords: [
@@ -256,7 +256,7 @@ export const ALLERGENS: readonly Allergen[] = [
     hidden: POLYOL_HIDDEN,
   },
   {
-    id: 'polyols', group: 'fodmap', label: 'Autres polyols', hint: 'xylitol, maltitol, isomalt, lactitol : gommes et bonbons sans sucre',
+    id: 'polyols', group: 'fodmap',
     synonyms: ['polyol', 'xylitol', 'maltitol', 'isomalt', 'lactitol', 'sucre alcool', 'sugar alcohol', ...FODMAP],
     offTags: [],
     keywords: [
@@ -271,7 +271,7 @@ export const ALLERGENS: readonly Allergen[] = [
 
   // --- Other intolerances -----------------------------------------------------
   {
-    id: 'histamine', group: 'intolerance', label: 'Histamine', hint: 'fromages affinés, vin, poissons en conserve, charcuteries',
+    id: 'histamine', group: 'intolerance',
     synonyms: ['histamine', 'intolérance à l histamine', 'amines', 'amines biogènes', 'tyramine'],
     offTags: [],
     keywords: [
@@ -290,7 +290,7 @@ export const ALLERGENS: readonly Allergen[] = [
     hidden: ['fermenté', 'fermented', 'affiné', 'fumé', 'smoked', 'extrait de levure', 'yeast extract'],
   },
   {
-    id: 'cafeine', group: 'intolerance', label: 'Caféine', hint: 'café, thé, cola, guarana, boissons énergisantes',
+    id: 'caffeine', group: 'intolerance',
     synonyms: ['caféine', 'caffeine', 'excitant'],
     offTags: [],
     keywords: [
@@ -302,7 +302,7 @@ export const ALLERGENS: readonly Allergen[] = [
     weakKeywords: ['chocolat', 'chocolate', 'cacao', 'cocoa'],
   },
   {
-    id: 'glutamate', group: 'intolerance', label: 'Glutamate', hint: 'glutamate monosodique (E621), extrait de levure',
+    id: 'glutamate', group: 'intolerance',
     synonyms: ['glutamate', 'msg', 'glutamate monosodique', 'monosodium glutamate', 'e621'],
     offTags: [],
     keywords: [
@@ -325,4 +325,4 @@ export const ALLERGEN_BY_ID = Object.fromEntries(ALLERGENS.map((a) => [a.id, a])
 export const allergenName = (id: AllergenId) => t(`allergens.${id}.label`);
 
 /** Examples shown under the allergen name, in the app language. */
-export const allergenHint = (id: AllergenId) => (ALLERGEN_BY_ID[id].hint === undefined ? undefined : t(`allergens.${id}.hint`));
+export const allergenHint = (id: AllergenId) => (ALLERGEN_BY_ID[id].noHint ? undefined : t(`allergens.${id}.hint`));

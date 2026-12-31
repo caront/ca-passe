@@ -26,7 +26,7 @@ function Profile() {
       <Animated.ScrollView ref={scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingBottom: 48 }}>
         <ProfileHeader />
         <View style={styles.content}>
-          <GroupSection group="allergie" index={2} />
+          <GroupSection group="allergy" index={2} />
           <GroupSection group="fodmap" index={3} />
           <GroupSection group="intolerance" index={4} />
           <CustomAllergies index={5} />

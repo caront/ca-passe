@@ -9,7 +9,7 @@ import { findStandard, isKnownCustom, searchFoods, verdictForFood, verdictForPro
 const p = (allergens: AllergenId[], custom: string[] = []): Profile => ({ allergens, custom });
 const food = (name: string) => {
   const f = FOODS.find((x) => x.name === name);
-  assert.ok(f, `aliment absent : ${name}`);
+  assert.ok(f, `food not in the database: ${name}`);
   return f;
 };
 const product = (over: Partial<Product>): Product => ({
@@ -19,194 +19,194 @@ const product = (over: Partial<Product>): Product => ({
 const lvl = (name: string, prof: Profile) => verdictForFood(food(name), prof).level;
 const plvl = (over: Partial<Product>, prof: Profile) => verdictForProduct(product(over), prof).level;
 
-test('base : identifiants uniques', () => {
+test('database: unique ids', () => {
   assert.equal(new Set(FOODS.map((f) => f.id)).size, FOODS.length);
 });
 
-test('base : blé implique gluten, et contains/may ne se chevauchent pas', () => {
+test('database: wheat implies gluten, and contains/may never overlap', () => {
   for (const f of FOODS) {
-    if (f.contains.includes('ble')) assert.ok(f.contains.includes('gluten'), f.name);
-    if (f.may.includes('ble')) assert.ok(f.may.includes('gluten') || f.contains.includes('gluten'), f.name);
+    if (f.contains.includes('wheat')) assert.ok(f.contains.includes('gluten'), f.name);
+    if (f.may.includes('wheat')) assert.ok(f.may.includes('gluten') || f.contains.includes('gluten'), f.name);
     assert.deepEqual(f.may.filter((a) => f.contains.includes(a)), [], f.name);
   }
 });
 
-test('base : tout allergène lisible dans le nom ou la recette est déclaré', () => {
+test('database: every allergen readable in the name or the recipe is listed', () => {
   for (const f of FOODS) {
-    const text = canon([f.name, ...f.aliases, f.base, f.baseEn].join(' . '));
+    const text = canon([f.nameFr, ...f.aliases, f.base, f.baseFr].join(' . '));
     for (const a of ALLERGENS) {
       const word = [...a.keywords, ...(a.weakKeywords ?? [])].find((k) => includesPhrase(dropPhrases(text, a.ignore), k));
-      if (word) assert.ok(f.contains.includes(a.id) || f.may.includes(a.id), `${f.name} : « ${word} » mais ${a.id} non déclaré`);
+      if (word) assert.ok(f.contains.includes(a.id) || f.may.includes(a.id), `${f.name}: "${word}" but ${a.id} is not listed`);
     }
   }
 });
 
-test('base : chaque recette existe en français et en anglais, avec autant d’ingrédients', () => {
+test('database: every recipe exists in French and in English, with as many ingredients', () => {
   const count = (s: string) => s.split(', ').length;
   for (const f of FOODS) {
-    assert.equal(f.base === '', f.baseEn === '', f.name);
-    assert.equal(count(f.baseEn), count(f.base), f.name);
+    assert.equal(f.base === '', f.baseFr === '', f.name);
+    assert.equal(count(f.baseFr), count(f.base), f.name);
   }
 });
 
-test('allergie personnalisée : un ingrédient connu seulement en anglais est trouvé dans la recette', () => {
-  assert.equal(lvl('Pesto', p([], ['basil'])), 'non');
+test('custom allergy: an ingredient known only in English is found in the recipe', () => {
+  assert.equal(lvl('Pesto', p([], ['basil'])), 'no');
 });
 
-test('aliments : les quatre niveaux', () => {
-  assert.equal(lvl('Houmous', p(['sesame'])), 'non');
-  assert.equal(lvl('Pain', p(['sesame'])), 'attention');
-  assert.equal(lvl('Poutine', p(['arachide'])), 'confirmer');
-  assert.equal(lvl('Pomme', p(['arachide', 'lait'])), 'ok');
-  assert.equal(lvl('Noix de coco', p(['noix'])), 'ok');
+test('foods: the four levels', () => {
+  assert.equal(lvl('Hummus', p(['sesame'])), 'no');
+  assert.equal(lvl('Bread', p(['sesame'])), 'attention');
+  assert.equal(lvl('Poutine', p(['peanut'])), 'check');
+  assert.equal(lvl('Apple', p(['peanut', 'milk'])), 'ok');
+  assert.equal(lvl('Coconut', p(['tree-nuts'])), 'ok');
 });
 
-test('un plat cuisiné ne donne jamais « ok »', () => {
-  for (const f of FOODS.filter((x) => x.kind === 'recette'))
+test('a dish never gives "ok"', () => {
+  for (const f of FOODS.filter((x) => x.kind === 'recipe'))
     for (const a of ALLERGENS) assert.notEqual(verdictForFood(f, p([a.id])).level, 'ok', `${f.name}/${a.id}`);
 });
 
-test('allergies personnalisées', () => {
-  assert.equal(lvl('Kiwi', p([], ['kiwi'])), 'non');
-  assert.equal(lvl('Pomme', p([], ['kiwi'])), 'ok');
-  assert.equal(lvl('Orange', p([], ['agrumes'])), 'non');
-  assert.equal(lvl('Pomme de terre', p([], ['pomme'])), 'ok');
-  assert.equal(lvl('Houmous', p([], ['agrumes'])), 'non'); // contains lemon
-  assert.equal(lvl('Fraise', p([], ['fraises'])), 'non');
+test('custom allergies', () => {
+  assert.equal(lvl('Kiwi', p([], ['kiwi'])), 'no');
+  assert.equal(lvl('Apple', p([], ['kiwi'])), 'ok');
+  assert.equal(lvl('Orange', p([], ['agrumes'])), 'no');
+  assert.equal(lvl('Potato', p([], ['pomme'])), 'ok');
+  assert.equal(lvl('Hummus', p([], ['agrumes'])), 'no'); // contains lemon
+  assert.equal(lvl('Strawberry', p([], ['fraises'])), 'no');
   assert.equal(isKnownCustom('durian'), false);
-  assert.equal(lvl('Pomme', p([], ['durian'])), 'confirmer');
+  assert.equal(lvl('Apple', p([], ['durian'])), 'check');
 });
 
-test('synonymes', () => {
-  assert.deepEqual(findStandard('Cacahuètes'), ['arachide']);
-  assert.deepEqual(findStandard('fruits de mer'), ['crustaces', 'mollusques']);
+test('synonyms', () => {
+  assert.deepEqual(findStandard('Cacahuètes'), ['peanut']);
+  assert.deepEqual(findStandard('fruits de mer'), ['crustaceans', 'molluscs']);
   assert.deepEqual(findStandard('kiwi'), []);
 });
 
-test('produits : étiquettes, texte, traces', () => {
-  assert.equal(plvl({ allergensTags: ['en:sesame-seeds'] }, p(['sesame'])), 'non');
-  assert.equal(plvl({ ingredientsEn: 'Chickpeas, SESAME SEED PASTE (13%)' }, p(['sesame'])), 'non');
-  assert.equal(plvl({ ingredientsFr: 'Sucre, cacao. Peut contenir des traces d’arachides et de lait.' }, p(['arachide'])), 'attention');
-  assert.equal(plvl({ ingredientsFr: 'Sucre, cacao', tracesTags: ['en:nuts'] }, p(['noix'])), 'attention');
-  assert.equal(plvl({ ingredientsFr: 'Avoine', allergensTags: ['en:gluten'] }, p(['ble'])), 'attention');
-  assert.equal(plvl({ ingredientsFr: 'Tomates, sel' }, p(['lait'])), 'ok');
+test('products: tags, text, traces', () => {
+  assert.equal(plvl({ allergensTags: ['en:sesame-seeds'] }, p(['sesame'])), 'no');
+  assert.equal(plvl({ ingredientsEn: 'Chickpeas, SESAME SEED PASTE (13%)' }, p(['sesame'])), 'no');
+  assert.equal(plvl({ ingredientsFr: 'Sucre, cacao. Peut contenir des traces d’arachides et de lait.' }, p(['peanut'])), 'attention');
+  assert.equal(plvl({ ingredientsFr: 'Sucre, cacao', tracesTags: ['en:nuts'] }, p(['tree-nuts'])), 'attention');
+  assert.equal(plvl({ ingredientsFr: 'Avoine', allergensTags: ['en:gluten'] }, p(['wheat'])), 'attention');
+  assert.equal(plvl({ ingredientsFr: 'Tomates, sel' }, p(['milk'])), 'ok');
 });
 
-test('produits : faux amis', () => {
-  assert.equal(plvl({ ingredientsFr: 'Lait de coco, beurre de cacao, crème de tartre' }, p(['lait'])), 'ok');
-  assert.equal(plvl({ ingredientsFr: 'Lait de coco, lait écrémé' }, p(['lait'])), 'non');
-  assert.equal(plvl({ ingredientsFr: 'Noix de coco, muscade' }, p(['noix'])), 'ok');
+test('products: false friends', () => {
+  assert.equal(plvl({ ingredientsFr: 'Lait de coco, beurre de cacao, crème de tartre' }, p(['milk'])), 'ok');
+  assert.equal(plvl({ ingredientsFr: 'Lait de coco, lait écrémé' }, p(['milk'])), 'no');
+  assert.equal(plvl({ ingredientsFr: 'Noix de coco, muscade' }, p(['tree-nuts'])), 'ok');
   assert.equal(plvl({ ingredientsFr: 'Riz. Sans gluten.' }, p(['gluten'])), 'ok');
-  assert.equal(plvl({ ingredientsFr: 'Jaune d’œufs, sel' }, p(['oeuf'])), 'non');
-  assert.equal(plvl({ ingredientsFr: 'jambon moulé, sel' }, p(['mollusques'])), 'ok');
+  assert.equal(plvl({ ingredientsFr: 'Jaune d’œufs, sel' }, p(['egg'])), 'no');
+  assert.equal(plvl({ ingredientsFr: 'jambon moulé, sel' }, p(['molluscs'])), 'ok');
 });
 
-test('produits : information absente = jamais « ok »', () => {
-  assert.equal(plvl({}, p(['lait'])), 'confirmer');
-  assert.equal(plvl({ ingredientsOther: 'Zucker, Milch' }, p(['lait'])), 'confirmer');
-  assert.equal(plvl({ ingredientsEn: 'Sugar' }, p([], ['kiwi'])), 'confirmer');
-  assert.equal(plvl({ ingredientsFr: 'Sucre, arômes' }, p([], ['kiwi'])), 'confirmer');
-  assert.equal(plvl({ ingredientsFr: 'Purée de kiwi' }, p([], ['kiwi'])), 'non');
+test('products: missing information is never "ok"', () => {
+  assert.equal(plvl({}, p(['milk'])), 'check');
+  assert.equal(plvl({ ingredientsOther: 'Zucker, Milch' }, p(['milk'])), 'check');
+  assert.equal(plvl({ ingredientsEn: 'Sugar' }, p([], ['kiwi'])), 'check');
+  assert.equal(plvl({ ingredientsFr: 'Sucre, arômes' }, p([], ['kiwi'])), 'check');
+  assert.equal(plvl({ ingredientsFr: 'Purée de kiwi' }, p([], ['kiwi'])), 'no');
 });
 
-test('recherche : accents, pluriels, alias', () => {
-  assert.equal(searchFoods('hummus')[0]?.name, 'Houmous');
-  assert.equal(searchFoods('oeufs')[0]?.name, 'Œuf');
-  assert.equal(searchFoods('creme gla')[0]?.name, 'Crème glacée');
-  assert.equal(searchFoods('pommes')[0]?.name, 'Pomme');
+test('search: accents, plurals, aliases', () => {
+  assert.equal(searchFoods('hummus')[0]?.name, 'Hummus');
+  assert.equal(searchFoods('oeufs')[0]?.name, 'Egg');
+  assert.equal(searchFoods('creme gla')[0]?.name, 'Ice cream');
+  assert.equal(searchFoods('pommes')[0]?.name, 'Apple');
   assert.deepEqual(searchFoods('   '), []);
 });
 
-test('allergie à une seule noix : les autres noix restent « attention »', () => {
-  assert.equal(lvl('Noix de cajou', p([], ['cajou'])), 'non');
-  assert.equal(lvl('Pistache', p([], ['cajou'])), 'attention');
+test('allergy to a single nut: other nuts stay "attention"', () => {
+  assert.equal(lvl('Cashew', p([], ['cajou'])), 'no');
+  assert.equal(lvl('Pistachio', p([], ['cajou'])), 'attention');
   assert.equal(lvl('Pesto', p([], ['cajou'])), 'attention');
-  assert.equal(lvl('Morue', p([], ['saumon'])), 'attention');
+  assert.equal(lvl('Cod', p([], ['saumon'])), 'attention');
   assert.equal(plvl({ ingredientsFr: 'Sucre, noisettes' }, p([], ['cajou'])), 'attention');
 });
 
 test('foods.db: loaded and checked', () => {
   assert.ok(FOODS.length > 100);
-  const rows = (allergens: { allergen: string; level: string; source: string }[] = [], extra: { id: number; name: string; name_en: string; kind: string; base: string; base_en: string }[] = []) => ({
-    foods: [{ id: 1, name: 'Test', name_en: '', kind: 'nature', base: '', base_en: '' }, ...extra],
+  const rows = (allergens: { allergen: string; level: string; source: string }[] = [], extra: { id: number; name: string; name_fr: string; kind: string; base: string; base_fr: string }[] = []) => ({
+    foods: [{ id: 1, name: 'Test', name_fr: '', kind: 'whole', base: '', base_fr: '' }, ...extra],
     aliases: [], families: [],
     allergens: allergens.map((a) => ({ food_id: 1, ...a })),
   });
   assert.equal(parseFoods(rows())[0].id, 'test');
   assert.deepEqual(parseFoods(rows([{ allergen: 'lactose', level: 'may', source: 'fodmap' }]))[0].may, ['lactose']);
   // A typo in an id, or an id in the wrong table, must fail instead of giving a wrong verdict.
-  assert.throws(() => parseFoods(rows([{ allergen: 'arachides', level: 'contains', source: 'allergy' }])));
+  assert.throws(() => parseFoods(rows([{ allergen: 'peanuts', level: 'contains', source: 'allergy' }])));
   assert.throws(() => parseFoods(rows([{ allergen: 'lactose', level: 'contains', source: 'allergy' }])));
-  assert.throws(() => parseFoods(rows([{ allergen: 'lait', level: 'contains', source: 'fodmap' }])));
+  assert.throws(() => parseFoods(rows([{ allergen: 'milk', level: 'contains', source: 'fodmap' }])));
   assert.throws(() => parseFoods(rows([{ allergen: 'sorbitol', level: 'may', source: 'intolerance' }])));
-  assert.throws(() => parseFoods(rows([{ allergen: 'lait', level: 'maybe', source: 'allergy' }])));
-  assert.throws(() => parseFoods(rows([], [{ id: 2, name: 'test', name_en: '', kind: 'nature', base: '', base_en: '' }])));
-  assert.throws(() => parseFoods({ ...rows(), foods: [{ id: 1, name: 'Test', name_en: '', kind: 'plat', base: '', base_en: '' }] }));
+  assert.throws(() => parseFoods(rows([{ allergen: 'milk', level: 'maybe', source: 'allergy' }])));
+  assert.throws(() => parseFoods(rows([], [{ id: 2, name: 'test', name_fr: '', kind: 'whole', base: '', base_fr: '' }])));
+  assert.throws(() => parseFoods({ ...rows(), foods: [{ id: 1, name: 'Test', name_fr: '', kind: 'dish', base: '', base_fr: '' }] }));
   assert.throws(() => parseFoods({ ...rows(), aliases: [{ food_id: 9, alias: 'x' }] }));
 });
 
-test('FODMAP : aliments', () => {
-  assert.equal(lvl('Pomme', p(['fructose'])), 'non');
-  assert.equal(lvl('Pomme', p(['sorbitol'])), 'non');
+test('FODMAP: foods', () => {
+  assert.equal(lvl('Apple', p(['fructose'])), 'no');
+  assert.equal(lvl('Apple', p(['sorbitol'])), 'no');
   assert.equal(lvl('Kiwi', p(['fructose', 'sorbitol'])), 'ok');
-  assert.equal(lvl('Avocat', p(['sorbitol'])), 'attention');
-  assert.equal(lvl('Ail', p(['fructanes'])), 'non');
-  assert.equal(lvl('Pois chiche', p(['gos'])), 'non');
-  assert.equal(lvl('Champignon', p(['mannitol'])), 'non');
-  assert.equal(lvl('Lait', p(['lactose'])), 'non');
-  assert.equal(lvl('Fromage', p(['lactose'])), 'attention');
-  assert.equal(lvl('Riz', p(['fructanes', 'gos', 'lactose'])), 'ok');
+  assert.equal(lvl('Avocado', p(['sorbitol'])), 'attention');
+  assert.equal(lvl('Garlic', p(['fructans'])), 'no');
+  assert.equal(lvl('Chickpea', p(['gos'])), 'no');
+  assert.equal(lvl('Mushroom', p(['mannitol'])), 'no');
+  assert.equal(lvl('Milk', p(['lactose'])), 'no');
+  assert.equal(lvl('Cheese', p(['lactose'])), 'attention');
+  assert.equal(lvl('Rice', p(['fructans', 'gos', 'lactose'])), 'ok');
 });
 
-test('FODMAP : produits', () => {
-  assert.equal(plvl({ ingredientsFr: 'Sucre, miel' }, p(['fructose'])), 'non');
+test('FODMAP: products', () => {
+  assert.equal(plvl({ ingredientsFr: 'Sucre, miel' }, p(['fructose'])), 'no');
   assert.equal(plvl({ ingredientsFr: 'Pommes de terre, huile, sel' }, p(['fructose', 'sorbitol'])), 'ok');
   assert.equal(plvl({ ingredientsFr: 'Riz, sel' }, p(['lactose'])), 'ok');
   assert.equal(plvl({ ingredientsFr: 'Lait de coco, eau' }, p(['lactose'])), 'ok');
   assert.equal(plvl({ ingredientsFr: 'Lait sans lactose, ferments' }, p(['lactose'])), 'ok');
   assert.equal(plvl({ ingredientsFr: 'Sucre', allergensTags: ['en:milk'] }, p(['lactose'])), 'attention');
   assert.equal(plvl({ ingredientsFr: 'Sucre. Peut contenir du lait.' }, p(['lactose'])), 'ok'); // traces don't count
-  assert.equal(plvl({ ingredientsFr: 'Riz, épices' }, p(['fructanes'])), 'confirmer'); // garlic can hide there
-  assert.equal(plvl({ ingredientsEn: 'Rice, garlic powder' }, p(['fructanes'])), 'non');
-  assert.equal(plvl({ ingredientsFr: 'Huile infusée à l’ail' }, p(['fructanes'])), 'ok');
+  assert.equal(plvl({ ingredientsFr: 'Riz, épices' }, p(['fructans'])), 'check'); // garlic can hide there
+  assert.equal(plvl({ ingredientsEn: 'Rice, garlic powder' }, p(['fructans'])), 'no');
+  assert.equal(plvl({ ingredientsFr: 'Huile infusée à l’ail' }, p(['fructans'])), 'ok');
   assert.equal(plvl({ ingredientsFr: 'Haricots verts, sel' }, p(['gos'])), 'ok');
   assert.equal(plvl({ ingredientsFr: 'Sucre, lécithine de soja' }, p(['gos'])), 'ok');
-  assert.equal(plvl({ ingredientsFr: 'Sucre, sorbitol' }, p(['sorbitol'])), 'non');
-  assert.equal(plvl({ ingredientsFr: 'Sucre, édulcorant' }, p(['sorbitol', 'mannitol'])), 'confirmer');
-  assert.equal(plvl({}, p(['fructose'])), 'confirmer');
+  assert.equal(plvl({ ingredientsFr: 'Sucre, sorbitol' }, p(['sorbitol'])), 'no');
+  assert.equal(plvl({ ingredientsFr: 'Sucre, édulcorant' }, p(['sorbitol', 'mannitol'])), 'check');
+  assert.equal(plvl({}, p(['fructose'])), 'check');
 });
 
-test('FODMAP : synonymes et allergies personnalisées', () => {
+test('FODMAP: synonyms and custom allergies', () => {
   assert.deepEqual(findStandard('lactose'), ['lactose']);
   assert.deepEqual(findStandard('Polyols'), ['sorbitol', 'mannitol', 'polyols']);
   assert.deepEqual(findStandard('xylitol'), ['polyols']);
   assert.equal(findStandard('FODMAP').length, 7);
   // An apple allergy isn't a sorbitol allergy: no "same family" warning for pear.
-  assert.equal(plvl({ ingredientsFr: 'Poires, sucre' }, p([], ['pomme'])), 'confirmer');
+  assert.equal(plvl({ ingredientsFr: 'Poires, sucre' }, p([], ['pomme'])), 'check');
 });
 
-test('autres polyols et intolérances : produits', () => {
-  assert.equal(plvl({ ingredientsFr: 'Gomme de base, xylitol, arômes' }, p(['polyols'])), 'non');
-  assert.equal(plvl({ ingredientsFr: 'Maltitol, cacao' }, p(['polyols'])), 'non');
+test('other polyols and intolerances: products', () => {
+  assert.equal(plvl({ ingredientsFr: 'Gomme de base, xylitol, arômes' }, p(['polyols'])), 'no');
+  assert.equal(plvl({ ingredientsFr: 'Maltitol, cacao' }, p(['polyols'])), 'no');
   assert.equal(plvl({ ingredientsFr: 'Érythritol, cacao' }, p(['polyols'])), 'attention');
   assert.equal(plvl({ ingredientsFr: 'Sucre, cacao' }, p(['polyols'])), 'ok');
-  assert.equal(plvl({ ingredientsFr: 'Tomates, vinaigre, sucre' }, p(['histamine'])), 'non');
+  assert.equal(plvl({ ingredientsFr: 'Tomates, vinaigre, sucre' }, p(['histamine'])), 'no');
   assert.equal(plvl({ ingredientsFr: 'Tomates, sel' }, p(['histamine'])), 'attention');
-  assert.equal(plvl({ ingredientsFr: 'Riz, sel' }, p(['histamine', 'cafeine', 'glutamate'])), 'ok');
-  assert.equal(plvl({ ingredientsFr: 'Eau, sucre, caféine' }, p(['cafeine'])), 'non');
-  assert.equal(plvl({ ingredientsFr: 'Café décaféiné' }, p(['cafeine'])), 'ok');
-  assert.equal(plvl({ ingredientsFr: 'Sucre, beurre de cacao, lait' }, p(['cafeine'])), 'ok');
-  assert.equal(plvl({ ingredientsFr: 'Sucre, pâte de cacao' }, p(['cafeine'])), 'attention');
-  assert.equal(plvl({ ingredientsEn: 'Salt, monosodium glutamate' }, p(['glutamate'])), 'non');
+  assert.equal(plvl({ ingredientsFr: 'Riz, sel' }, p(['histamine', 'caffeine', 'glutamate'])), 'ok');
+  assert.equal(plvl({ ingredientsFr: 'Eau, sucre, caféine' }, p(['caffeine'])), 'no');
+  assert.equal(plvl({ ingredientsFr: 'Café décaféiné' }, p(['caffeine'])), 'ok');
+  assert.equal(plvl({ ingredientsFr: 'Sucre, beurre de cacao, lait' }, p(['caffeine'])), 'ok');
+  assert.equal(plvl({ ingredientsFr: 'Sucre, pâte de cacao' }, p(['caffeine'])), 'attention');
+  assert.equal(plvl({ ingredientsEn: 'Salt, monosodium glutamate' }, p(['glutamate'])), 'no');
   assert.equal(plvl({ ingredientsFr: 'Sel, extrait de levure' }, p(['glutamate'])), 'attention');
-  assert.equal(plvl({ ingredientsFr: 'Riz, assaisonnement' }, p(['glutamate'])), 'confirmer');
+  assert.equal(plvl({ ingredientsFr: 'Riz, assaisonnement' }, p(['glutamate'])), 'check');
   assert.equal(plvl({ ingredientsFr: 'Sucre. Peut contenir du thon.' }, p(['histamine'])), 'ok');
 });
 
-test('autres intolérances : aliments', () => {
-  assert.equal(lvl('Thon', p(['histamine'])), 'non');
-  assert.equal(lvl('Saumon', p(['histamine'])), 'attention');
-  assert.equal(lvl('Poulet', p(['histamine', 'cafeine', 'glutamate'])), 'ok');
-  assert.equal(lvl('Café', p(['cafeine'])), 'non');
-  assert.equal(lvl('Chocolat noir', p(['cafeine'])), 'attention');
+test('other intolerances: foods', () => {
+  assert.equal(lvl('Tuna', p(['histamine'])), 'no');
+  assert.equal(lvl('Salmon', p(['histamine'])), 'attention');
+  assert.equal(lvl('Chicken', p(['histamine', 'caffeine', 'glutamate'])), 'ok');
+  assert.equal(lvl('Coffee', p(['caffeine'])), 'no');
+  assert.equal(lvl('Dark chocolate', p(['caffeine'])), 'attention');
 });

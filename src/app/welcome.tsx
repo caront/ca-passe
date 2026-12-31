@@ -10,7 +10,7 @@ import { BottomAction } from '../components/welcome/BottomAction';
 import type { Level } from '../domain/verdict';
 import { t } from '../i18n';
 
-const LEVELS: Level[] = ['non', 'attention', 'confirmer', 'ok'];
+const LEVELS: Level[] = ['no', 'attention', 'check', 'ok'];
 /** Texts live under `welcome.<key>` in the language files. */
 const POINTS: { key: 'search' | 'scan' | 'answer' | 'label' | 'privacy'; icon: IconName; tone: string }[] = [
   { key: 'search', icon: 'search', tone: palette.blue },

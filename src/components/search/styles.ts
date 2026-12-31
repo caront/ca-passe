@@ -18,4 +18,4 @@ export const list = StyleSheet.create({
 });
 
 /** Icon for a food from the local database. */
-export const foodIcon = (kind: 'nature' | 'recette') => (kind === 'recette' ? 'food' : 'leaf');
+export const foodIcon = (kind: 'whole' | 'recipe') => (kind === 'recipe' ? 'food' : 'leaf');

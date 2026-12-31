@@ -26,7 +26,7 @@ export function useHomeSearch() {
     const q = text.trim();
     if (!q) return;
     if (isBarcode(q)) {
-      router.push({ pathname: '/produit/[code]', params: { code: q.replace(/\s/g, '') } });
+      router.push({ pathname: '/product/[code]', params: { code: q.replace(/\s/g, '') } });
       return;
     }
     record({ kind: 'query', text: q });

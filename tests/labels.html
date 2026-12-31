@@ -22,19 +22,19 @@
 [
   { "name": "Cookies (fr + en)",
     "text": "INGRÉDIENTS : Farine de blé enrichie, sucre, huile de palme, œufs entiers liquides, lait écrémé en poudre, noisettes, lécithine de soja, sel, arômes.\nPEUT CONTENIR : ARACHIDES, SÉSAME.\n\nINGREDIENTS: Enriched wheat flour, sugar, palm oil, liquid whole eggs, skim milk powder, hazelnuts, soy lecithin, salt, flavour.\nMAY CONTAIN: PEANUTS, SESAME.",
-    "expected": { "oeuf": "non", "lait": "non", "noix": "non", "arachide": "attention", "sesame": "attention", "moutarde": "confirmer" } },
+    "expected": { "egg": "no", "milk": "no", "tree-nuts": "no", "peanut": "attention", "sesame": "attention", "mustard": "check" } },
   { "name": "Plain rice crackers",
     "text": "INGRÉDIENTS : Riz, huile de tournesol, sel.\n\nINGREDIENTS: Rice, sunflower oil, salt.",
-    "expected": { "lait": "confirmer", "arachide": "confirmer", "gluten": "confirmer" } },
+    "expected": { "milk": "check", "peanut": "check", "gluten": "check" } },
   { "name": "Traces only",
     "text": "INGREDIENTS: Sugar, cocoa butter, cocoa mass, vanilla.\nMAY CONTAIN: MILK, ALMONDS, PEANUTS.",
-    "expected": { "lait": "attention", "noix": "attention", "arachide": "attention", "oeuf": "confirmer" } },
+    "expected": { "milk": "attention", "tree-nuts": "attention", "peanut": "attention", "egg": "check" } },
   { "name": "Words cut in two",
     "text": "Ingrédients : sucre, sirop de glucose, noi-\nsettes, beurre de cacao, poudre de lac-\ntosérum, sel.",
-    "expected": { "noix": "non", "lait": "non", "arachide": "confirmer" } },
+    "expected": { "tree-nuts": "no", "milk": "no", "peanut": "check" } },
   { "name": "No periods",
     "text": "PEUT CONTENIR ARACHIDES\nINGRÉDIENTS EAU, FÈVES DE SOJA, GRAINES DE MOUTARDE, VINAIGRE\nCONTIENT SOJA, MOUTARDE",
-    "expected": { "soja": "non", "moutarde": "non", "arachide": "attention", "lait": "confirmer" } },
+    "expected": { "soy": "no", "mustard": "no", "peanut": "attention", "milk": "check" } },
   { "name": "Not a list",
     "text": "Biscuits au chocolat\n250 g",
     "expected": {} }
@@ -42,7 +42,7 @@
 </script>
 <script>
   const labels = JSON.parse(document.getElementById('data').textContent);
-  const levels = {"ok": "Likely yes", "attention": "Careful", "confirmer": "Check first", "non": "No"};
+  const levels = {"ok": "Likely yes", "attention": "Careful", "check": "Check first", "no": "No"};
   const label = document.getElementById('label');
   const size = document.getElementById('size');
   const setSize = () => { label.style.fontSize = size.value + 'px'; };

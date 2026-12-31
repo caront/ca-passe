@@ -14,7 +14,7 @@ export function ReasonList({ reasons }: { reasons: Reason[] }) {
         // A custom allergy has no description: its row does nothing.
         <Pressable
           key={r.label} disabled={!id} testID={id && `about-${id}`}
-          onPress={() => { haptic.tap(); router.push({ pathname: '/allergene/[id]', params: { id: id! } }); }}
+          onPress={() => { haptic.tap(); router.push({ pathname: '/allergen/[id]', params: { id: id! } }); }}
           accessibilityRole={id ? 'button' : undefined} accessibilityHint={id && t('allergenInfo.open')}
           style={({ pressed }) => [styles.reason, i > 0 && styles.divider, pressed && { opacity: 0.5 }]}
         >
@@ -36,7 +36,6 @@ const styles = StyleSheet.create({
   reason: { flexDirection: 'row', gap: 12, paddingVertical: 14, alignItems: 'flex-start' },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.line },
   dot: { width: 34, height: 34, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  info: { height: 34, justifyContent: 'center' },
   label: { fontSize: 17, fontWeight: '700', color: color.ink },
   detail: { fontSize: 15, lineHeight: 21, color: color.soft, marginTop: 2 },
 });

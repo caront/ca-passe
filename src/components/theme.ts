@@ -22,9 +22,9 @@ export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };
 export const shadow = { boxShadow: '0 6px 20px rgba(76, 52, 120, 0.10)' } as const;
 
 export const LEVELS: Record<Level, { bg: string; fg: string; icon: IconName }> = {
-  non: { bg: palette.cotton, fg: color.ink, icon: 'non' },
+  no: { bg: palette.cotton, fg: color.ink, icon: 'no' },
   attention: { bg: palette.oak, fg: color.ink, icon: 'attention' },
-  confirmer: { bg: palette.periwinkle, fg: color.ink, icon: 'confirmer' },
+  check: { bg: palette.periwinkle, fg: color.ink, icon: 'check' },
   ok: { bg: palette.mint, fg: color.ink, icon: 'ok' },
 };
 

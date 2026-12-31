@@ -4,7 +4,8 @@ import { ALLERGEN_IDS, type AllergenId } from '../domain/allergens';
 import { canon } from '../domain/text';
 import { findStandard, isProfileEmpty, type Profile } from '../domain/verdict';
 
-const KEY = 'ca-passe/profile/v1';
+// v2: allergen ids in English. Change the version with the ids: an unknown id is dropped, and the allergy with it.
+const KEY = 'ca-passe/profile/v2';
 const EMPTY: Profile = { allergens: [], custom: [] };
 
 function parse(raw: string | null): Profile {
@@ -92,7 +93,7 @@ export function DraftProfileProvider({ children }: { children: ReactNode }) {
 
 export function useProfile(): ProfileStore {
   const store = useContext(Context);
-  if (!store) throw new Error('useProfile doit être utilisé dans <ProfileProvider>');
+  if (!store) throw new Error('useProfile must be used inside <ProfileProvider>');
   return store;
 }
 

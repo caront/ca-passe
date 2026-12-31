@@ -10,32 +10,32 @@ const level = (text: string, allergens: AllergenId[], custom: string[] = []) =>
   verdictForProduct(productFromLabel(text), { allergens, custom }).level;
 
 test('a scanned label never gives "ok": a word can be missing or misread', () => {
-  for (const a of ALLERGENS) assert.equal(level('Ingrédients : eau, sel, riz.', [a.id]), 'confirmer', a.id);
-  assert.equal(level('Ingrédients : eau, sel, riz.', [], ['kiwi']), 'confirmer');
+  for (const a of ALLERGENS) assert.equal(level('Ingrédients : eau, sel, riz.', [a.id]), 'check', a.id);
+  assert.equal(level('Ingrédients : eau, sel, riz.', [], ['kiwi']), 'check');
 });
 
 test('a scanned label is read in French and in English', () => {
-  assert.equal(level('INGRÉDIENTS : Sucre, lait écrémé en\npoudre, sel.', ['lait']), 'non');
-  assert.equal(level('INGREDIENTS: Sugar, skim milk\npowder, salt.', ['lait']), 'non');
-  assert.equal(level('Ingrédients : sucre, sel. Peut contenir : arachides.', ['arachide']), 'attention');
-  assert.equal(level('Ingrédients : lait de\ncoco, sel.', ['lait']), 'confirmer');
+  assert.equal(level('INGRÉDIENTS : Sucre, lait écrémé en\npoudre, sel.', ['milk']), 'no');
+  assert.equal(level('INGREDIENTS: Sugar, skim milk\npowder, salt.', ['milk']), 'no');
+  assert.equal(level('Ingrédients : sucre, sel. Peut contenir : arachides.', ['peanut']), 'attention');
+  assert.equal(level('Ingrédients : lait de\ncoco, sel.', ['milk']), 'check');
 });
 
 test('a word cut at the end of a line is found, in one piece or two', () => {
-  assert.equal(level('Ingrédients : sucre, noi-\nsettes, sel', ['noix']), 'non');
-  assert.equal(level('Ingredients: sugar, tree-\nnuts, salt', ['noix']), 'non');
+  assert.equal(level('Ingrédients : sucre, noi-\nsettes, sel', ['tree-nuts']), 'no');
+  assert.equal(level('Ingredients: sugar, tree-\nnuts, salt', ['tree-nuts']), 'no');
   assert.equal(productFromLabel('sucre, noi-\nsettes').ingredientsFr, 'sucre, noisettes');
 });
 
 test('a missed period does not turn an ingredient into a trace', () => {
-  assert.equal(level('PEUT CONTENIR ARACHIDES\nINGREDIENTS: SUGAR, MILK', ['lait']), 'non');
-  assert.equal(level('MAY CONTAIN PEANUTS\nCONTAINS: MILK', ['lait']), 'non');
-  assert.equal(level('MAY CONTAIN PEANUTS\nCONTAINS: MILK', ['arachide']), 'attention');
+  assert.equal(level('PEUT CONTENIR ARACHIDES\nINGREDIENTS: SUGAR, MILK', ['milk']), 'no');
+  assert.equal(level('MAY CONTAIN PEANUTS\nCONTAINS: MILK', ['milk']), 'no');
+  assert.equal(level('MAY CONTAIN PEANUTS\nCONTAINS: MILK', ['peanut']), 'attention');
 });
 
 test('"œuf" survives the usual misreadings', () => {
-  for (const w of ['ŒUFS', 'CUFS', 'OUFS', 'CEUFS', 'OEUFS', '0EUFS']) assert.equal(level(`CONTIENT : BLÉ, ${w}, LAIT.`, ['oeuf']), 'non', w);
-  for (const w of ['bœuf', 'boeuf', 'BCUF']) assert.equal(level(`Ingrédients : ${w}, sel, eau.`, ['oeuf']), 'confirmer', w);
+  for (const w of ['ŒUFS', 'CUFS', 'OUFS', 'CEUFS', 'OEUFS', '0EUFS']) assert.equal(level(`CONTIENT : BLÉ, ${w}, LAIT.`, ['egg']), 'no', w);
+  for (const w of ['bœuf', 'boeuf', 'BCUF']) assert.equal(level(`Ingrédients : ${w}, sel, eau.`, ['egg']), 'check', w);
 });
 
 test('only a text that looks like an ingredient list is accepted', () => {

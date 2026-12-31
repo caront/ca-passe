@@ -32,34 +32,35 @@ test('device language picks the locale, unknown falls back to English', () => {
 });
 
 test('verdict reasons follow the locale', () => {
-  const houmous = FOODS.find((f) => f.name === 'Houmous')!;
+  const hummus = FOODS.find((f) => f.name === 'Hummus')!;
   const profile = { allergens: ['sesame' as const], custom: [] };
-  assert.equal(verdictForFood(houmous, profile).reasons[0].label, 'Sésame');
+  assert.equal(verdictForFood(hummus, profile).reasons[0].label, 'Sésame');
   setLocale('en');
-  const r = verdictForFood(houmous, profile).reasons[0];
+  const r = verdictForFood(hummus, profile).reasons[0];
   assert.equal(r.label, 'Sesame');
   assert.equal(r.detail, 'In the usual recipe.');
 });
 
-test('every food has an English name', () => {
-  for (const f of FOODS) assert.ok(f.nameEn.trim(), `${f.name} has no English name`);
+test('every food has a French name', () => {
+  for (const f of FOODS) assert.ok(f.nameFr.trim(), `${f.name} has no French name`);
 });
 
 test('food names follow the locale, search understands both languages', () => {
   const names = (q: string) => searchFoods(q).map((f) => f.name);
-  const pomme = FOODS.find((f) => f.name === 'Pomme')!;
-  assert.equal(foodName(pomme), 'Pomme');
-  assert.equal(names('eggplant')[0], 'Aubergine');
-  assert.equal(names('pomme')[0], 'Pomme');
+  const apple = FOODS.find((f) => f.name === 'Apple')!;
+  assert.equal(foodName(apple), 'Pomme');
+  assert.equal(names('eggplant')[0], 'Eggplant');
+  assert.equal(names('aubergine')[0], 'Eggplant');
+  assert.equal(names('pomme')[0], 'Apple');
   setLocale('en');
-  assert.equal(foodName(pomme), 'Apple');
-  assert.equal(names('apple')[0], 'Pomme');
-  assert.equal(names('pomme')[0], 'Pomme');
-  assert.equal(names('houmous')[0], 'Houmous');
-  assert.equal(names('shepherd')[0], 'Pâté chinois');
+  assert.equal(foodName(apple), 'Apple');
+  assert.equal(names('apple')[0], 'Apple');
+  assert.equal(names('pomme')[0], 'Apple');
+  assert.equal(names('houmous')[0], 'Hummus');
+  assert.equal(names('shepherd')[0], "Shepherd's pie");
 });
 
 test('an English custom allergy matches the food', () => {
-  const pomme = FOODS.find((f) => f.name === 'Pomme')!;
-  assert.equal(verdictForFood(pomme, { allergens: [], custom: ['apple'] }).level, 'non');
+  const apple = FOODS.find((f) => f.name === 'Apple')!;
+  assert.equal(verdictForFood(apple, { allergens: [], custom: ['apple'] }).level, 'no');
 });

@@ -44,7 +44,7 @@ function Setup({ onDone }: { onDone: (profile: Profile) => void }) {
         <Finder />
         {/* Right under the search that adds them, so the new one is seen. */}
         {profile.custom.length > 0 && <CustomAllergies index={0} listOnly />}
-        <GroupSection group="allergie" index={1} namesOnly />
+        <GroupSection group="allergy" index={1} namesOnly />
         <GroupSection group="fodmap" index={2} />
         {/* The search can check these too: without them here, that choice would be out of sight. */}
         <GroupSection group="intolerance" index={3} />

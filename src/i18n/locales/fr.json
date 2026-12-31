@@ -12,9 +12,9 @@
     "loading": "Chargement…"
   },
   "levels": {
-    "non": "Non",
+    "no": "Non",
     "attention": "Attention",
-    "confirmer": "À confirmer",
+    "check": "À confirmer",
     "ok": "A priori, oui"
   },
   "welcome": {
@@ -105,7 +105,7 @@
     "confirm": "Effacer"
   },
   "groups": {
-    "allergie": {
+    "allergy": {
       "title": "Allergies",
       "name": "Allergie",
       "aboutTitle": "Même les traces comptent",
@@ -127,12 +127,12 @@
     }
   },
   "allergens": {
-    "arachide": {
+    "peanut": {
       "label": "Arachide",
       "hint": "cacahuète, peanut",
       "about": "Une légumineuse, pas une noix, même si elle est souvent transformée dans les mêmes usines que les noix. Aussi appelée cacahuète."
     },
-    "noix": {
+    "tree-nuts": {
       "label": "Noix",
       "hint": "amande, cajou, noisette, pacane, pistache…",
       "about": "Les noix qui poussent dans les arbres. Certaines personnes réagissent à une seule ou à quelques-unes, mais l’app les traite toutes comme un seul groupe."
@@ -142,37 +142,37 @@
       "hint": "tahini, graines et huile",
       "about": "Une petite graine mangée entière, moulue en pâte (tahini) ou pressée en huile. Fréquente sur les pains et dans les plats du Moyen-Orient et d’Asie."
     },
-    "lait": {
+    "milk": {
       "label": "Lait",
       "hint": "beurre, fromage, crème, lactosérum…",
       "about": "Les protéines du lait, surtout la caséine et le lactosérum. Ce n’est pas l’intolérance au lactose, qui concerne le sucre du lait : un lait sans lactose contient encore ces protéines."
     },
-    "oeuf": {
+    "egg": {
       "label": "Œuf",
       "hint": "blanc, jaune, albumine",
       "about": "Les protéines du blanc et du jaune d’œuf. L’œuf est souvent utilisé dans les pâtisseries, la mayonnaise, les pâtes fraîches et les dorures."
     },
-    "poisson": {
+    "fish": {
       "label": "Poisson",
       "hint": "saumon, thon, anchois…",
       "about": "Les protéines du poisson. Une allergie distincte de celle aux crustacés et aux mollusques. Le poisson peut se cacher dans des sauces, comme la Worcestershire ou la César, qui contiennent souvent des anchois."
     },
-    "crustaces": {
+    "crustaceans": {
       "label": "Crustacés",
       "hint": "crevette, crabe, homard",
       "about": "Des fruits de mer à pattes et à carapace articulée. Un groupe distinct des mollusques, même si certaines personnes réagissent aux deux."
     },
-    "mollusques": {
+    "molluscs": {
       "label": "Mollusques",
       "hint": "moule, huître, pétoncle, calmar",
       "about": "Des animaux à corps mou, souvent dans une coquille. L’escargot et le calmar en font partie aussi. Un groupe distinct des crustacés, même si certaines personnes réagissent aux deux."
     },
-    "soja": {
+    "soy": {
       "label": "Soja",
       "hint": "tofu, tamari, edamame",
       "about": "Une légumineuse mangée en tofu ou en sauce soja, et ajoutée à beaucoup d’aliments transformés sous forme de protéines, d’huile ou de lécithine."
     },
-    "ble": {
+    "wheat": {
       "label": "Blé",
       "hint": "farine, semoule, épeautre",
       "about": "Une céréale présente dans la farine, le pain, les pâtes et beaucoup de sauces. L’allergie au blé n’est pas la maladie cœliaque, qui est une réaction au gluten."
@@ -182,11 +182,11 @@
       "hint": "blé, orge, seigle, avoine",
       "about": "Des protéines du blé, de l’orge et du seigle. Les personnes atteintes de la maladie cœliaque doivent les éviter. L’avoine est souvent en contact avec ces céréales."
     },
-    "moutarde": {
+    "mustard": {
       "label": "Moutarde",
       "about": "La graine, sa poudre et le condiment préparé. Souvent cachée dans les vinaigrettes, les marinades, les mélanges d’épices et les charcuteries."
     },
-    "sulfites": {
+    "sulphites": {
       "label": "Sulfites",
       "hint": "vin, fruits séchés",
       "about": "Des agents de conservation, numérotés de E220 à E228, qui empêchent les aliments de brunir. Chez les personnes sensibles, surtout asthmatiques, ils peuvent causer des problèmes respiratoires."
@@ -201,7 +201,7 @@
       "hint": "lait, yogourt, crème, fromage frais",
       "about": "Le sucre du lait. Le corps a besoin d’une enzyme, la lactase, pour le digérer, et beaucoup d’adultes en produisent peu. Les fromages affinés en contiennent très peu."
     },
-    "fructanes": {
+    "fructans": {
       "label": "Fructanes",
       "hint": "blé, seigle, orge, oignon, ail",
       "about": "Des chaînes de fructose que personne ne digère : les bactéries de l’intestin les fermentent, ce qui produit des gaz. L’inuline et la racine de chicorée, ajoutées comme fibres, en sont aussi."
@@ -231,7 +231,7 @@
       "hint": "fromages affinés, vin, poissons en conserve, charcuteries",
       "about": "Une substance qui s’accumule dans les aliments quand ils vieillissent ou fermentent. Certaines personnes semblent mal l’éliminer et peuvent avoir des maux de tête, des rougeurs ou le nez qui coule."
     },
-    "cafeine": {
+    "caffeine": {
       "label": "Caféine",
       "hint": "café, thé, cola, guarana, boissons énergisantes",
       "about": "Un stimulant présent dans le café, le thé et le cacao, et ajouté à certaines boissons. Chez les personnes sensibles, il peut nuire au sommeil, accélérer le cœur ou déranger la digestion."
@@ -290,12 +290,12 @@
     "weakTags": {
       "gluten": "Contient du gluten, possiblement du blé.",
       "lactose": "Contient du lait : du lactose est probable.",
-      "fructanes": "Contient du gluten (blé, orge ou seigle) : des fructanes sont probables."
+      "fructans": "Contient du gluten (blé, orge ou seigle) : des fructanes sont probables."
     }
   },
   "food": {
     "notFound": "Aliment introuvable",
-    "noteNature": "Valable pour l’aliment nature. S’il est emballé ou en vrac, vérifie l’étiquette et les « peut contenir ».",
+    "noteWhole": "Valable pour l’aliment nature. S’il est emballé ou en vrac, vérifie l’étiquette et les « peut contenir ».",
     "noteRecipe": "Basé sur une recette type. Au restaurant, demande aussi si la friteuse ou la surface de cuisson est partagée.",
     "usualRecipe": "Recette habituelle"
   },

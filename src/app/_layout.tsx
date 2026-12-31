@@ -41,9 +41,9 @@ function Screens() {
       <Stack.Protected guard={!needed} redirectTo="welcome">
         <Stack.Screen name="index" />
         <Stack.Screen name="allergies" />
-        <Stack.Screen name="aliment/[id]" />
-        <Stack.Screen name="produit/[code]" />
-        <Stack.Screen name="produit/etiquette" />
+        <Stack.Screen name="food/[id]" />
+        <Stack.Screen name="product/[code]" />
+        <Stack.Screen name="product/label" />
         <Stack.Screen
           name="scanner"
           options={{
@@ -55,7 +55,7 @@ function Screens() {
           }}
         />
         <Stack.Screen
-          name="allergene/[id]"
+          name="allergen/[id]"
           options={{ presentation: 'formSheet', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 24, contentStyle: { backgroundColor: color.card } }}
         />
       </Stack.Protected>

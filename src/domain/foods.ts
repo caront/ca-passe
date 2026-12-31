@@ -8,8 +8,8 @@ import { ALLERGEN_BY_ID, type Allergen, type AllergenId } from './allergens';
  * read it with the same queries (`FOOD_QUERIES`) and hand the rows to `loadFoods`, which checks them.
  * This module stays pure: no expo-sqlite here, so Node tests can use it.
  *
- * - `nature`  : whole food, single ingredient. Can answer "a priori, oui".
- * - `recette` : dish or processed product. Recipes vary, so never "yes": at best "à confirmer".
+ * - `whole`  : whole food, single ingredient. Can answer "likely yes".
+ * - `recipe` : dish or processed product. Recipes vary, so never "yes": at best "check first".
  *
  * `food_allergens` rows: `level` is `contains` (present in the usual recipe, or high at a usual serving)
  * or `may` (common depending on recipe or brand, or depends on the serving). `source` says which table
@@ -19,31 +19,31 @@ import { ALLERGEN_BY_ID, type Allergen, type AllergenId } from './allergens';
  */
 export interface Food {
   id: string;
-  /** French name, also the id's source. */
+  /** English name, also the id's source: ids are saved in the history. */
   name: string;
-  /** English name; the French one when the database has none. */
-  nameEn: string;
+  /** French name; the English one when the database has none. */
+  nameFr: string;
   aliases: string[];
-  kind: 'nature' | 'recette';
+  kind: 'whole' | 'recipe';
   /** Families used by custom allergies ("agrumes", "légumineuses"…). */
   families: string[];
   /** Present in the usual recipe, or high at a usual serving (FODMAP, intolerances). */
   contains: AllergenId[];
   /** Common depending on recipe or brand, or depends on the serving (FODMAP, intolerances). */
   may: AllergenId[];
-  /** Usual ingredients in French and English: matching custom allergies reads both. Display: `foodBase`. */
+  /** Usual ingredients in English and French: matching custom allergies reads both. Display: `foodBase`. */
   base: string;
-  baseEn: string;
+  baseFr: string;
 }
 
 export const FOODS_SCHEMA = `
 CREATE TABLE foods (
   id INTEGER PRIMARY KEY,
   name TEXT NOT NULL UNIQUE,
-  name_en TEXT NOT NULL DEFAULT '',
-  kind TEXT NOT NULL CHECK (kind IN ('nature', 'recette')),
+  name_fr TEXT NOT NULL DEFAULT '',
+  kind TEXT NOT NULL CHECK (kind IN ('whole', 'recipe')),
   base TEXT NOT NULL DEFAULT '',
-  base_en TEXT NOT NULL DEFAULT ''
+  base_fr TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE food_aliases (
   food_id INTEGER NOT NULL REFERENCES foods (id),
@@ -62,7 +62,7 @@ CREATE TABLE food_allergens (
 `;
 
 export interface FoodRows {
-  foods: { id: number; name: string; name_en: string; kind: string; base: string; base_en: string }[];
+  foods: { id: number; name: string; name_fr: string; kind: string; base: string; base_fr: string }[];
   aliases: { food_id: number; alias: string }[];
   families: { food_id: number; family: string }[];
   allergens: { food_id: number; allergen: string; level: string; source: string }[];
@@ -70,15 +70,15 @@ export interface FoodRows {
 
 /** One query per table; `rowid` keeps the order in which rows were written. */
 export const FOOD_QUERIES: Record<keyof FoodRows, string> = {
-  foods: 'SELECT id, name, name_en, kind, base, base_en FROM foods ORDER BY id',
+  foods: 'SELECT id, name, name_fr, kind, base, base_fr FROM foods ORDER BY id',
   aliases: 'SELECT food_id, alias FROM food_aliases ORDER BY rowid',
   families: 'SELECT food_id, family FROM food_families ORDER BY rowid',
   allergens: 'SELECT food_id, allergen, level, source FROM food_allergens ORDER BY rowid',
 };
 
-const GROUP_OF_SOURCE: Record<string, Allergen['group']> = { allergy: 'allergie', fodmap: 'fodmap', intolerance: 'intolerance' };
-// Allergies first, then FODMAP, then other intolerances: the order reasons are listed in.
-const SOURCE_ORDER = ['allergy', 'fodmap', 'intolerance'];
+// Same names as the allergen groups. Allergies first, then FODMAP, then other intolerances: the order reasons are listed in.
+const SOURCE_ORDER: Allergen['group'][] = ['allergy', 'fodmap', 'intolerance'];
+const rank = (source: string) => SOURCE_ORDER.findIndex((g) => g === source);
 
 const slug = (s: string) =>
   s.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -90,11 +90,11 @@ export function parseFoods(rows: FoodRows): Food[] {
   const seen = new Set<string>();
   const foods = rows.foods.map((r) => {
     if (!r.name?.trim()) throw new Error(`foods.db: food ${r.id} has no name`);
-    if (r.kind !== 'nature' && r.kind !== 'recette') throw new Error(`foods.db: "${r.name}".kind must be "nature" or "recette"`);
+    if (r.kind !== 'whole' && r.kind !== 'recipe') throw new Error(`foods.db: "${r.name}".kind must be "whole" or "recipe"`);
     const id = slug(r.name);
     if (seen.has(id)) throw new Error(`foods.db: "${r.name}" is listed twice`);
     seen.add(id);
-    const food: Food = { id, name: r.name, nameEn: r.name_en?.trim() || r.name, kind: r.kind, aliases: [], families: [], contains: [], may: [], base: r.base ?? '', baseEn: r.base_en ?? '' };
+    const food: Food = { id, name: r.name, nameFr: r.name_fr?.trim() || r.name, kind: r.kind, aliases: [], families: [], contains: [], may: [], base: r.base ?? '', baseFr: r.base_fr ?? '' };
     byRow.set(r.id, food);
     return food;
   });
@@ -105,11 +105,11 @@ export function parseFoods(rows: FoodRows): Food[] {
   };
   rows.aliases.forEach((r) => owner(r.food_id, 'food_aliases').aliases.push(r.alias));
   rows.families.forEach((r) => owner(r.food_id, 'food_families').families.push(r.family));
-  const allergens = [...rows.allergens].sort((a, b) => SOURCE_ORDER.indexOf(a.source) - SOURCE_ORDER.indexOf(b.source));
+  const allergens = [...rows.allergens].sort((a, b) => rank(a.source) - rank(b.source));
   allergens.forEach((r) => {
     const f = owner(r.food_id, 'food_allergens');
     const a = ALLERGEN_BY_ID[r.allergen as AllergenId];
-    const group = GROUP_OF_SOURCE[r.source];
+    const group = SOURCE_ORDER.find((g) => g === r.source);
     if (!a || a.group !== group) throw new Error(`foods.db: "${f.name}" lists "${r.allergen}" as ${r.source}, which is not a known ${group ?? r.source} id`);
     if (r.level !== 'contains' && r.level !== 'may') throw new Error(`foods.db: "${f.name}".${r.allergen} level must be "contains" or "may"`);
     f[r.level].push(a.id);
@@ -118,13 +118,13 @@ export function parseFoods(rows: FoodRows): Food[] {
 }
 
 /** Name in the app's language. Search accepts both languages: see `foodNames`. */
-export const foodName = (food: Food) => (i18n.locale === 'en' ? food.nameEn : food.name);
+export const foodName = (food: Food) => (i18n.locale === 'en' ? food.name : food.nameFr);
 
 /** Usual recipe in the app's language; empty when there is none. */
-export const foodBase = (food: Food) => (i18n.locale === 'en' ? food.baseEn : food.base);
+export const foodBase = (food: Food) => (i18n.locale === 'en' ? food.base : food.baseFr);
 
 /** French and English names, displayed one first. */
-export const foodNames = (food: Food) => (i18n.locale === 'en' ? [food.nameEn, food.name] : [food.name, food.nameEn]);
+export const foodNames = (food: Food) => (i18n.locale === 'en' ? [food.name, food.nameFr] : [food.nameFr, food.name]);
 
 // Filled once by `loadFoods`, before any screen renders (see `src/state/foods.tsx`).
 const foods: Food[] = [];

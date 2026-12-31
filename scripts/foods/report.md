@@ -7,19 +7,19 @@ Data © Open Food Facts contributors (ODbL v1.0) and Wikidata (CC0). The databas
 - 211 foods, 177 linked to Open Food Facts.
 - Open Food Facts confirms 55 allergens already in the seed.
 - 148 foods changed by the sources.
-- Without an Open Food Facts entry (seed only): Graines de lin, Mélange du randonneur, Bagel, Croissant, Granola, Barre tendre, Smoked meat, Fish and chips, Poutine, Pâté chinois, Tourtière, Pizza, Hamburger, Salade César, Pad thaï, Sushi, Ramen, Riz frit, Rouleau impérial, Rouleau de printemps, Shawarma, Tacos, Poulet au beurre, Quiche, Soupe aux pois, Fèves au lard, Chili, Muffin, Beigne, Pouding chômeur, Tarte au sucre, Halva, Baklava, Croustilles.
+- Without an Open Food Facts entry (seed only): Flaxseeds, Trail mix, Bagel, Croissant, Granola, Granola bar, Smoked meat, Fish and chips, Poutine, Shepherd's pie, Tourtière, Pizza, Hamburger, Caesar salad, Pad thai, Sushi, Ramen, Fried rice, Egg roll, Spring roll, Shawarma, Tacos, Butter chicken, Quiche, Pea soup, Baked beans, Chili, Muffin, Doughnut, Pouding chômeur, Sugar pie, Halva, Baklava, Potato chips.
 
 ## Changes from the sources
 
-### Pomme (`en:apple`)
+### Apple (`en:apple`)
 
 - added aliases (Open Food Facts): "apple"
 
-### Poire (`en:pear`)
+### Pear (`en:pear`)
 
 - added aliases (Open Food Facts): "pear"
 
-### Banane (`en:banana`)
+### Banana (`en:banana`)
 
 - added aliases (Open Food Facts): "banana"
 
@@ -27,488 +27,488 @@ Data © Open Food Facts contributors (ODbL v1.0) and Wikidata (CC0). The databas
 
 - added aliases (Open Food Facts): "kiwifruit"
 
-### Mangue (`en:mango`)
+### Mango (`en:mango`)
 
 - added aliases (Open Food Facts): "mango"
 
-### Ananas (`en:pineapple`)
+### Pineapple (`en:pineapple`)
 
 - added aliases (Open Food Facts): "pineapple"
 
-### Papaye (`en:papaya`)
+### Papaya (`en:papaya`)
 
 - added aliases (Open Food Facts): "papaya"
 
-### Avocat (`en:avocado`)
+### Avocado (`en:avocado`)
 
-- added family `légume`: Open Food Facts `en:vegetable`
+- added family `vegetable`: Open Food Facts `en:vegetable`
 - added aliases (Open Food Facts): "avocado"
 
-### Fraise (`en:strawberry`)
+### Strawberry (`en:strawberry`)
 
 - added aliases (Open Food Facts): "strawberry"
 
-### Framboise (`en:raspberry`)
+### Raspberry (`en:raspberry`)
 
 - added aliases (Open Food Facts): "raspberry"
 
-### Bleuet (`en:blueberry`)
+### Blueberry (`en:blueberry`)
 
 - added aliases (Open Food Facts): "blueberry"
 
-### Mûre (`en:blackberry`)
+### Blackberry (`en:blackberry`)
 
 - added aliases (Open Food Facts): "blackberry"
 
-### Raisin (`en:grape`)
+### Grape (`en:grape`)
 
-- added family `petit fruit`: Open Food Facts `en:berries`
+- added family `berry`: Open Food Facts `en:berries`
 - added aliases (Open Food Facts): "grape"
 
-### Pêche (`en:peach`)
+### Peach (`en:peach`)
 
 - added aliases (Open Food Facts): "peach"
 
-### Abricot (`en:apricot`)
+### Apricot (`en:apricot`)
 
 - added aliases (Open Food Facts): "apricot"
 
-### Cerise (`en:cherry`)
+### Cherry (`en:cherry`)
 
 - added aliases (Open Food Facts): "cherry"
 
-### Prune (`en:plum`)
+### Plum (`en:plum`)
 
 - added aliases (Open Food Facts): "plum"
 
-### Citron (`en:lemon`)
+### Lemon (`en:lemon`)
 
 - added aliases (Open Food Facts): "lemon"
 
-### Pamplemousse (`en:grapefruit`)
+### Grapefruit (`en:grapefruit`)
 
 - added aliases (Open Food Facts): "grapefruit"
 
-### Melon d'eau (`en:watermelon`)
+### Watermelon (`en:watermelon`)
 
 - added aliases (Open Food Facts): "watermelon"
 
-### Figue fraîche (`en:fig`)
+### Fresh fig (`en:fig`)
 
 - added aliases (Open Food Facts): "fig"
 
-### Grenade (`en:pomegranate`)
+### Pomegranate (`en:pomegranate`)
 
 - added aliases (Open Food Facts): "pomegranate"
 
-### Litchi (`en:lychee`)
+### Lychee (`en:lychee`)
 
 - added aliases (Open Food Facts): "lychee"
 
-### Fruits séchés (`en:dried-fruit`)
+### Dried fruit (`en:dried-fruit`)
 
 - added family `fruit`: Open Food Facts `en:fruit`
 - added aliases (Open Food Facts): "dried fruit"
 
-### Tomate (`en:tomato`)
+### Tomato (`en:tomato`)
 
 - added aliases (Open Food Facts): "tomato"
 
-### Pomme de terre (`en:potato`)
+### Potato (`en:potato`)
 
 - added aliases (Open Food Facts): "potato"
 
-### Poivron (`en:bell-pepper`)
+### Bell pepper (`en:bell-pepper`)
 
 - added aliases (Open Food Facts): "bell pepper"
 
-### Piment fort (`en:hot-chili-peppers`)
+### Hot pepper (`en:hot-chili-peppers`)
 
 - added aliases (Open Food Facts): "hot chili peppers"
 
-### Carotte (`en:carrot`)
+### Carrot (`en:carrot`)
 
 - added aliases (Open Food Facts): "carrot"
 
-### Céleri (`en:celery`)
+### Celery (`en:celery`)
 
 - added aliases (Open Food Facts): "celery"
 
-### Concombre (`en:cucumber`)
+### Cucumber (`en:cucumber`)
 
 - added aliases (Open Food Facts): "cucumber"
 
-### Courge (`en:pumpkin`)
+### Squash (`en:pumpkin`)
 
 - added aliases (Open Food Facts): "pumpkin"
 
-### Brocoli (`en:broccoli`)
+### Broccoli (`en:broccoli`)
 
 - added aliases (Open Food Facts): "broccoli"
 
-### Chou-fleur (`en:cauliflower`)
+### Cauliflower (`en:cauliflower`)
 
 - added aliases (Open Food Facts): "cauliflower"
 
-### Chou (`en:cabbage`)
+### Cabbage (`en:cabbage`)
 
 - added aliases (Open Food Facts): "cabbage"
 
-### Laitue (`en:lettuce`)
+### Lettuce (`en:lettuce`)
 
 - added aliases (Open Food Facts): "lettuce"
 
-### Épinard (`en:spinach`)
+### Spinach (`en:spinach`)
 
 - added aliases (Open Food Facts): "spinach"
 
-### Betterave (`en:beetroot`)
+### Beet (`en:beetroot`)
 
 - added aliases (Open Food Facts): "beetroot"
 
-### Asperge (`en:asparagus`)
+### Asparagus (`en:asparagus`)
 
 - added aliases (Open Food Facts): "asparagus"
 
-### Oignon (`en:onion`)
+### Onion (`en:onion`)
 
 - added aliases (Open Food Facts): "onion"
 
-### Ail (`en:garlic`)
+### Garlic (`en:garlic`)
 
 - added aliases (Open Food Facts): "garlic"
 
-### Échalote (`en:shallot`)
+### Shallot (`en:shallot`)
 
 - added aliases (Open Food Facts): "shallot"
 
-### Poireau (`en:leek`)
+### Leek (`en:leek`)
 
 - added aliases (Open Food Facts): "leek"
 
-### Patate douce (`en:sweet-potato`)
+### Sweet potato (`en:sweet-potato`)
 
 - added aliases (Open Food Facts): "sweet potato"
 
-### Champignon (`en:mushroom`)
+### Mushroom (`en:mushroom`)
 
 - added aliases (Open Food Facts): "mushroom"
 
-### Persil (`en:parsley`)
+### Parsley (`en:parsley`)
 
-- added family `légume`: Open Food Facts `en:vegetable`
+- added family `vegetable`: Open Food Facts `en:vegetable`
 - added aliases (Open Food Facts): "parsley"
 
-### Basilic (`en:basil`)
+### Basil (`en:basil`)
 
 - added aliases (Open Food Facts): "basil"
 
-### Coriandre (`en:coriander`)
+### Cilantro (`en:coriander`)
 
 - added aliases (Open Food Facts): "coriander"
 
-### Menthe (`en:mint`)
+### Mint (`en:mint`)
 
 - added aliases (Open Food Facts): "mint"
 
-### Gingembre (`en:ginger`)
+### Ginger (`en:ginger`)
 
 - added aliases (Open Food Facts): "ginger"
 
-### Cannelle (`en:cinnamon`)
+### Cinnamon (`en:cinnamon`)
 
 - added aliases (Open Food Facts): "cinnamon"
 
-### Curcuma (`en:turmeric`)
+### Turmeric (`en:turmeric`)
 
 - added aliases (Open Food Facts): "turmeric"
 
-### Poivre (`en:pepper`)
+### Black pepper (`en:pepper`)
 
-- added family `graine`: Open Food Facts `en:seed`
+- added family `nut or seed`: Open Food Facts `en:seed`
 - added aliases (Open Food Facts): "pepper"
 
-### Noix de muscade (`en:nutmeg`)
+### Nutmeg (`en:nutmeg`)
 
 - added aliases (Open Food Facts): "nutmeg"
 
-### Pois chiche (`en:chickpea`)
+### Chickpea (`en:chickpea`)
 
-- added family `légume`: Open Food Facts `en:vegetable`
+- added family `vegetable`: Open Food Facts `en:vegetable`
 - added aliases (Open Food Facts): "chickpea"
 
-### Lentille (`en:lentils`)
+### Lentil (`en:lentils`)
 
-- added family `légume`: Open Food Facts `en:vegetable`
+- added family `vegetable`: Open Food Facts `en:vegetable`
 - added aliases (Open Food Facts): "lentilles", "lentils"
 
-### Haricot rouge (`en:red-bean`)
+### Kidney bean (`en:red-bean`)
 
-- added family `légume`: Open Food Facts `en:vegetable`
+- added family `vegetable`: Open Food Facts `en:vegetable`
 - added aliases (Open Food Facts): "red bean"
 
-### Haricot vert (`en:green-bean`)
+### Green bean (`en:green-bean`)
 
 - added aliases (Open Food Facts): "green bean"
 
-### Petit pois (`en:pea`)
+### Green pea (`en:pea`)
 
 - added aliases (Open Food Facts): "pois", "pea"
 
 ### Edamame (`en:edamame`)
 
-- added family `légume`: Open Food Facts `en:vegetable`
+- added family `vegetable`: Open Food Facts `en:vegetable`
 
-### Lait de soja (`en:soy-milk`)
+### Soy milk (`en:soy-milk`)
 
 - added aliases (Open Food Facts): "boisson au soja", "soy milk"
 
-### Arachide (`en:peanut`)
+### Peanut (`en:peanut`)
 
 - added aliases (Open Food Facts): "arachides"
 
-### Beurre d'arachide (`en:peanut-butter`)
+### Peanut butter (`en:peanut-butter`)
 
 - added aliases (Open Food Facts): "peanut butter"
 
-### Amande (`en:almond`)
+### Almond (`en:almond`)
 
-- added family `fruit à noyau`: Wikidata Q184357 (Prunus)
+- added family `stone fruit`: Wikidata Q184357 (Prunus)
 - added aliases (Open Food Facts): "almond"
 
-### Noix de cajou (`en:cashew-nuts`)
+### Cashew (`en:cashew-nuts`)
 
 - added aliases (Open Food Facts): "cashew nuts"
 
-### Noisette (`en:hazelnut`)
+### Hazelnut (`en:hazelnut`)
 
 - added aliases (Open Food Facts): "hazelnut"
 
-### Noix de Grenoble (`en:walnut`)
+### Walnut (`en:walnut`)
 
 - added aliases (Open Food Facts): "noix", "walnut"
 
-### Pacane (`en:pecan-nut`)
+### Pecan (`en:pecan-nut`)
 
 - added aliases (Open Food Facts): "pecan nut"
 
-### Pistache (`en:pistachio-nuts`)
+### Pistachio (`en:pistachio-nuts`)
 
 - added aliases (Open Food Facts): "pistachio nuts"
 
-### Noix de macadamia (`en:macadamia-nut`)
+### Macadamia nut (`en:macadamia-nut`)
 
 - added aliases (Open Food Facts): "macadamia nut"
 
-### Noix du Brésil (`en:brazil-nut`)
+### Brazil nut (`en:brazil-nut`)
 
 - added aliases (Open Food Facts): "brazil nut"
 
-### Pignon (`en:pine-nuts`)
+### Pine nut (`en:pine-nuts`)
 
 - added aliases (Open Food Facts): "pine nuts"
 
-### Lait d'amande (`en:almond-milk`)
+### Almond milk (`en:almond-milk`)
 
 - added aliases (Open Food Facts): "almond milk"
 
-### Graines de sésame (`en:sesame-seeds`)
+### Sesame seeds (`en:sesame-seeds`)
 
 - added aliases (Open Food Facts): "graine de sésame", "sesame seeds"
 
-### Graines de tournesol (`en:sunflower-seed`)
+### Sunflower seeds (`en:sunflower-seed`)
 
 - added aliases (Open Food Facts): "sunflower seed"
 
-### Graines de citrouille (`en:pumpkin-seed`)
+### Pumpkin seeds (`en:pumpkin-seed`)
 
-- added family `cucurbitacée`: Wikidata Q3056521 (Cucurbitaceae)
+- added family `cucurbit`: Wikidata Q3056521 (Cucurbitaceae)
 - added aliases (Open Food Facts): "graine de courge", "pumpkin seed"
 
-### Graines de chia (`en:chia-seed`)
+### Chia seeds (`en:chia-seed`)
 
 - added aliases (Open Food Facts): "graine de chia", "chia seed"
 
-### Lait (`en:milk`)
+### Milk (`en:milk`)
 
 - added aliases (Open Food Facts): "milk"
 
-### Beurre (`en:butter`)
+### Butter (`en:butter`)
 
 - added aliases (Open Food Facts): "butter"
 
-### Crème (`en:cream`)
+### Cream (`en:cream`)
 
 - added aliases (Open Food Facts): "cream"
 
-### Fromage (`en:cheese`)
+### Cheese (`en:cheese`)
 
 - added aliases (Open Food Facts): "cheese"
 
-### Yogourt (`en:yogurt`)
+### Yogurt (`en:yogurt`)
 
 - added aliases (Open Food Facts): "yogurt"
 
-### Œuf (`en:egg`)
+### Egg (`en:egg`)
 
 - added aliases (Open Food Facts): "egg"
 
-### Crème glacée (`en:ice-cream`)
+### Ice cream (`en:ice-cream`)
 
 - added aliases (Open Food Facts): "ice cream"
 
-### Riz (`en:rice`)
+### Rice (`en:rice`)
 
 - added aliases (Open Food Facts): "rice"
 
-### Sarrasin (`en:buckwheat`)
+### Buckwheat (`en:buckwheat`)
 
 - added aliases (Open Food Facts): "buckwheat"
 
-### Avoine (`en:oat`)
+### Oats (`en:oat`)
 
 - added aliases (Open Food Facts): "oat"
 
-### Orge (`en:barley`)
+### Barley (`en:barley`)
 
 - added aliases (Open Food Facts): "barley"
 
-### Seigle (`en:rye`)
+### Rye (`en:rye`)
 
 - added aliases (Open Food Facts): "rye"
 
-### Farine de blé (`en:wheat-flour`)
+### Wheat flour (`en:wheat-flour`)
 
 - added aliases (Open Food Facts): "wheat flour"
 
-### Épeautre (`en:spelt`)
+### Spelt (`en:spelt`)
 
 - added aliases (Open Food Facts): "spelt"
 
-### Boulgour (`en:bulgur`)
+### Bulgur (`en:bulgur`)
 
 - added aliases (Open Food Facts): "boulghour", "bulgur"
 
 ### Seitan (`en:seitan`)
 
-- added family `céréale`: Open Food Facts `en:cereal`
+- added family `cereal`: Open Food Facts `en:cereal`
 
-### Pâtes (`en:pasta`)
+### Pasta (`en:pasta`)
 
 - added aliases (Open Food Facts): "pâtes alimentaires", "pasta"
 
-### Pain (`en:bread`)
+### Bread (`en:bread`)
 
 - added aliases (Open Food Facts): "bread"
 
-### Poulet (`en:chicken`)
+### Chicken (`en:chicken`)
 
 - added aliases (Open Food Facts): "chicken"
 
-### Dinde (`en:turkey`)
+### Turkey (`en:turkey`)
 
 - added aliases (Open Food Facts): "turkey"
 
-### Canard (`en:duck`)
+### Duck (`en:duck`)
 
 - added aliases (Open Food Facts): "duck"
 
-### Bœuf (`en:beef`)
+### Beef (`en:beef`)
 
 - added aliases (Open Food Facts): "beef"
 
-### Porc (`en:pork`)
+### Pork (`en:pork`)
 
 - added aliases (Open Food Facts): "pork"
 
-### Agneau (`en:lamb`)
+### Lamb (`en:lamb`)
 
 - added aliases (Open Food Facts): "lamb"
 
-### Veau (`en:veal`)
+### Veal (`en:veal`)
 
 - added aliases (Open Food Facts): "veal"
 
-### Jambon (`en:ham`)
+### Ham (`en:ham`)
 
-- added family `viande`: Open Food Facts `en:meat`
+- added family `meat`: Open Food Facts `en:meat`
 - added aliases (Open Food Facts): "ham"
 
 ### Bacon (`en:bacon`)
 
-- added family `viande`: Open Food Facts `en:meat`
+- added family `meat`: Open Food Facts `en:meat`
 
-### Saucisse (`en:sausage`)
+### Sausage (`en:sausage`)
 
-- added family `viande`: Open Food Facts `en:meat`
+- added family `meat`: Open Food Facts `en:meat`
 - added aliases (Open Food Facts): "sausage"
 
-### Saumon (`en:salmon`)
+### Salmon (`en:salmon`)
 
 - added aliases (Open Food Facts): "salmon"
 
-### Thon (`en:tuna`)
+### Tuna (`en:tuna`)
 
 - added aliases (Open Food Facts): "tuna"
 
-### Morue (`en:cod`)
+### Cod (`en:cod`)
 
 - added aliases (Open Food Facts): "cod"
 
-### Truite (`en:trout`)
+### Trout (`en:trout`)
 
 - added aliases (Open Food Facts): "trout"
 
-### Anchois (`en:anchovy`)
+### Anchovy (`en:anchovy`)
 
 - added aliases (Open Food Facts): "anchovy"
 
-### Crevette (`en:shrimp`)
+### Shrimp (`en:shrimp`)
 
 - added aliases (Open Food Facts): "shrimp"
 
-### Crabe (`en:crab`)
+### Crab (`en:crab`)
 
 - added aliases (Open Food Facts): "crab"
 
-### Homard (`en:lobster`)
+### Lobster (`en:lobster`)
 
 - added aliases (Open Food Facts): "lobster"
 
-### Moules (`en:mussel`)
+### Mussels (`en:mussel`)
 
 - added aliases (Open Food Facts): "moule", "mussel"
 
-### Huître (`en:oyster`)
+### Oyster (`en:oyster`)
 
 - added aliases (Open Food Facts): "oyster"
 
-### Pétoncle (`en:scallop`)
+### Scallop (`en:scallop`)
 
 - ignored alias "noix de saint-jacques": reads as the nut allergen "noix"; a scallop is not a nut
 - added aliases (Open Food Facts): "scallop"
 
-### Calmar (`en:squid`)
+### Squid (`en:squid`)
 
 - added aliases (Open Food Facts): "squid"
 
-### Goberge à saveur de crabe (`en:surimi`)
+### Imitation crab (`en:surimi`)
 
-- added family `poisson`: Open Food Facts `en:fish`
+- added family `fish`: Open Food Facts `en:fish`
 
-### Moutarde (`en:mustard`)
+### Mustard (`en:mustard`)
 
 - added aliases (Open Food Facts): "mustard"
 
-### Sauce soja (`en:soy-sauce`)
+### Soy sauce (`en:soy-sauce`)
 
 - added aliases (Open Food Facts): "sauce au soja"
 
-### Sauce de poisson (`en:fish-sauce`)
+### Fish sauce (`en:fish-sauce`)
 
 - added aliases (Open Food Facts): "sauce poisson", "fish sauce"
 
-### Sauce Worcestershire (`en:worcestershire-sauce`)
+### Worcestershire sauce (`en:worcestershire-sauce`)
 
 - added aliases (Open Food Facts): "worcestershire sauce"
 
@@ -516,105 +516,105 @@ Data © Open Food Facts contributors (ODbL v1.0) and Wikidata (CC0). The databas
 
 - added aliases (Open Food Facts): "sauce pesto"
 
-### Vinaigre balsamique (`en:balsamic-vinegar`)
+### Balsamic vinegar (`en:balsamic-vinegar`)
 
 - added aliases (Open Food Facts): "balsamic vinegar"
 
-### Sauce BBQ (`en:barbecue-sauce`)
+### Barbecue sauce (`en:barbecue-sauce`)
 
 - added aliases (Open Food Facts): "barbecue sauce"
 
-### Bouillon (`en:broth`)
+### Broth (`en:broth`)
 
 - added aliases (Open Food Facts): "broth"
 
-### Sauce tomate (`en:tomato-sauce`)
+### Tomato sauce (`en:tomato-sauce`)
 
 - added aliases (Open Food Facts): "tomato sauce"
 
-### Huile d'olive (`en:olive-oil`)
+### Olive oil (`en:olive-oil`)
 
 - added aliases (Open Food Facts): "olive oil"
 
-### Huile de canola (`en:canola-oil`)
+### Canola oil (`en:canola-oil`)
 
 - added aliases (Open Food Facts): "canola oil"
 
-### Huile d'arachide (`en:peanut-oil`)
+### Peanut oil (`en:peanut-oil`)
 
-- added family `légumineuse`: Wikidata Q265878 (Fabaceae)
+- added family `legume`: Wikidata Q265878 (Fabaceae)
 - added aliases (Open Food Facts): "peanut oil"
 
-### Huile de sésame (`en:sesame-oil`)
+### Sesame oil (`en:sesame-oil`)
 
 - added aliases (Open Food Facts): "sesame oil"
 
-### Miel (`en:honey`)
+### Honey (`en:honey`)
 
 - added aliases (Open Food Facts): "honey"
 
-### Sirop d'érable (`en:maple-syrup`)
+### Maple syrup (`en:maple-syrup`)
 
 - added aliases (Open Food Facts): "maple syrup"
 
-### Sucre (`en:sugar`)
+### Sugar (`en:sugar`)
 
 - added aliases (Open Food Facts): "sugar"
 
-### Sel (`en:salt`)
+### Salt (`en:salt`)
 
 - added aliases (Open Food Facts): "salt"
 
-### Lasagne (`en:lasagne`)
+### Lasagna (`en:lasagne`)
 
 - added aliases (Open Food Facts): "lasagnes"
 
-### Frites (`en:french-fries`)
+### Fries (`en:french-fries`)
 
 - added aliases (Open Food Facts): "French fries"
 
-### Gâteau (`en:cake`)
+### Cake (`en:cake`)
 
 - added aliases (Open Food Facts): "gâteaux", "cake"
 
-### Chocolat au lait (`en:milk-chocolate`)
+### Milk chocolate (`en:milk-chocolate`)
 
 - added aliases (Open Food Facts): "milk chocolate"
 
-### Chocolat noir (`en:dark-chocolate`)
+### Dark chocolate (`en:dark-chocolate`)
 
 - added aliases (Open Food Facts): "dark chocolate"
 
-### Tartinade aux noisettes (`en:hazelnut-spread`)
+### Hazelnut spread (`en:hazelnut-spread`)
 
 - added aliases (Open Food Facts): "pâte à tartiner aux noisettes", "hazelnut spread"
 
 ### Popcorn (`en:popcorn`)
 
-- added family `céréale`: Open Food Facts `en:cereal`
+- added family `cereal`: Open Food Facts `en:cereal`
 
-### Vin (`en:wine`)
+### Wine (`en:wine`)
 
 - added aliases (Open Food Facts): "wine"
 
-### Bière (`en:beer`)
+### Beer (`en:beer`)
 
 - added aliases (Open Food Facts): "beer"
 
-### Jus d’orange (`en:orange-juice`)
+### Orange juice (`en:orange-juice`)
 
 - added family `fruit`: Open Food Facts `en:fruit`
-- added family `agrume`: Open Food Facts `en:citrus-fruit`
+- added family `citrus`: Open Food Facts `en:citrus-fruit`
 - added aliases (Open Food Facts): "orange juice"
 
-### Café (`en:coffee`)
+### Coffee (`en:coffee`)
 
 - added aliases (Open Food Facts): "coffee"
 
-### Thé (`en:tea`)
+### Tea (`en:tea`)
 
 - added aliases (Open Food Facts): "tea"
 
-### Eau (`en:water`)
+### Water (`en:water`)
 
 - added aliases (Open Food Facts): "water"

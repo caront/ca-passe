@@ -8,11 +8,11 @@ const id = (name: string) => FOODS.find((f) => f.name === name)!.id;
 const food = (name: string, at = 1): HistoryEntry => ({ kind: 'food', id: id(name), at });
 const names = (h: HistoryEntry[]) => suggestFoods(h).map((f) => f.name);
 
-test('historique : plus récent en tête, sans doublon, borné', () => {
+test('history: newest first, no duplicate, capped', () => {
   let h: HistoryEntry[] = [];
-  h = addEntry(h, food('Pomme', 1));
+  h = addEntry(h, food('Apple', 1));
   h = addEntry(h, { kind: 'query', text: 'Nutella', at: 2 });
-  h = addEntry(h, food('Pomme', 3));
+  h = addEntry(h, food('Apple', 3));
   assert.deepEqual(h.map((e) => e.at), [3, 2]);
   h = addEntry(h, { kind: 'query', text: ' nutella ', at: 4 }); // same search, different case
   assert.equal(h.length, 2);
@@ -21,23 +21,23 @@ test('historique : plus récent en tête, sans doublon, borné', () => {
   assert.equal(h.length, HISTORY_MAX);
 });
 
-test('historique : stockage abîmé ou ancien', () => {
+test('history: damaged or old stored data', () => {
   assert.deepEqual(parseHistory(null), []);
   assert.deepEqual(parseHistory({}), []);
-  const h = parseHistory([food('Pomme'), { kind: 'food', id: 'disparu', at: 1 }, { kind: 'query', text: 3, at: 1 }, 'x']);
+  const h = parseHistory([food('Apple'), { kind: 'food', id: 'gone', at: 1 }, { kind: 'query', text: 3, at: 1 }, 'x']);
   assert.equal(h.length, 1);
 });
 
-test('suggestions : proches de ce qui a été cherché, jamais déjà vu', () => {
-  const houmous = names([food('Houmous')]);
-  assert.ok(houmous.includes('Falafel') || houmous.includes('Pois chiche'), houmous.join());
-  assert.ok(!houmous.includes('Houmous'));
+test('suggestions: close to what was searched, never already seen', () => {
+  const hummus = names([food('Hummus')]);
+  assert.ok(hummus.includes('Falafel') || hummus.includes('Chickpea'), hummus.join());
+  assert.ok(!hummus.includes('Hummus'));
 
-  const mangue = names([food('Mangue')]);
-  assert.ok(mangue.some((n) => ['Ananas', 'Papaye', 'Banane', 'Kiwi'].includes(n)), mangue.join());
+  const mango = names([food('Mango')]);
+  assert.ok(mango.some((n) => ['Pineapple', 'Papaya', 'Banana', 'Kiwi'].includes(n)), mango.join());
 
   // A packaged product or a query helps too: "gruau" is another name for oats.
-  assert.ok(names([{ kind: 'product', code: '1', name: 'Gruau rapide', brand: '', at: 1 }]).includes('Avoine'));
+  assert.ok(names([{ kind: 'product', code: '1', name: 'Gruau rapide', brand: '', at: 1 }]).includes('Oats'));
   assert.deepEqual(names([]), []);
 });
 
