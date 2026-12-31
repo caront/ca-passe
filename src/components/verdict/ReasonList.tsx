@@ -25,7 +25,6 @@ export function ReasonList({ reasons }: { reasons: Reason[] }) {
             <Text style={styles.label}>{r.label}</Text>
             <Text style={styles.detail}>{r.detail}</Text>
           </View>
-          {id && <View style={styles.info}><Icon name="info" size={20} color={color.soft} /></View>}
         </Pressable>
       ))}
     </View>
