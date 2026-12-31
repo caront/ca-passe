@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ALLERGENS, type AllergenId } from '../src/domain/allergens';
 import { labelSummary, looksLikeIngredients, productFromLabel } from '../src/domain/label';
-import { verdictForProduct } from '../src/domain/verdict';
+import { verdictForLabel } from '../src/domain/labelVerdict';
 
 const level = (text: string, allergens: AllergenId[], custom: string[] = []) =>
-  verdictForProduct(productFromLabel(text), { allergens, custom }).level;
+  verdictForLabel(text, { allergens, custom }).level;
 
 test('a scanned label never gives "ok": a word can be missing or misread', () => {
   for (const a of ALLERGENS) assert.equal(level('Ingrédients : eau, sel, riz.', [a.id]), 'check', a.id);
@@ -57,6 +57,6 @@ test('the test page (tests/labels.html) announces the right answers', () => {
 });
 
 test('a scan is summed up by the start of its list', () => {
-  assert.equal(labelSummary('INGRÉDIENTS : Sucre, noi-\nsettes,\nsel.'), 'Sucre, noisettes, sel.');
+  assert.equal(labelSummary('INGRÉDIENTS : Sucre, noi-\nsettes,\nsel.'), 'Sucre, noisettes, sel');
   assert.equal(labelSummary('sucre, sel'), 'sucre, sel');
 });

@@ -291,6 +291,10 @@
       "gluten": "Contains gluten, possibly wheat.",
       "lactose": "Contains milk: lactose is likely.",
       "fructans": "Contains gluten (wheat, barley or rye): fructans are likely."
+    },
+    "label": {
+      "elsewhere": "Read on the package, but not in the part the app took for the ingredient list. Check the label.",
+      "noList": "No ingredient list found: its “Ingredients” title may be missing from the photo. Take it again from closer."
     }
   },
   "food": {
@@ -314,6 +318,7 @@
   },
   "label": {
     "name": "Scanned ingredients",
+    "ingredients": "Ingredients found",
     "text": "Text read on the label",
     "empty": "No ingredient list was read.",
     "scan": "Scan the ingredients",
@@ -327,16 +332,14 @@
     "deniedTitle": "Camera denied",
     "deniedBody": "Allow the camera in Settings, or type the barcode in the search.",
     "openSettings": "Open Settings",
+    "noCameraTitle": "Camera unavailable",
+    "noCameraBody": "The camera couldn’t start. Close other apps that use it, or type the barcode in the search.",
     "torch": "Flashlight",
-    "aim": "Point at the product’s barcode.",
-    "misread": "Misread code. Move closer or hold the product straight.",
-    "modeBarcode": "Barcode",
-    "modeLabel": "Ingredients",
-    "aimLabel": "Fit the whole list in the frame, up to “may contain”.",
-    "capture": "Read the ingredients",
+    "aim": "Frame the barcode, or the whole ingredient list up to “may contain”.",
+    "aimBarcode": "Fit the barcode in the frame. This version of the app can’t read ingredients.",
+    "capture": "Take the photo",
     "reading": "Reading…",
-    "noText": "No ingredient list found. Move closer, add light and keep the label flat.",
-    "labelUnavailable": "Reading ingredients isn’t available in this version of the app."
+    "nothing": "No ingredient list or barcode found. Move closer and add light."
   },
   "errors": {
     "tooMany": "Too many searches. Try again in a minute.",

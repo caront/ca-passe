@@ -9,7 +9,7 @@ export default function ProductScreen() {
   return (
     <ProductView
       code={code} name={name} brand={brand} preview={preview}
-      onScanLabel={() => router.push({ pathname: '/scanner', params: { mode: 'label' } })}
+      onScanLabel={() => router.push({ pathname: '/scanner', params: { without: code } })}
     />
   );
 }

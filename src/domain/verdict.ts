@@ -47,7 +47,8 @@ const RANK: Record<Level, number> = { no: 3, attention: 2, check: 1, ok: 0 };
 
 export const isProfileEmpty = (p: Profile) => p.allergens.length === 0 && p.custom.length === 0;
 
-function conclude(reasons: Reason[]): Verdict {
+/** Reasons sorted from the worst, which gives the verdict its level. */
+export function byLevel(reasons: Reason[]): Verdict {
   const sorted = [...reasons].sort((a, b) => RANK[b.level] - RANK[a.level]);
   return { level: sorted[0]?.level ?? 'ok', reasons: sorted };
 }
@@ -154,7 +155,7 @@ export function verdictForFood(food: Food, profile: Profile): Verdict {
       : { level: 'check', label, detail: t('verdict.food.unknownTerm', { term: label }) };
   });
 
-  return conclude([...standard, ...custom]);
+  return byLevel([...standard, ...custom]);
 }
 
 // --- Packaged products (Open Food Facts) -------------------------------------
@@ -216,7 +217,7 @@ export function verdictForProduct(product: Product, profile: Profile): Verdict {
     return { level: 'check', label, detail: t('verdict.product.mayHide') };
   });
 
-  return conclude([...standard, ...custom]);
+  return byLevel([...standard, ...custom]);
 }
 
 // --- Search -------------------------------------------------------------------

@@ -3,8 +3,9 @@ import { useEffect } from 'react';
 import { InfoBlock } from '../../components/verdict/InfoBlock';
 import { MessageScreen } from '../../components/verdict/MessageScreen';
 import { VerdictScreen } from '../../components/verdict/VerdictScreen';
-import { productFromLabel } from '../../domain/label';
-import { isProfileEmpty, verdictForProduct } from '../../domain/verdict';
+import { labelIngredients, productFromLabel } from '../../domain/label';
+import { verdictForLabel } from '../../domain/labelVerdict';
+import { isProfileEmpty } from '../../domain/verdict';
 import { t } from '../../i18n';
 import { labelPhoto } from '../../services/labelPhotos';
 import { useHistory } from '../../state/history';
@@ -27,7 +28,7 @@ export default function LabelScreen() {
 
   if (status === 'loading') return <MessageScreen title={t('label.name')} busy />;
   if (text === undefined) {
-    return <MessageScreen icon="package" title={t('label.name')} body={t('label.empty')} action={{ label: t('label.scan'), onPress: () => router.replace({ pathname: '/scanner', params: { mode: 'label' } }) }} />;
+    return <MessageScreen icon="package" title={t('label.name')} body={t('label.empty')} action={{ label: t('label.scan'), onPress: () => router.replace('/scanner') }} />;
   }
   const photo = labelPhoto(id);
   if (isProfileEmpty(profile)) {
@@ -35,8 +36,10 @@ export default function LabelScreen() {
   }
 
   const product = productFromLabel(text);
+  const ingredients = labelIngredients(text);
   return (
-    <VerdictScreen name={product.name} imageUrl={photo} largeImage verdict={verdictForProduct(product, profile)} note={t('label.note')}>
+    <VerdictScreen name={product.name} imageUrl={photo} largeImage verdict={verdictForLabel(text, profile)} note={t('label.note')}>
+      {ingredients !== '' && <InfoBlock icon="food" title={t('label.ingredients')} text={ingredients} />}
       <InfoBlock icon="package" title={t('label.text')} text={product.ingredientsFr} />
     </VerdictScreen>
   );

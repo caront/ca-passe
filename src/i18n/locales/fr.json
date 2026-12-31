@@ -291,6 +291,10 @@
       "gluten": "Contient du gluten, possiblement du blé.",
       "lactose": "Contient du lait : du lactose est probable.",
       "fructans": "Contient du gluten (blé, orge ou seigle) : des fructanes sont probables."
+    },
+    "label": {
+      "elsewhere": "Lu sur l’emballage, mais pas dans la partie que l’app a prise pour la liste d’ingrédients. Vérifie l’étiquette.",
+      "noList": "Liste d’ingrédients introuvable : son titre « Ingrédients » n’est peut-être pas sur la photo. Reprends-la de plus près."
     }
   },
   "food": {
@@ -314,6 +318,7 @@
   },
   "label": {
     "name": "Ingrédients scannés",
+    "ingredients": "Ingrédients trouvés",
     "text": "Texte lu sur l’étiquette",
     "empty": "Aucune liste d’ingrédients n’a été lue.",
     "scan": "Scanner les ingrédients",
@@ -327,16 +332,14 @@
     "deniedTitle": "Caméra refusée",
     "deniedBody": "Autorise la caméra dans les réglages, ou tape le code-barres dans la recherche.",
     "openSettings": "Ouvrir les réglages",
+    "noCameraTitle": "Caméra indisponible",
+    "noCameraBody": "La caméra n’a pas démarré. Ferme les autres apps qui l’utilisent, ou tape le code-barres dans la recherche.",
     "torch": "Lampe",
-    "aim": "Vise le code-barres du produit.",
-    "misread": "Code mal lu. Rapproche-toi ou tiens le produit bien droit.",
-    "modeBarcode": "Code-barres",
-    "modeLabel": "Ingrédients",
-    "aimLabel": "Place toute la liste dans le cadre, jusqu’au « peut contenir ».",
-    "capture": "Lire les ingrédients",
+    "aim": "Cadre le code-barres, ou toute la liste d’ingrédients jusqu’au « peut contenir ».",
+    "aimBarcode": "Place le code-barres dans le cadre. Cette version de l’app ne lit pas les ingrédients.",
+    "capture": "Prendre la photo",
     "reading": "Lecture…",
-    "noText": "Aucune liste d’ingrédients trouvée. Rapproche-toi, ajoute de la lumière et garde l’étiquette à plat.",
-    "labelUnavailable": "La lecture des ingrédients n’est pas offerte dans cette version de l’app."
+    "nothing": "Aucune liste d’ingrédients ni code-barres. Rapproche-toi et ajoute de la lumière."
   },
   "errors": {
     "tooMany": "Trop de recherches. Réessaie dans une minute.",
